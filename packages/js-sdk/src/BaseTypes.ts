@@ -137,6 +137,7 @@ export type TWebhookEvent =
   | 'recipient_updated'
   | 'recipient_delegated'
   | 'kba_event'
+  | 'id_event'
   | 'entitlement_used'
   | 'recipient_invited'
   | 'recipient_reminded'
@@ -162,6 +163,7 @@ export const WEBHOOK_EVENTS = [
   'recipient_updated',
   'recipient_delegated',
   'kba_event',
+  'id_event',
   'entitlement_used',
   'recipient_invited',
   'recipient_reminded',
@@ -214,6 +216,7 @@ export type TUsageType =
   | 'auth_kba'
   | 'auth_id'
   | 'auth_passcode'
+  | 'id_scan'
   | 'qes_used';
 
 /**

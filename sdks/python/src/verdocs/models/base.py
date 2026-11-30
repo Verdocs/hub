@@ -122,6 +122,7 @@ WebhookEvent = Literal[
     "recipient_updated",
     "recipient_delegated",
     "kba_event",
+    "id_event",
     "entitlement_used",
     "recipient_invited",
     "recipient_reminded",
@@ -150,6 +151,7 @@ WEBHOOK_EVENTS: tuple[WebhookEvent, ...] = (
     "recipient_updated",
     "recipient_delegated",
     "kba_event",
+    "id_event",
     "entitlement_used",
     "recipient_invited",
     "recipient_reminded",
@@ -199,6 +201,7 @@ UsageType = Literal[
     "auth_kba",
     "auth_id",
     "auth_passcode",
+    "id_scan",
 ]
 
 # How webhook deliveries authenticate to the receiver.

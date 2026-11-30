@@ -7,4 +7,4 @@
 - Added `is_id_retake_required` (Python) and `Recipients.IsIdRetakeRequired` (C#). They recognize an ID verification attempt whose photos need retaking; `IdRetakeResponse` lists each photo to retake and why.
 - `Recipient` and the create-envelope recipient models gained `id_verification_level` (`base` or `plus`). Recipient auth method states can now be `pending`.
 - Added the `id_verification` and `id_verification_plus` entitlements, which replace `id_auth`. The API no longer returns `id_auth`, so it has been removed.
-- Added `proper_nounify` (Python) and `Strings.ProperNounify` (C#).
+- Added the `id_event` webhook event and the `id_scan` usage type, which counts each ID scan checked.

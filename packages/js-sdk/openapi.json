@@ -34940,6 +34940,29 @@
           "passport"
         ]
       },
+      "TIdEventWebhookBody": {
+        "type": "string",
+        "description": "The body of an",
+        "enum": [
+          null,
+          null
+        ]
+      },
+      "TIdFailedReason": {
+        "type": "string",
+        "description": "Why a signer failed ID verification, sent as",
+        "enum": [
+          "document_not_approved",
+          "liveness_failed",
+          "liveness_missing",
+          "face_mismatch",
+          "face_compare_missing",
+          "recipient_mismatch",
+          "expectid_unavailable",
+          "identity_not_verified",
+          "too_many_attempts"
+        ]
+      },
       "TIdImageError": {
         "type": "string",
         "description": "Why a photo needs to be retaken. Most come straight from GBG's image checks.",
@@ -35350,6 +35373,7 @@
           "auth_kba",
           "auth_id",
           "auth_passcode",
+          "id_scan",
           "qes_used"
         ]
       },
@@ -35388,6 +35412,7 @@
           "recipient_updated",
           "recipient_delegated",
           "kba_event",
+          "id_event",
           "entitlement_used",
           "recipient_invited",
           "recipient_reminded",

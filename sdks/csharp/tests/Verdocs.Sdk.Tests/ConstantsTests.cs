@@ -41,7 +41,7 @@ public sealed class ConstantsTests
     [Fact]
     public void WebhookEventAll_MatchesJsSdk_CountAndEntries()
     {
-        Assert.Equal(23, WebhookEvent.All.Count);
+        Assert.Equal(24, WebhookEvent.All.Count);
         Assert.Equal(WebhookEvent.EnvelopeCreated, WebhookEvent.All[0]);
         Assert.Equal(WebhookEvent.OrganizationDeleted, WebhookEvent.All[^1]);
         Assert.Distinct(WebhookEvent.All);

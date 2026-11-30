@@ -1732,6 +1732,34 @@
           "examples": [],
           "deprecated": false
         },
+        "ungrouped.TIdEventWebhookBody": {
+          "sdkOperation": "ungrouped.TIdEventWebhookBody",
+          "kind": "type",
+          "name": "TIdEventWebhookBody",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "type",
+          "signature": "TIdEventWebhookBody",
+          "summary": "The body of an `id_event` webhook: `id_verified` when a signer passes ID verification, or `id_failed` when they fail\nit. A failure also sends `recipient_auth_fail`. The recipient's date of birth, SSN, and ID check results are removed\nbefore delivery.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.TIdFailedReason": {
+          "sdkOperation": "ungrouped.TIdFailedReason",
+          "kind": "type",
+          "name": "TIdFailedReason",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "type",
+          "signature": "TIdFailedReason",
+          "summary": "Why a signer failed ID verification, sent as `reason` in an `id_failed` webhook.\n\n- `document_not_approved`: the ID didn't pass the document check.\n- `liveness_failed`: the selfie wasn't of a live person.\n- `liveness_missing`: no liveness result came back while one was required.\n- `face_mismatch`: the selfie didn't match the photo on the ID.\n- `face_compare_missing`: no face match score came back while one was required.\n- `recipient_mismatch`: the date of birth on the ID didn't match the one the sender entered.\n- `expectid_unavailable`: ID Verification Plus couldn't run its identity check.\n- `identity_not_verified`: ID Verification Plus couldn't confirm the identity on the ID.\n- `too_many_attempts`: the signer ran out of attempts.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
         "ungrouped.TIdImageError": {
           "sdkOperation": "ungrouped.TIdImageError",
           "kind": "type",
@@ -8943,32 +8971,6 @@
           "params": [
             {
               "name": "input",
-              "type": "string",
-              "description": "",
-              "optional": false,
-              "default": null
-            }
-          ],
-          "returns": {
-            "type": "string",
-            "description": ""
-          },
-          "throws": [],
-          "examples": [],
-          "deprecated": false
-        },
-        "string.properNounify": {
-          "sdkOperation": "string.properNounify",
-          "kind": "function",
-          "name": "properNounify",
-          "page": "Helpers",
-          "gettingStarted": false,
-          "resource": "function",
-          "signature": "properNounify(word: string): string",
-          "summary": "TODO: I just noticed that we already had a function called `capitalize`, above.\n      I'll delete this one once we're back from Thanksgiving.\nTransform a word into its proper noun counterpart.",
-          "params": [
-            {
-              "name": "word",
               "type": "string",
               "description": "",
               "optional": false,

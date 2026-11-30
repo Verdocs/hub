@@ -1782,9 +1782,5 @@
   "Envelopes/Recipients.ts#isIdRetakeRequired": {
     "python": "ported: verdocs.is_id_retake_required (verdocs.resources.recipients), a TypeGuard narrowing to VerdocsAPIError",
     "csharp": "adapted: Verdocs.Resources.Recipients.IsIdRetakeRequired(Exception?, out IdRetakeResponse?), TryParse style instead of a type guard; never throws on unparseable bodies"
-  },
-  "Utils/Strings.ts#properNounify": {
-    "python": "ported: verdocs.utils.strings.proper_nounify",
-    "csharp": "ported: Verdocs.Utils.Strings.ProperNounify"
   }
 }

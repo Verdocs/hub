@@ -7,7 +7,7 @@ ported (with the target-language name), adapted (with a note), skipped (with a r
 or frozen. Files not reachable from the barrel graph (Utils/Retry.ts, Utils/globalThis.js)
 are internal, not public surface, and are listed at the bottom for completeness.
 
-Total public symbols: 569
+Total public symbols: 570
 
 ## Envelopes (125 symbols)
 
@@ -139,7 +139,7 @@ Total public symbols: 569
 | TIdImageError | type | Envelopes/Types.ts | adapted: string + Verdocs.Models.IdImageError constants (all 12 values) | ported: verdocs.models.envelopes.IdImageError (Literal) |
 | TIdImageField | type | Envelopes/Types.ts | adapted: string + Verdocs.Models.IdImageField constants | ported: verdocs.models.envelopes.IdImageField (Literal) |
 
-## Organizations (118 symbols)
+## Organizations (120 symbols)
 
 | Symbol | Kind | File | C# | Python |
 | --- | --- | --- | --- | --- |
@@ -253,6 +253,8 @@ Total public symbols: 569
 | IWebhookDeliveryStats | interface | Organizations/Types.ts | pending | pending |
 | TDataCatalogEntryType | type | Organizations/Types.ts | pending | pending |
 | TDataCatalogSubmissionStatus | type | Organizations/Types.ts | pending | pending |
+| TIdEventWebhookBody | type | Organizations/Types.ts | pending | pending |
+| TIdFailedReason | type | Organizations/Types.ts | pending | pending |
 | TWebhookDeliveryStatus | type | Organizations/Types.ts | pending | pending |
 | getWebhookDeliveries | const | Organizations/Webhooks.ts | pending | pending |
 | getWebhookDelivery | const | Organizations/Webhooks.ts | pending | pending |
@@ -570,7 +572,7 @@ Total public symbols: 569
 | TMFAType | type | Users/Types.ts | adapted: string + Verdocs.Models.MfaType constants (Totp) | ported: verdocs.models.MFAType (Literal); MFAStatus.type is typed str per the response-model convention, with the Literal named as the known values |
 | TSocialLoginProvider | type | Users/Types.ts | adapted: string + Verdocs.Models.SocialLoginProvider constants (Google, Microsoft) | ported: verdocs.models.SocialLoginProvider (Literal), the provider parameter type of auth.get_social_login_url |
 
-## Utils (38 symbols)
+## Utils (37 symbols)
 
 | Symbol | Kind | File | C# | Python |
 | --- | --- | --- | --- | --- |
@@ -605,7 +607,6 @@ Total public symbols: 569
 | integerSequence | const | Utils/Primitives.ts | ported: Verdocs.Utils.Primitives.IntegerSequence | ported: verdocs.utils.primitives.integer_sequence |
 | capitalize | const | Utils/Strings.ts | ported: Verdocs.Utils.Strings.Capitalize | ported: verdocs.utils.strings.capitalize |
 | convertToE164 | const | Utils/Strings.ts | ported: Verdocs.Utils.Strings.ConvertToE164 (byte-identical, pinned to the same Node-generated values as the Python port, including the single-leading-zero strip and the +-prefix short-circuit) | ported: verdocs.utils.strings.convert_to_e164 (byte-identical, verified against the js logic under Node, including the single-leading-zero strip and the +-prefix short-circuit) |
-| properNounify | const | Utils/Strings.ts | ported: Verdocs.Utils.Strings.ProperNounify | ported: verdocs.utils.strings.proper_nounify |
 | randomString | const | Utils/Strings.ts | adapted: Verdocs.Utils.Strings.RandomString (RandomNumberGenerator per the handoff, same base36 alphabet; returns exactly `length` characters where the js substring bounds return length + 1) | adapted: verdocs.utils.strings.random_string (secrets module per the handoff, same base36 alphabet; returns exactly `length` characters where the js substring bounds return length + 1) |
 | AtoB | const | Utils/Token.ts | skipped: js polyfill for browser atob(); Convert.FromBase64String covers it. The .NET path is also more correct here: AtoB only accepts the standard alphabet and throws on base64url JWT payload segments containing - or _, which DecodeJwtBody handles (regression-tested) | skipped: js polyfill for browser atob(); Python's base64 stdlib covers it. The stdlib is also more correct here: AtoB only accepts the standard alphabet and throws on base64url JWT payload segments containing - or _, which decode_jwt_body handles |
 | decodeAccessTokenBody | const | Utils/Token.ts | ported: Verdocs.Utils.Token.DecodeAccessTokenBody (delegates to the internal TokenParser that SetToken already uses and returns the public VerdocsSession record; stricter than js: requires three segments, an object payload, and a user/signing session_type claim, returning null otherwise) | ported: verdocs.utils.token.decode_access_token_body (delegates to the internal verdocs._token decoder that set_token() already uses; slightly stricter than js: requires three segments and an object payload, returning None otherwise) |
