@@ -144,6 +144,21 @@ export const recipientHasAction = (recipient: IRecipient) => !['submitted', 'can
 export const isQualifiedRecipient = (recipient: IRecipient | null | undefined) => recipient?.signature_level === 'qualified';
 
 /**
+ * TODO: I think we can get rid of `isQualifiedRecipient` & `isAdvancedRecipient`
+ * Check whether a recipient must finish by signing with their eID (an AES), once every recipient has submitted.
+ *
+ * @group Envelopes
+ */
+export const isAdvancedRecipient = (recipient: IRecipient | null | undefined) => recipient?.signature_level === 'advanced';
+
+/**
+ * Check whether a recipient must finish by signing with their eID (AES or QES), once every recipient has submitted.
+ *
+ * @group Envelopes
+ */
+export const isCertificateRecipient = (recipient: IRecipient | null | undefined) => !!recipient?.signature_level && ['advanced', 'qualified'].includes(recipient.signature_level);
+
+/**
  * Returns the recipients who still have a pending action. Note that not all of these recipients may be able to act (yet).
  *
  * @sdkOperation envelope.getRecipientsWithActions
