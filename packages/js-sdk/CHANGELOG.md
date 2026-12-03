@@ -1,5 +1,18 @@
 # @verdocs/js-sdk
 
+## 6.20.0
+
+### Minor Changes
+
+- - Date field limits (`min` and `max`) accept "today" moved by days, weeks, months, or years, like "today-18y" or "today+30d", and `isFieldValid` checks them.
+  - Added `getDateFieldLimits` to work out a date field's earliest and latest days from the signer's own today.
+  - Date and timestamp field configs take a `format`, like "MMMM d, yyyy", for how the date is shown and printed.
+
+### Patch Changes
+
+- - Added `startQesSession`, `getQesState`, `getQesReturnUrl`, and `consumeQesResult` for recipients who sign with a qualified electronic signature (QES).
+  - Recipients and roles accept an optional `signature_level`, and the QES history events, entitlements, and types have been added to match.
+
 ## 6.19.1
 
 ### Patch Changes

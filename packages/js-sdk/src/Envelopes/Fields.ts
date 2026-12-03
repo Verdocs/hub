@@ -1,5 +1,5 @@
 import {getValidators, isValidInput} from '../Templates';
-import {IEnvelopeField, IFieldNumberFormat} from '../Models';
+import {IDateFieldConfig, IEnvelopeField, IFieldNumberFormat} from '../Models';
 
 // Validators API callers set that we don't know are treated as plain text, so they never block a signer.
 const hasFormat = (field: IEnvelopeField) => !!field.validator && getValidators().includes(field.validator);
@@ -133,7 +133,52 @@ export const getFieldFormatProblem = (field: IEnvelopeField, value: string): TFi
   return config?.max_length && value.length > config.max_length ? 'length' : null;
 };
 
-// Date fields hold MM/dd/yyyy. Today counts as both past and future.
+const RELATIVE_DAY = /^today(?:([+-]\d+)([dwmy]))?$/;
+
+/**
+ * The earliest and latest days a date field allows, as YYYY-MM-DD, with "today" and limits like "today-18y" worked out
+ * from the signer's own today. Today counts as both past and future. Either is missing when the field doesn't limit it.
+ *
+ * ```typescript
+ * import {getDateFieldLimits} from '@verdocs/js-sdk';
+ *
+ * // On December 2, 2026: {min: '2026-01-01', max: '2026-12-02'}
+ * getDateFieldLimits({type: 'date', allowed: 'past', min: '2026-01-01'});
+ * ```
+ *
+ * @sdkOperation envelope.getDateFieldLimits
+ * @sdkGroup Envelope
+ * @sdkPage Helpers
+ */
+export const getDateFieldLimits = (config: IDateFieldConfig | null | undefined, now = new Date()) => {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+  // Month and year offsets keep a month-end day inside the target month, so January 31 plus a month is February 28
+  const resolve = (limit: string | undefined) => {
+    const relative = limit?.match(RELATIVE_DAY);
+    if (!relative) {
+      return limit;
+    }
+
+    const [, offset = '0', unit = 'd'] = relative;
+    const amount = Number(offset);
+    if (unit === 'd' || unit === 'w') {
+      return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + amount * (unit === 'w' ? 7 : 1))).toISOString().slice(0, 10);
+    }
+
+    const months = now.getFullYear() * 12 + now.getMonth() + amount * (unit === 'y' ? 12 : 1);
+    const [year, month] = [Math.floor(months / 12), months % 12];
+    const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    return `${year}-${pad(month + 1)}-${pad(Math.min(now.getDate(), lastDay))}`;
+  };
+
+  const min = [config?.allowed === 'future' ? today : undefined, resolve(config?.min)].filter((day): day is string => !!day).sort();
+  const max = [config?.allowed === 'past' ? today : undefined, resolve(config?.max)].filter((day): day is string => !!day).sort();
+  return {min: min[min.length - 1], max: max[0]};
+};
+
+// Date fields hold MM/dd/yyyy
 const dateOutsideRange = (field: IEnvelopeField) => {
   const config = field.config?.type === 'date' ? field.config : undefined;
   const [, month, day, year] = (field.value || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/) || [];
@@ -142,14 +187,8 @@ const dateOutsideRange = (field: IEnvelopeField) => {
   }
 
   const chosen = `${year}-${month}-${day}`;
-  const now = new Date();
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  return (
-    (config.allowed === 'past' && chosen > today) ||
-    (config.allowed === 'future' && chosen < today) ||
-    (!!config.min && chosen < config.min) ||
-    (!!config.max && chosen > config.max)
-  );
+  const {min, max} = getDateFieldLimits(config);
+  return (!!min && chosen < min) || (!!max && chosen > max);
 };
 
 /**
