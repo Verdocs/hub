@@ -1,4 +1,4 @@
-import {formatFieldNumber, getFieldFormatProblem, isFieldFilled, isFieldValid, isValidInput, parseFieldNumber} from '../../index';
+import {formatFieldNumber, getDateFieldLimits, getFieldFormatProblem, isFieldFilled, isFieldValid, isValidInput, parseFieldNumber} from '../../index';
 import {IEnvelopeField, ITextFieldConfig} from '../../Models';
 
 const field = (over: Partial<IEnvelopeField>) => ({name: 'f', type: 'textbox', required: true, value: '', validator: null, ...over}) as IEnvelopeField;
@@ -113,6 +113,22 @@ describe('Field formats', () => {
     expect(isFieldValid(date({min: '2026-01-01', max: '2026-12-31'}, '01/15/2027'), [])).toBe(false);
     expect(isFieldFilled({...date({allowed: 'past'}, '01/01/2999'), required: true}, [])).toBe(false);
     expect(isFieldValid(date({allowed: 'future'}, ''), [])).toBe(true);
+  });
+
+  it('works out limits relative to the signer\'s today', () => {
+    const now = new Date(2026, 11, 2, 17, 0);
+    expect(getDateFieldLimits({type: 'date', allowed: 'past', min: '2026-01-01'}, now)).toEqual({min: '2026-01-01', max: '2026-12-02'});
+    expect(getDateFieldLimits({type: 'date', max: 'today-18y'}, now)).toEqual({min: undefined, max: '2008-12-02'});
+    expect(getDateFieldLimits({type: 'date', min: 'today-30d', max: 'today+2w'}, now)).toEqual({min: '2026-11-02', max: '2026-12-16'});
+    expect(getDateFieldLimits({type: 'date', allowed: 'future', min: 'today+1m'}, new Date(2027, 0, 31))).toEqual({min: '2027-02-28', max: undefined});
+    expect(getDateFieldLimits(null, now)).toEqual({min: undefined, max: undefined});
+  });
+
+  it('holds a date to limits relative to today', () => {
+    const date = (config: Record<string, unknown>, value: string) => field({type: 'date', required: false, value, config: {type: 'date', ...config}});
+    expect(isFieldValid(date({max: 'today-18y'}, '01/01/2000'), [])).toBe(true);
+    expect(isFieldValid(date({max: 'today-18y'}, '01/01/2020'), [])).toBe(false);
+    expect(isFieldValid(date({min: 'today-30d'}, '01/01/2000'), [])).toBe(false);
   });
 
   it('never holds a signer to a read-only value', () => {
