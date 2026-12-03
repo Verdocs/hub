@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Verdocs Platform API",
-    "version": "6.19.1",
+    "version": "6.20.0",
     "description": "The Verdocs Platform API provides endpoints for performing all common operations in the Verdocs Platform. API endpoints follow REST conventions and use standard HTTP methods for most operations. All calls are made via a common endpoint [https://api.verdocs.com](https://api.verdocs.com) and use JSON formatting for both request and response bodies.",
     "termsOfService": "https://verdocs.com/en/eula/",
     "license": {
@@ -36379,13 +36379,17 @@
             "type": "string",
             "description": "Which dates the signer may choose, relative to today."
           },
+          "format": {
+            "type": "string",
+            "description": "How the date is shown and printed. Defaults to MM/dd/yyyy."
+          },
           "max": {
             "type": "string",
-            "description": "The latest date the signer may choose, like \"2026-12-31\"."
+            "description": "The latest date the signer may choose, in the same form as min, like \"today-18y\" for someone 18 or older."
           },
           "min": {
             "type": "string",
-            "description": "The earliest date the signer may choose, like \"2026-01-01\"."
+            "description": "The earliest date the signer may choose: a date like \"2026-01-01\", or \"today\" moved by days, weeks, months, or years, like \"today-30d\"."
           },
           "starts_today": {
             "type": "boolean",
@@ -38892,6 +38896,10 @@
           "type"
         ],
         "properties": {
+          "format": {
+            "type": "string",
+            "description": "How the date is printed. Defaults to yyyy-MM-dd."
+          },
           "include_time": {
             "type": "boolean",
             "description": "Print the time along with the date. Defaults to true."
@@ -39724,6 +39732,17 @@
           null,
           null,
           null
+        ]
+      },
+      "TFieldDateFormat": {
+        "type": "string",
+        "description": "How a date or timestamp field shows and prints its date. Date fields still store MM/dd/yyyy.",
+        "enum": [
+          "MM/dd/yyyy",
+          "dd/MM/yyyy",
+          "yyyy-MM-dd",
+          "MMMM d, yyyy",
+          "d MMMM yyyy"
         ]
       },
       "TFieldDefault": {

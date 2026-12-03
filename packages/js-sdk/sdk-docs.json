@@ -1,7 +1,7 @@
 {
   "language": "typescript",
   "package": "@verdocs/js-sdk",
-  "version": "6.19.1",
+  "version": "6.20.0",
   "groups": {
     "endpoint": {
       "id": "endpoint",
@@ -2301,6 +2301,20 @@
           "resource": "type",
           "signature": "TFieldConfig",
           "summary": "A field's settings, one shape per field type, told apart by type.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.TFieldDateFormat": {
+          "sdkOperation": "ungrouped.TFieldDateFormat",
+          "kind": "type",
+          "name": "TFieldDateFormat",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "type",
+          "signature": "TFieldDateFormat",
+          "summary": "How a date or timestamp field shows and prints its date. Date fields still store MM/dd/yyyy.",
           "params": [],
           "throws": [],
           "examples": [],
@@ -7827,6 +7841,44 @@
           },
           "throws": [],
           "examples": [],
+          "deprecated": false
+        },
+        "envelope.getDateFieldLimits": {
+          "sdkOperation": "envelope.getDateFieldLimits",
+          "kind": "function",
+          "name": "getDateFieldLimits",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "getDateFieldLimits(config: IDateFieldConfig | null | undefined, now: Date = ...): object",
+          "summary": "The earliest and latest days a date field allows, as YYYY-MM-DD, with \"today\" and limits like \"today-18y\" worked out\nfrom the signer's own today. Today counts as both past and future. Either is missing when the field doesn't limit it.",
+          "params": [
+            {
+              "name": "config",
+              "type": "IDateFieldConfig | null | undefined",
+              "description": "",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "now",
+              "type": "Date",
+              "description": "",
+              "optional": true,
+              "default": "..."
+            }
+          ],
+          "returns": {
+            "type": "object",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "typescript",
+              "code": "import {getDateFieldLimits} from '@verdocs/js-sdk';\n\n// On December 2, 2026: {min: '2026-01-01', max: '2026-12-02'}\ngetDateFieldLimits({type: 'date', allowed: 'past', min: '2026-01-01'});"
+            }
+          ],
           "deprecated": false
         },
         "envelope.getEnvelope": {

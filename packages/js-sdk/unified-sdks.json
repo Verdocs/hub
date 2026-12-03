@@ -9917,6 +9917,43 @@
       ]
     },
     {
+      "operationId": "envelope.getDateFieldLimits",
+      "group": "Envelope",
+      "page": "Helpers",
+      "gettingStarted": false,
+      "summary": "The earliest and latest days a date field allows, as YYYY-MM-DD, with \"today\" and limits like \"today-18y\" worked out\nfrom the signer's own today. Today counts as both past and future. Either is missing when the field doesn't limit it.",
+      "variants": [
+        {
+          "language": "typescript",
+          "signature": "getDateFieldLimits(config: IDateFieldConfig | null | undefined, now: Date = ...): object",
+          "params": [
+            {
+              "name": "config",
+              "type": "IDateFieldConfig | null | undefined",
+              "optional": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "now",
+              "type": "Date",
+              "optional": true,
+              "default": "...",
+              "description": ""
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "object"
+          },
+          "example": {
+            "language": "typescript",
+            "code": "import {getDateFieldLimits} from '@verdocs/js-sdk';\n\n// On December 2, 2026: {min: '2026-01-01', max: '2026-12-02'}\ngetDateFieldLimits({type: 'date', allowed: 'past', min: '2026-01-01'});"
+          }
+        }
+      ]
+    },
+    {
       "operationId": "envelope.getEnvelope",
       "group": "Envelope",
       "page": "Endpoints",
