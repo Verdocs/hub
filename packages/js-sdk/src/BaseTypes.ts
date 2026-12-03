@@ -104,6 +104,9 @@ export type TFieldTextCase = 'upper' | 'lower';
 /** How a text field shows its number. The stored value is always a plain number like 12450.5. */
 export type TFieldNumberStyle = 'number' | 'currency' | 'percent';
 
+/** How a date or timestamp field shows and prints its date. Date fields still store MM/dd/yyyy. */
+export type TFieldDateFormat = 'MM/dd/yyyy' | 'dd/MM/yyyy' | 'yyyy-MM-dd' | 'MMMM d, yyyy' | 'd MMMM yyyy';
+
 export type TFieldType =
   | 'signature'
   | 'initial'

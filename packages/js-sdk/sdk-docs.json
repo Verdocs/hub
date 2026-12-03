@@ -1,7 +1,7 @@
 {
   "language": "typescript",
   "package": "@verdocs/js-sdk",
-  "version": "6.19.1",
+  "version": "6.20.0",
   "groups": {
     "endpoint": {
       "id": "endpoint",
@@ -528,6 +528,20 @@
           "examples": [],
           "deprecated": false
         },
+        "ungrouped.ICertificateSignature": {
+          "sdkOperation": "ungrouped.ICertificateSignature",
+          "kind": "interface",
+          "name": "ICertificateSignature",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "interface",
+          "signature": "ICertificateSignature",
+          "summary": "One QES attempt by a 'qualified' recipient on one envelope document. Every document in the same eID Easy session shares\na provider_doc_id.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
         "ungrouped.ICheckboxFieldConfig": {
           "sdkOperation": "ungrouped.ICheckboxFieldConfig",
           "kind": "interface",
@@ -915,6 +929,34 @@
           "resource": "interface",
           "signature": "IPrefillResult",
           "summary": "What happened to a request's prefill_data. Keys are reported by name only.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.IQesErrorHistoryDetail": {
+          "sdkOperation": "ungrouped.IQesErrorHistoryDetail",
+          "kind": "interface",
+          "name": "IQesErrorHistoryDetail",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "interface",
+          "signature": "IQesErrorHistoryDetail",
+          "summary": "The event_detail of a 'recipient:qes_error' history entry, as JSON.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.IQesSignedHistoryDetail": {
+          "sdkOperation": "ungrouped.IQesSignedHistoryDetail",
+          "kind": "interface",
+          "name": "IQesSignedHistoryDetail",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "interface",
+          "signature": "IQesSignedHistoryDetail",
+          "summary": "The event_detail of a 'recipient:qes_signed' history entry, as JSON.",
           "params": [],
           "throws": [],
           "examples": [],
@@ -1606,6 +1648,20 @@
           "examples": [],
           "deprecated": false
         },
+        "ungrouped.TFieldDateFormat": {
+          "sdkOperation": "ungrouped.TFieldDateFormat",
+          "kind": "type",
+          "name": "TFieldDateFormat",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "type",
+          "signature": "TFieldDateFormat",
+          "summary": "How a date or timestamp field shows and prints its date. Date fields still store MM/dd/yyyy.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
         "ungrouped.TFieldDefault": {
           "sdkOperation": "ungrouped.TFieldDefault",
           "kind": "type",
@@ -1774,6 +1830,48 @@
           "examples": [],
           "deprecated": false
         },
+        "ungrouped.TQesErrorReason": {
+          "sdkOperation": "ungrouped.TQesErrorReason",
+          "kind": "type",
+          "name": "TQesErrorReason",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "type",
+          "signature": "TQesErrorReason",
+          "summary": "Why a QES attempt failed, in a 'recipient:qes_error' history entry:\n  - prepare_failed: eID Easy rejected the documents, so the signer never reached its page.\n  - not_qualified: The signer signed, but at a lower level than 'qualified'.\n  - download_failed: The signed documents couldn't be retrieved after every retry.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.TQesResult": {
+          "sdkOperation": "ungrouped.TQesResult",
+          "kind": "type",
+          "name": "TQesResult",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "type",
+          "signature": "TQesResult",
+          "summary": "How a signer came back from eID Easy's page. The API adds it to the return_url passed to startQesSession as the\nqes_result query parameter. 'signed' means eID Easy finished, not that the signature is confirmed: poll getQesState\nfor that.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.TQesState": {
+          "sdkOperation": "ungrouped.TQesState",
+          "kind": "type",
+          "name": "TQesState",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "type",
+          "signature": "TQesState",
+          "summary": "Where a 'qualified' recipient stands in an envelope's QES phase, which starts once every recipient has submitted:\nwaiting for their turn, ready to sign with their eID, mid-session on eID Easy, or signed.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
         "ungrouped.TRecipientAuthMethod": {
           "sdkOperation": "ungrouped.TRecipientAuthMethod",
           "kind": "type",
@@ -1797,6 +1895,20 @@
           "resource": "type",
           "signature": "TRecipientStatus",
           "summary": "A recipient becomes 'failed' after too many wrong passcode, SMS, or email codes, or a failed or timed-out\nKBA check. They cannot continue until the sender resets them with resetEnvelope() or resetRecipient().",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.TRequestableSignatureLevel": {
+          "sdkOperation": "ungrouped.TRequestableSignatureLevel",
+          "kind": "type",
+          "name": "TRequestableSignatureLevel",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "type",
+          "signature": "TRequestableSignatureLevel",
+          "summary": "The signature levels a recipient or role can be created with. 'advanced' only appears in eID Easy's reports of the\nsignature a signer actually produced.",
           "params": [],
           "throws": [],
           "examples": [],
@@ -2008,6 +2120,68 @@
           "signature": "TWebhookAuthMethod",
           "summary": "Methods for authenticating webhook requests.",
           "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.consumeQesResult": {
+          "sdkOperation": "ungrouped.consumeQesResult",
+          "kind": "function",
+          "name": "consumeQesResult",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "consumeQesResult(): TQesResult | null",
+          "summary": "Browser only. Read the qes_result the signer came back from eID Easy with, and remove it from the address bar so a\nreload doesn't act on it again. Returns null when there isn't one, or outside a browser. A 'signed' result still needs\ngetQesState to confirm the signature.",
+          "params": [],
+          "returns": {
+            "type": "TQesResult | null",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.getQesReturnUrl": {
+          "sdkOperation": "ungrouped.getQesReturnUrl",
+          "kind": "function",
+          "name": "getQesReturnUrl",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "getQesReturnUrl(): string | undefined",
+          "summary": "Browser only. The return_url to pass to startQesSession: the current page, without the qes_result from an earlier\nattempt, so the signer lands back in the same session. Returns undefined outside a browser.",
+          "params": [],
+          "returns": {
+            "type": "string | undefined",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.isQualifiedRecipient": {
+          "sdkOperation": "ungrouped.isQualifiedRecipient",
+          "kind": "function",
+          "name": "isQualifiedRecipient",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "isQualifiedRecipient(recipient: IRecipient | null | undefined): boolean",
+          "summary": "Check whether a recipient must finish by signing with their eID (a QES), once every recipient has submitted.",
+          "params": [
+            {
+              "name": "recipient",
+              "type": "IRecipient | null | undefined",
+              "description": "",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": ""
+          },
           "throws": [],
           "examples": [],
           "deprecated": false
@@ -4654,6 +4828,32 @@
           "examples": [],
           "deprecated": false
         },
+        "recipient.getQesState": {
+          "sdkOperation": "recipient.getQesState",
+          "kind": "function",
+          "name": "getQesState",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "getQesState(endpoint: VerdocsEndpoint): Promise<IQesStateResponse>",
+          "summary": "Get where the signer stands in the envelope's QES phase. Returns null for recipients who aren't 'qualified'. Poll this\nafter the signer submits (to see 'waiting' become 'ready') and after they return from eID Easy (to see 'in_progress'\nbecome 'signed' once the signature is processed).",
+          "params": [
+            {
+              "name": "endpoint",
+              "type": "VerdocsEndpoint",
+              "description": "",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "Promise<IQesStateResponse>",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
         "recipient.remindRecipient": {
           "sdkOperation": "recipient.remindRecipient",
           "kind": "function",
@@ -4775,6 +4975,39 @@
           ],
           "returns": {
             "type": "Promise<object>",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "recipient.startQesSession": {
+          "sdkOperation": "recipient.startQesSession",
+          "kind": "function",
+          "name": "startQesSession",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "startQesSession(endpoint: VerdocsEndpoint, params: IStartQesSessionRequest = {}): Promise<IStartQesSessionResponse>",
+          "summary": "Start a QES signing session for a 'qualified' recipient. This session should only be used after the\n\"fill\" phase of the envelope-document lifecycle. In other words, after all recipients ('qualified'|'advanced'|'simple')\nhave signed the document in the typical Verdocs envelope workflow. A QES Certificate would not be valid if\n\"Recipient A\" signed + submitted their Verdocs signature, then \"Recipient A\" signed + submitted their QES signature, then\n\"Recipient B\" signed + submitted their Verdocs signature. The QES Certificate is only valid after all Verdocs fields are\ncompleted. Check getQesState first: this is rejected unless the signer's qes_state is 'ready' or 'in_progress'.\n\neID Easy sends the signer back to params.return_url (or their signing link) with qes_result set to 'signed', 'fail' or\n'cancel'. A 'signed' return still needs getQesState to confirm the signature.",
+          "params": [
+            {
+              "name": "endpoint",
+              "type": "VerdocsEndpoint",
+              "description": "",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "params",
+              "type": "IStartQesSessionRequest",
+              "description": "",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": {
+            "type": "Promise<IStartQesSessionResponse>",
             "description": ""
           },
           "throws": [],
@@ -6165,6 +6398,44 @@
           },
           "throws": [],
           "examples": [],
+          "deprecated": false
+        },
+        "envelope.getDateFieldLimits": {
+          "sdkOperation": "envelope.getDateFieldLimits",
+          "kind": "function",
+          "name": "getDateFieldLimits",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "getDateFieldLimits(config: IDateFieldConfig | null | undefined, now: Date = ...): object",
+          "summary": "The earliest and latest days a date field allows, as YYYY-MM-DD, with \"today\" and limits like \"today-18y\" worked out\nfrom the signer's own today. Today counts as both past and future. Either is missing when the field doesn't limit it.",
+          "params": [
+            {
+              "name": "config",
+              "type": "IDateFieldConfig | null | undefined",
+              "description": "",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "now",
+              "type": "Date",
+              "description": "",
+              "optional": true,
+              "default": "..."
+            }
+          ],
+          "returns": {
+            "type": "object",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "typescript",
+              "code": "import {getDateFieldLimits} from '@verdocs/js-sdk';\n\n// On December 2, 2026: {min: '2026-01-01', max: '2026-12-02'}\ngetDateFieldLimits({type: 'date', allowed: 'past', min: '2026-01-01'});"
+            }
+          ],
           "deprecated": false
         },
         "envelope.getEnvelope": {

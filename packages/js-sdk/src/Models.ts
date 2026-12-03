@@ -1,5 +1,5 @@
 import type {TTemplateSender, TTemplateVisibility, TEventName, TNotificationType, TUsageType, TWebhookAuthMethod, TRecipientSignatureLevel, TCertificateSignatureStatus} from './BaseTypes';
-import type {TEntitlement, TEnvelopeStatus, TEventDetail, TFieldNumberStyle, TFieldTextCase, TFieldType} from './BaseTypes';
+import type {TEntitlement, TEnvelopeStatus, TEventDetail, TFieldDateFormat, TFieldNumberStyle, TFieldTextCase, TFieldType} from './BaseTypes';
 import type {THistoryEvent, TRecipientAuthMethod, TRecipientAuthStep, TRecipientStatus, TRecipientType} from './BaseTypes';
 import type {TWebhookEvent, TEnvelopeDocumentType} from './BaseTypes';
 import {TPermission, TRole} from './Sessions';
@@ -659,12 +659,14 @@ export interface IDateFieldConfig {
   type: 'date';
   /** Which dates the signer may choose, relative to today. */
   allowed?: 'any' | 'past' | 'future';
-  /** The earliest date the signer may choose, like "2026-01-01". */
+  /** The earliest date the signer may choose: a date like "2026-01-01", or "today" moved by days, weeks, months, or years, like "today-30d". */
   min?: string;
-  /** The latest date the signer may choose, like "2026-12-31". */
+  /** The latest date the signer may choose, in the same form as min, like "today-18y" for someone 18 or older. */
   max?: string;
   /** Fill in today's date when the signer opens the envelope. */
   starts_today?: boolean;
+  /** How the date is shown and printed. Defaults to MM/dd/yyyy. */
+  format?: TFieldDateFormat;
 }
 
 /** Settings for timestamp fields. */
@@ -673,6 +675,8 @@ export interface ITimestampFieldConfig {
   type: 'timestamp';
   /** Print the time along with the date. Defaults to true. */
   include_time?: boolean;
+  /** How the date is printed. Defaults to yyyy-MM-dd. */
+  format?: TFieldDateFormat;
 }
 
 /** Settings for checkbox fields. */
