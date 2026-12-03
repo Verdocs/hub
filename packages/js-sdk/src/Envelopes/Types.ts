@@ -1,4 +1,4 @@
-import type {TEnvelopeStatus, TFieldDefault, TFieldType, TQesErrorReason, TQesState, TRecipientAuthMethod, TRecipientStatus, TRecipientType} from '../BaseTypes';
+import type {TEnvelopeStatus, TFieldDefault, TFieldType, TCertificateErrorReason, TCertificateState, TRecipientAuthMethod, TRecipientStatus, TRecipientType} from '../BaseTypes';
 import type {TRequestableSignatureLevel} from '../BaseTypes';
 import type {IDropdownOption, IEnvelope, IInitial, IRecipient, ISignature, TAccessKey} from '../Models';
 
@@ -195,26 +195,26 @@ export interface ISignerTokenResponse {
   brand?: Record<string, any> | null;
 }
 
-export interface IStartQesSessionRequest {
+export interface IStartCertificateSessionRequest {
   /**
-   * Where eID Easy sends the signer back to, with qes_result ('signed', 'fail' or 'cancel') added. Usually the signing
+   * Where eID Easy sends the signer back to, with certificate_result ('signed', 'fail' or 'cancel') added. Usually the signing
    * page itself, so the signer lands back in the same session. Must be http or https. Defaults to the signer's signing link.
    */
   return_url?: string;
 }
 
-export interface IStartQesSessionResponse {
+export interface IStartCertificateSessionResponse {
   /** eID Easy's hosted signing page. Send the signer's whole window there: it hands off to Mobile-ID, Smart-ID and card readers. */
   signing_page_url: string;
 }
 
-export interface IQesStateResponse {
-  /** Where the signer stands in the envelope's QES phase, or null if they aren't a 'qualified' recipient. */
-  qes_state: TQesState | null;
+export interface ICertificateStateResponse {
+  /** Where the signer stands in the envelope's certificate (AES/QES) phase, or null if they aren't an 'advanced' or 'qualified' recipient. */
+  certificate_state: TCertificateState | null;
 }
 
-/** The event_detail of a 'recipient:qes_signed' history entry, as JSON. */
-export interface IQesSignedHistoryDetail {
+/** The event_detail of a 'recipient:aes_signed' or 'recipient:qes_signed' history entry, as JSON. */
+export interface ICertificateSignedHistoryDetail {
   signer_name?: string | null;
   signer_country?: string | null;
   /** e.g. 'mid-signature' (Mobile-ID) or 'smart-id-signature' */
@@ -223,9 +223,9 @@ export interface IQesSignedHistoryDetail {
   baseline_verified?: boolean;
 }
 
-/** The event_detail of a 'recipient:qes_error' history entry, as JSON. */
-export interface IQesErrorHistoryDetail {
-  reason: TQesErrorReason;
+/** The event_detail of a 'recipient:aes_error' or 'recipient:qes_error' history entry, as JSON. */
+export interface ICertificateErrorHistoryDetail {
+  reason: TCertificateErrorReason;
   /** For 'not_qualified': the level eID Easy reported instead */
   signature_level?: string | null;
 }
