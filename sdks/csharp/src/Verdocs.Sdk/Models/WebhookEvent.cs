@@ -45,6 +45,9 @@ public static class WebhookEvent
     /// <summary>A knowledge-based authentication event occurred.</summary>
     public const string KbaEvent = "kba_event";
 
+    /// <summary>A signer passed or failed ID verification.</summary>
+    public const string IdEvent = "id_event";
+
     /// <summary>A metered entitlement was consumed.</summary>
     public const string EntitlementUsed = "entitlement_used";
 
@@ -91,6 +94,7 @@ public static class WebhookEvent
         RecipientUpdated,
         RecipientDelegated,
         KbaEvent,
+        IdEvent,
         EntitlementUsed,
         RecipientInvited,
         RecipientReminded,

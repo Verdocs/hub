@@ -29917,6 +29917,34 @@
                       "$ref": "#/components/schemas/IKBAResponse"
                     },
                     "description": "For KBA, responses to any challenge questions presented"
+                  },
+                  "country_code": {
+                    "type": "string",
+                    "description": "For ID, the ISO 3166-1 alpha-3 code of the country that issued the ID, e.g. \"USA\""
+                  },
+                  "document_type": {
+                    "type": "string",
+                    "enum": [
+                      "driverLicense",
+                      "idCard",
+                      "passport"
+                    ],
+                    "description": "For ID, the kind of ID photographed"
+                  },
+                  "front_image": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "For ID, a photo of the front of the ID or the passport photo page"
+                  },
+                  "back_image": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "For ID, a photo of the back of the ID. Required for driver's licenses."
+                  },
+                  "face_image": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "For ID, a selfie of the signer"
                   }
                 }
               }
@@ -30278,6 +30306,33 @@
         "description": "",
         "required": [],
         "properties": {}
+      },
+      "IAuthenticateRecipientViaIdRequest": {
+        "type": "object",
+        "description": "",
+        "required": [
+          "country_code",
+          "face_image",
+          "front_image"
+        ],
+        "properties": {
+          "back_image": {
+            "type": "string",
+            "description": "Photo of the back of the ID. Required for driver's licenses."
+          },
+          "country_code": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-3 code of the country that issued the ID, e.g. \"USA\"."
+          },
+          "face_image": {
+            "type": "string",
+            "description": "A selfie of the signer, compared against the photo on the ID and checked for liveness."
+          },
+          "front_image": {
+            "type": "string",
+            "description": "Photo of the front of the ID, or the photo page of a passport."
+          }
+        }
       },
       "IAuthenticateRecipientViaKBARequest": {
         "type": "object",
@@ -30959,6 +31014,10 @@
           "first_name": {
             "type": "string",
             "description": "The name of the recipient as it will be displayed in reports and queries, e.g. 'Paige Turner'."
+          },
+          "id_verification_level": {
+            "type": "string",
+            "description": "Decide between \"Id Verification\" and \"Id Verification Plus\""
           },
           "message": {
             "type": "string",
@@ -32269,6 +32328,36 @@
         "required": [],
         "properties": {}
       },
+      "IIdImageErrors": {
+        "type": "object",
+        "description": "",
+        "required": [],
+        "properties": {}
+      },
+      "IIdRetakeAxiosError": {
+        "type": "object",
+        "description": "",
+        "required": [],
+        "properties": {}
+      },
+      "IIdRetakeResponse": {
+        "type": "object",
+        "description": "The 400 body returned by",
+        "required": [
+          "error",
+          "images"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "A one-line summary for the signer."
+          },
+          "images": {
+            "type": "string",
+            "description": "One entry per photo to retake. Never empty."
+          }
+        }
+      },
       "IIdToken": {
         "type": "object",
         "description": "",
@@ -32812,7 +32901,7 @@
           },
           "auth_method_states": {
             "type": "string",
-            "description": "The status of each auth method enabled."
+            "description": "The status of each auth method enabled. 'pending' means the ID check is still waiting on a result."
           },
           "auth_methods": {
             "type": "string",
@@ -34513,6 +34602,7 @@
           null,
           null,
           null,
+          null,
           null
         ]
       },
@@ -34621,7 +34711,8 @@
           "passcode_auth",
           "sms_auth",
           "kba_id_auth",
-          "id_auth",
+          "id_verification",
+          "id_verification_plus",
           "custom_disclaimer",
           "custom_branding",
           "sms",
@@ -34859,6 +34950,65 @@
           null
         ]
       },
+      "TIdDocumentType": {
+        "type": "string",
+        "description": "The kinds of government ID a signer can photograph for ID verification.",
+        "enum": [
+          "driverLicense",
+          "idCard",
+          "passport"
+        ]
+      },
+      "TIdEventWebhookBody": {
+        "type": "string",
+        "description": "The body of an",
+        "enum": [
+          null,
+          null
+        ]
+      },
+      "TIdFailedReason": {
+        "type": "string",
+        "description": "Why a signer failed ID verification, sent as",
+        "enum": [
+          "document_not_approved",
+          "liveness_failed",
+          "liveness_missing",
+          "face_mismatch",
+          "face_compare_missing",
+          "recipient_mismatch",
+          "expectid_unavailable",
+          "identity_not_verified",
+          "too_many_attempts"
+        ]
+      },
+      "TIdImageError": {
+        "type": "string",
+        "description": "Why a photo needs to be retaken. Most come straight from GBG's image checks.",
+        "enum": [
+          "Image Too Small",
+          "Image Too Large",
+          "Document Missing Four Corners",
+          "Document Too Small",
+          "Document Border Too Small",
+          "Document is Skewed",
+          "Face Image Not Detected",
+          "Barcode Not Detected",
+          "Image same as Document Image",
+          "Image Error",
+          "ID Not Readable",
+          "Poor Quality Selfie"
+        ]
+      },
+      "TIdImageField": {
+        "type": "string",
+        "description": "The photos sent for ID verification.",
+        "enum": [
+          "front_image",
+          "back_image",
+          "face_image"
+        ]
+      },
       "TMFAType": {
         "type": "string",
         "description": "The type of second factor enrolled. Only time-based one-time passwords are supported today.",
@@ -34985,6 +35135,14 @@
         "enum": [
           null,
           null
+        ]
+      },
+      "TRecipientIdVerificationLevel": {
+        "type": "string",
+        "description": "",
+        "enum": [
+          "base",
+          "plus"
         ]
       },
       "TRecipientKbaStep": {
@@ -35234,6 +35392,7 @@
           "auth_kba",
           "auth_id",
           "auth_passcode",
+          "id_scan",
           "qes_used"
         ]
       },
@@ -35272,6 +35431,7 @@
           "recipient_updated",
           "recipient_delegated",
           "kba_event",
+          "id_event",
           "entitlement_used",
           "recipient_invited",
           "recipient_reminded",

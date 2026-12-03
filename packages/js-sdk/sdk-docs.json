@@ -780,6 +780,20 @@
           "examples": [],
           "deprecated": false
         },
+        "ungrouped.IIdRetakeResponse": {
+          "sdkOperation": "ungrouped.IIdRetakeResponse",
+          "kind": "interface",
+          "name": "IIdRetakeResponse",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "interface",
+          "signature": "IIdRetakeResponse",
+          "summary": "The 400 body returned by `verifySigner` when the signer needs to retake one or more ID photos.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
         "ungrouped.ILoginCodeGrantRequest": {
           "sdkOperation": "ungrouped.ILoginCodeGrantRequest",
           "kind": "interface",
@@ -1713,6 +1727,76 @@
           "resource": "type",
           "signature": "TFieldTextCase",
           "summary": "How a text field changes the case of what the signer types.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.TIdDocumentType": {
+          "sdkOperation": "ungrouped.TIdDocumentType",
+          "kind": "type",
+          "name": "TIdDocumentType",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "type",
+          "signature": "TIdDocumentType",
+          "summary": "The kinds of government ID a signer can photograph for ID verification.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.TIdEventWebhookBody": {
+          "sdkOperation": "ungrouped.TIdEventWebhookBody",
+          "kind": "type",
+          "name": "TIdEventWebhookBody",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "type",
+          "signature": "TIdEventWebhookBody",
+          "summary": "The body of an `id_event` webhook: `id_verified` when a signer passes ID verification, or `id_failed` when they fail\nit. A failure also sends `recipient_auth_fail`. The recipient's date of birth, SSN, and ID check results are removed\nbefore delivery.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.TIdFailedReason": {
+          "sdkOperation": "ungrouped.TIdFailedReason",
+          "kind": "type",
+          "name": "TIdFailedReason",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "type",
+          "signature": "TIdFailedReason",
+          "summary": "Why a signer failed ID verification, sent as `reason` in an `id_failed` webhook.\n\n- `document_not_approved`: the ID didn't pass the document check.\n- `liveness_failed`: the selfie wasn't of a live person.\n- `liveness_missing`: no liveness result came back while one was required.\n- `face_mismatch`: the selfie didn't match the photo on the ID.\n- `face_compare_missing`: no face match score came back while one was required.\n- `recipient_mismatch`: the date of birth on the ID didn't match the one the sender entered.\n- `expectid_unavailable`: ID Verification Plus couldn't run its identity check.\n- `identity_not_verified`: ID Verification Plus couldn't confirm the identity on the ID.\n- `too_many_attempts`: the signer ran out of attempts.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.TIdImageError": {
+          "sdkOperation": "ungrouped.TIdImageError",
+          "kind": "type",
+          "name": "TIdImageError",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "type",
+          "signature": "TIdImageError",
+          "summary": "Why a photo needs to be retaken. Most come straight from GBG's image checks.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.TIdImageField": {
+          "sdkOperation": "ungrouped.TIdImageField",
+          "kind": "type",
+          "name": "TIdImageField",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "type",
+          "signature": "TIdImageField",
+          "summary": "The photos sent for ID verification.",
           "params": [],
           "throws": [],
           "examples": [],
@@ -4854,6 +4938,32 @@
           "examples": [],
           "deprecated": false
         },
+        "recipient.isIdRetakeRequired": {
+          "sdkOperation": "recipient.isIdRetakeRequired",
+          "kind": "function",
+          "name": "isIdRetakeRequired",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "isIdRetakeRequired(e: unknown): boolean",
+          "summary": "Type guard for an ID verification attempt whose photos need retaking. The body lists each photo to retake and why, so\nthe signer can be shown exactly what to fix.",
+          "params": [
+            {
+              "name": "e",
+              "type": "unknown",
+              "description": "",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
         "recipient.remindRecipient": {
           "sdkOperation": "recipient.remindRecipient",
           "kind": "function",
@@ -5116,7 +5226,7 @@
           "gettingStarted": false,
           "resource": "function",
           "signature": "verifySigner(endpoint: VerdocsEndpoint, params: TAuthenticateRecipientRequest): Promise<ISignerTokenResponse>",
-          "summary": "Verify a recipient within a signing session. All signing sessions use an invite code at a minimum,\nbut many scenarios require more robust verification of recipients, so one or more verification\nmethods may be attached to each recipient. If an authentication method is enabled, the\nsigner must first accept the e-signature disclosures, then complete each verification step\nbefore attempting to view/display documents, complete any fields, or submit the envelope.\nThis endpoint should be called to complete each step. If the call fails an error will be\nthrown.",
+          "summary": "Verify a recipient within a signing session. All signing sessions use an invite code at a minimum,\nbut many scenarios require more robust verification of recipients, so one or more verification\nmethods may be attached to each recipient. If an authentication method is enabled, the\nsigner must first accept the e-signature disclosures, then complete each verification step\nbefore attempting to view/display documents, complete any fields, or submit the envelope.\nThis endpoint should be called to complete each step. If the call fails an error will be\nthrown.\n\nID verification sends the photos as a multipart upload and can take up to a minute while GBG checks them, so this call\nallows up to three minutes for it. When a photo can't be used, the call fails with a 400 that `isIdRetakeRequired()`\nrecognizes, listing which photos to retake and why.",
           "params": [
             {
               "name": "endpoint",
@@ -5138,7 +5248,12 @@
             "description": ""
           },
           "throws": [],
-          "examples": [],
+          "examples": [
+            {
+              "language": "typescript",
+              "code": "import {verifySigner, isIdRetakeRequired, VerdocsEndpoint} from '@verdocs/js-sdk';\n\ntry {\n  await verifySigner(VerdocsEndpoint.getDefault(), {\n    auth_method: 'id',\n    country_code: 'USA',\n    document_type: 'driverLicense',\n    front_image: frontFile,\n    back_image: backFile,\n    face_image: selfieFile,\n  });\n} catch (e) {\n  if (isIdRetakeRequired(e)) {\n    // e.g. [{image: 'face_image', errors: ['Poor Quality Selfie']}]\n    showRetakePrompts(e.response.data.images);\n  }\n}"
+            }
+          ],
           "deprecated": false
         }
       }
