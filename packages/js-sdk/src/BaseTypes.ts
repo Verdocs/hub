@@ -234,10 +234,10 @@ export type TNotificationType = 'sms' | 'email' | 'app';
 export type TRecipientSignatureLevel = 'simple' | 'advanced' | 'qualified';
 
 /**
- * The signature levels a recipient or role can be created with. 'advanced' only appears in eID Easy's reports of the
- * signature a signer actually produced.
+ * The signature levels a recipient or role can be created with. 'advanced' (AES) needs the organization's 'aes'
+ * entitlement, and 'qualified' (QES) needs 'qes' or 'qes_sandbox'.
  */
-export type TRequestableSignatureLevel = Exclude<TRecipientSignatureLevel, 'advanced'>;
+export type TRequestableSignatureLevel = TRecipientSignatureLevel;
 
 export type TCertificateSignatureStatus = 'prepared' | 'signed' | 'failed' | 'canceled' | 'expired';
 

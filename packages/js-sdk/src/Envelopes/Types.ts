@@ -42,8 +42,9 @@ export interface ICreateEnvelopeRecipientFromTemplate {
   delegator?: boolean;
 
   /**
-   * 'qualified' recipients finish by signing every document with their eID (a QES), once all recipients have submitted.
-   * Requires the organization's 'qes' or 'qes_sandbox' entitlement. Can't be changed after the envelope is created.
+   * 'advanced' and 'qualified' recipients finish by signing every document through eID Easy (an AES or QES), once all
+   * recipients have submitted. 'advanced' requires the organization's 'aes' entitlement, and 'qualified' requires 'qes' or
+   * 'qes_sandbox'. Can't be changed after the envelope is created.
    */
   signature_level?: TRequestableSignatureLevel;
 
@@ -119,8 +120,9 @@ export interface ICreateEnvelopeRecipientDirectly {
   delegator?: boolean;
 
   /**
-   * 'qualified' recipients finish by signing every document with their eID (a QES), once all recipients have submitted.
-   * Requires the organization's 'qes' or 'qes_sandbox' entitlement. Can't be changed after the envelope is created.
+   * 'advanced' and 'qualified' recipients finish by signing every document through eID Easy (an AES or QES), once all
+   * recipients have submitted. 'advanced' requires the organization's 'aes' entitlement, and 'qualified' requires 'qes' or
+   * 'qes_sandbox'. Can't be changed after the envelope is created.
    */
   signature_level?: TRequestableSignatureLevel;
 

@@ -137,22 +137,22 @@ export const userCanResetEnvelope = (profile: IProfile | null | undefined, envel
 export const recipientHasAction = (recipient: IRecipient) => !['submitted', 'canceled', 'declined'].includes(recipient.status);
 
 /**
- * Check whether a recipient must finish by signing with their eID (a QES), once every recipient has submitted.
+ * Check whether a recipient must finish by signing through eID Easy with a QES, once every recipient has submitted.
  *
  * @group Envelopes
  */
 export const isQualifiedRecipient = (recipient: IRecipient | null | undefined) => recipient?.signature_level === 'qualified';
 
 /**
- * TODO: I think we can get rid of `isQualifiedRecipient` & `isAdvancedRecipient`
- * Check whether a recipient must finish by signing with their eID (an AES), once every recipient has submitted.
+ * Check whether a recipient must finish by signing through eID Easy with an AES (or a QES), once every recipient has
+ * submitted. Use isCertificateRecipient when either level will do, e.g. to show the certificate step.
  *
  * @group Envelopes
  */
 export const isAdvancedRecipient = (recipient: IRecipient | null | undefined) => recipient?.signature_level === 'advanced';
 
 /**
- * Check whether a recipient must finish by signing with their eID (AES or QES), once every recipient has submitted.
+ * Check whether a recipient must finish by signing through eID Easy with an AES or QES, once every recipient has submitted.
  *
  * @group Envelopes
  */

@@ -179,20 +179,21 @@ export const verifySigner = (endpoint: VerdocsEndpoint, params: TAuthenticateRec
     .then((r) => r.data);
 
 /**
- * Start a QES signing session for a 'qualified' recipient. This session should only be used after the
- * "fill" phase of the envelope-document lifecycle. In other words, after all recipients ('qualified'|'advanced'|'simple')
- * have signed the document in the typical Verdocs envelope workflow. A QES Certificate would not be valid if
- * "Recipient A" signed + submitted their Verdocs signature, then "Recipient A" signed + submitted their QES signature, then
- * "Recipient B" signed + submitted their Verdocs signature. The QES Certificate is only valid after all Verdocs fields are
- * completed. Check getCertificateState first: this is rejected unless the signer's certificate_state is 'ready' or 'in_progress'.
+ * Start an AES/QES signing session on eID Easy for an 'advanced' or 'qualified' recipient. This session should only be used
+ * after the "fill" phase of the envelope-document lifecycle. In other words, after all recipients ('qualified'|'advanced'|'simple')
+ * have signed the document in the typical Verdocs envelope workflow. An AES/QES would not be valid if "Recipient A" signed +
+ * submitted their Verdocs signature, then "Recipient A" signed + submitted their AES/QES, then "Recipient B" signed + submitted
+ * their Verdocs signature. The AES/QES is only valid after all Verdocs fields are completed. All 'advanced' signers sign
+ * before any 'qualified' signer. eID Easy only offers the signer methods that meet their level: AES or QES methods for
+ * 'advanced', QES methods for 'qualified'. Check getCertificateState first: this is rejected unless the signer's certificate_state is 'ready' or 'in_progress'.
  *
  * eID Easy sends the signer back to params.return_url (or their signing link) with certificate_result set to 'signed', 'fail' or
  * 'cancel'. A 'signed' return still needs getCertificateState to confirm the signature.
  *
  * @group Recipients
- * @api POST /v2/sign/certificate/start Start QES Session
+ * @api POST /v2/sign/certificate/start Start Certificate Session
  * @apiBody string return_url? Where eID Easy sends the signer back to. Must be http or https.
- * @apiSuccess IStartCertificateSessionResponse . Link recipient to QES session.
+ * @apiSuccess IStartCertificateSessionResponse . The eID Easy signing page to send the signer to.
  *
  * @sdkOperation recipient.startCertificateSession
  * @sdkGroup Recipient
@@ -204,13 +205,14 @@ export const startCertificateSession = (endpoint: VerdocsEndpoint, params: IStar
     .then((r) => r.data);
 
 /**
- * Get where the signer stands in the envelope's QES phase. Returns null for recipients who aren't 'qualified'. Poll this
+ * Get where the signer stands in the envelope's certificate (AES/QES) phase. Returns null for recipients who aren't 'advanced'
+ * or 'qualified'. Poll this
  * after the signer submits (to see 'waiting' become 'ready') and after they return from eID Easy (to see 'in_progress'
  * become 'signed' once the signature is processed).
  *
  * @group Recipients
- * @api GET /v2/sign/certificate/state Get QES State
- * @apiSuccess ICertificateStateResponse . The signer's QES state.
+ * @api GET /v2/sign/certificate/state Get Certificate State
+ * @apiSuccess ICertificateStateResponse . The signer's certificate state.
  *
  * @sdkOperation recipient.getCertificateState
  * @sdkGroup Recipient
@@ -221,7 +223,7 @@ export const getCertificateState = (endpoint: VerdocsEndpoint) =>
     .get<ICertificateStateResponse>('/v2/sign/certificate/state')
     .then((r) => r.data);
 
-const QES_RESULTS: TCertificateResult[] = ['signed', 'fail', 'cancel'];
+const CERTIFICATE_RESULTS: TCertificateResult[] = ['signed', 'fail', 'cancel'];
 
 /**
  * Browser only. The return_url to pass to startCertificateSession: the current page, without the certificate_result from an earlier
@@ -259,7 +261,7 @@ export const consumeCertificateResult = (): TCertificateResult | null => {
 
   url.searchParams.delete('certificate_result');
   globalThis.window.history.replaceState(globalThis.window.history.state, '', url.href);
-  return QES_RESULTS.includes(result as TCertificateResult) ? (result as TCertificateResult) : null;
+  return CERTIFICATE_RESULTS.includes(result as TCertificateResult) ? (result as TCertificateResult) : null;
 };
 
 /**
