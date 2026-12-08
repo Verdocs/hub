@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Verdocs Platform API",
-    "version": "6.20.0",
+    "version": "6.20.1",
     "description": "The Verdocs Platform API provides endpoints for performing all common operations in the Verdocs Platform. API endpoints follow REST conventions and use standard HTTP methods for most operations. All calls are made via a common endpoint [https://api.verdocs.com](https://api.verdocs.com) and use JSON formatting for both request and response bodies.",
     "termsOfService": "https://verdocs.com/en/eula/",
     "license": {
@@ -6413,6 +6413,15 @@
                   "deletion_protected": {
                     "type": "boolean",
                     "description": "Prevents the organization from being deleted until turned off. Defaults to true."
+                  },
+                  "environment": {
+                    "type": "string",
+                    "enum": [
+                      "production",
+                      "uat",
+                      "development"
+                    ],
+                    "description": "The new organization's environment. Only accepted with parent_id, where it defaults to the parent's environment. An organization created without a parent starts in \"production\"."
                   }
                 }
               }
@@ -31767,6 +31776,10 @@
             "type": "string",
             "description": "Documents attached to this envelope"
           },
+          "environment": {
+            "type": "string",
+            "description": "The organization's environment ('production', 'uat', or 'development') when the envelope was created, or null if it had none. The envelope keeps it if the organization switches later."
+          },
           "expires_at": {
             "type": "string",
             "description": "Date/time when the envelope will automatically expire, or null."
@@ -32555,6 +32568,10 @@
           "deletion_protected": {
             "type": "boolean",
             "description": "If set, the organization may not be deleted. Must be set to false before calling DELETE. Defaults to true (protected)."
+          },
+          "environment": {
+            "type": "string",
+            "description": "The organization's environment ('production', 'uat', or 'development'), or null if it has never had one. An owner sets it with updateOrganization. To clear it, contact support@verdocs.com."
           },
           "id": {
             "type": "string",
@@ -34871,6 +34888,15 @@
           "sms",
           "email",
           "app"
+        ]
+      },
+      "TOrganizationEnvironment": {
+        "type": "string",
+        "description": "The environment an organization works in. Every page of an envelope sent from a 'development' organization carries\na test-document watermark. Envelopes from 'uat' and 'production' organizations are not watermarked.",
+        "enum": [
+          "production",
+          "uat",
+          "development"
         ]
       },
       "TOrganizationUsage": {

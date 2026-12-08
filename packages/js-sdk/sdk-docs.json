@@ -1,7 +1,7 @@
 {
   "language": "typescript",
   "package": "@verdocs/js-sdk",
-  "version": "6.20.0",
+  "version": "6.20.1",
   "groups": {
     "endpoint": {
       "id": "endpoint",
@@ -1727,6 +1727,20 @@
           "resource": "type",
           "signature": "TMFAType",
           "summary": "The type of second factor enrolled. Only time-based one-time passwords are supported today.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.TOrganizationEnvironment": {
+          "sdkOperation": "ungrouped.TOrganizationEnvironment",
+          "kind": "type",
+          "name": "TOrganizationEnvironment",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "type",
+          "signature": "TOrganizationEnvironment",
+          "summary": "The environment an organization works in. Every page of an envelope sent from a 'development' organization carries\na test-document watermark. Envelopes from 'uat' and 'production' organizations are not watermarked.",
           "params": [],
           "throws": [],
           "examples": [],
