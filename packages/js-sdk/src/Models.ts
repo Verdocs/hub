@@ -901,14 +901,16 @@ export interface IRecipient {
   state?: string | null;
   /** Zip code. Only used in KBA workflows. */
   zip?: string | null;
-  /** Last 4 digits of SSN. Only used in KBA workflows. */
+  /** Last 4 digits of SSN. Only used in KBA workflows. Not returned to the signer. */
   ssn_last_4?: string | null;
   /** The disclosure text the recipient accepted. */
   disclosures?: string | null;
   /** Date/time the recipient agreed to their e-signing disclosures. */
   disclosures_accepted_at?: string | null;
-  /** Date of birth. Only used in KBA workflows. */
+  /** Date of birth. Only used in KBA workflows. Not returned to the signer. */
   dob?: string | null;
+  /** If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries. */
+  match_identifiers?: boolean;
   /**
    * The sequence number indicates the order in which Recipients act. Multiple recipients may have the same sequence
    * number, in which case they may act in parallel. (e.g. all Recipients at sequence 2 will receive invites once
