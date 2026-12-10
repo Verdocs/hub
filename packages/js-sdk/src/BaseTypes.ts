@@ -146,6 +146,7 @@ export type TWebhookEvent =
   | 'recipient_updated'
   | 'recipient_delegated'
   | 'kba_event'
+  | 'id_event'
   | 'entitlement_used'
   | 'recipient_invited'
   | 'recipient_reminded'
@@ -171,6 +172,7 @@ export const WEBHOOK_EVENTS = [
   'recipient_updated',
   'recipient_delegated',
   'kba_event',
+  'id_event',
   'entitlement_used',
   'recipient_invited',
   'recipient_reminded',
@@ -191,7 +193,8 @@ export type TEntitlement =
   | 'passcode_auth'
   | 'sms_auth'
   | 'kba_id_auth'
-  | 'id_auth'
+  | 'id_verification'
+  | 'id_verification_plus'
   | 'custom_disclaimer'
   | 'custom_branding'
   | 'sms'
@@ -222,6 +225,7 @@ export type TUsageType =
   | 'auth_kba'
   | 'auth_id'
   | 'auth_passcode'
+  | 'id_scan'
   | 'qes_used';
 
 /**
@@ -232,6 +236,8 @@ export type TWebhookAuthMethod = 'none' | 'hmac' | 'client_credentials';
 export type TNotificationType = 'sms' | 'email' | 'app';
 
 export type TRecipientSignatureLevel = 'simple' | 'advanced' | 'qualified';
+
+export type TRecipientIdVerificationLevel = 'base' | 'plus';
 
 /**
  * The signature levels a recipient or role can be created with. 'advanced' only appears in eID Easy's reports of the

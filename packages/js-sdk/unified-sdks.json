@@ -5057,6 +5057,83 @@
       ]
     },
     {
+      "operationId": "recipient.isIdRetakeRequired",
+      "group": "Recipient",
+      "page": "Helpers",
+      "gettingStarted": false,
+      "summary": "Type guard for an ID verification attempt whose photos need retaking. The body lists each photo to retake and why, so\nthe signer can be shown exactly what to fix.",
+      "variants": [
+        {
+          "language": "typescript",
+          "signature": "isIdRetakeRequired(e: unknown): boolean",
+          "params": [
+            {
+              "name": "e",
+              "type": "unknown",
+              "optional": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "boolean"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "bool IsIdRetakeRequired(Exception? exception, out IdRetakeResponse? retake)",
+          "params": [
+            {
+              "name": "exception",
+              "type": "Exception?",
+              "optional": false,
+              "default": null,
+              "description": "The exception a verification call threw. Anything other than a VerdocsApiException returns false."
+            },
+            {
+              "name": "retake",
+              "type": "out IdRetakeResponse?",
+              "optional": false,
+              "default": null,
+              "description": "The parsed retake body when this returns true; otherwise null."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the photos need retaking."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "catch (VerdocsApiException e) when (Recipients.IsIdRetakeRequired(e, out var retake))\n{\n    foreach (var image in retake.Images)\n    {\n        Console.WriteLine($\"{image.Image}: {string.Join(\", \", image.Errors)}\");\n    }\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "is_id_retake_required(error: object) -> TypeGuard[VerdocsAPIError]",
+          "params": [
+            {
+              "name": "error",
+              "type": "object",
+              "optional": false,
+              "default": null,
+              "description": "Any object, usually a caught exception."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "TypeGuard[VerdocsAPIError]",
+            "description": "True if error is a 400 with code \"id_retake\" and an images list,"
+          },
+          "example": {
+            "language": "python",
+            "code": "from verdocs import IdRetakeResponse, RecipientVerifyIdParams, VerdocsError, is_id_retake_required\n\ntry:\n    endpoint.recipients.verify_signer(\n        RecipientVerifyIdParams(\n            country_code=\"USA\",\n            document_type=\"driverLicense\",\n            front_image=\"front.jpg\",\n            back_image=\"back.jpg\",\n            face_image=\"selfie.jpg\",\n        )\n    )\nexcept VerdocsError as error:\n    if is_id_retake_required(error):\n        retake = IdRetakeResponse.model_validate(error.body)\n        # e.g. [IdImageErrors(image=\"face_image\", errors=[\"Poor Quality Selfie\"])]\n        show_retake_prompts(retake.images)"
+          }
+        }
+      ]
+    },
+    {
       "operationId": "recipient.remindRecipient",
       "group": "Recipient",
       "page": "Endpoints",
@@ -5591,7 +5668,7 @@
       "group": "Recipient",
       "page": "Endpoints",
       "gettingStarted": false,
-      "summary": "Verify a recipient within a signing session. All signing sessions use an invite code at a minimum,\nbut many scenarios require more robust verification of recipients, so one or more verification\nmethods may be attached to each recipient. If an authentication method is enabled, the\nsigner must first accept the e-signature disclosures, then complete each verification step\nbefore attempting to view/display documents, complete any fields, or submit the envelope.\nThis endpoint should be called to complete each step. If the call fails an error will be\nthrown.",
+      "summary": "Verify a recipient within a signing session. All signing sessions use an invite code at a minimum,\nbut many scenarios require more robust verification of recipients, so one or more verification\nmethods may be attached to each recipient. If an authentication method is enabled, the\nsigner must first accept the e-signature disclosures, then complete each verification step\nbefore attempting to view/display documents, complete any fields, or submit the envelope.\nThis endpoint should be called to complete each step. If the call fails an error will be\nthrown.\n\nID verification sends the photos as a multipart upload and can take up to a minute while GBG checks them, so this call\nallows up to three minutes for it. When a photo can't be used, the call fails with a 400 that `isIdRetakeRequired()`\nrecognizes, listing which photos to retake and why.",
       "variants": [
         {
           "language": "typescript",
@@ -5615,6 +5692,10 @@
           "deprecated": false,
           "returns": {
             "type": "Promise<ISignerTokenResponse>"
+          },
+          "example": {
+            "language": "typescript",
+            "code": "import {verifySigner, isIdRetakeRequired, VerdocsEndpoint} from '@verdocs/js-sdk';\n\ntry {\n  await verifySigner(VerdocsEndpoint.getDefault(), {\n    auth_method: 'id',\n    country_code: 'USA',\n    document_type: 'driverLicense',\n    front_image: frontFile,\n    back_image: backFile,\n    face_image: selfieFile,\n  });\n} catch (e) {\n  if (isIdRetakeRequired(e)) {\n    // e.g. [{image: 'face_image', errors: ['Poor Quality Selfie']}]\n    showRetakePrompts(e.response.data.images);\n  }\n}"
           }
         },
         {
@@ -5655,7 +5736,7 @@
               "type": "RecipientVerifyParams",
               "optional": false,
               "default": null,
-              "description": "The verification step being completed: passcode, email,\nsms, or kba."
+              "description": "The verification step being completed: passcode, email,\nsms, kba, or id."
             }
           ],
           "deprecated": false,

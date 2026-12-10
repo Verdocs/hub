@@ -33,9 +33,12 @@ public static class UsageType
     /// <summary>Knowledge-based authentications performed.</summary>
     public const string AuthKba = "auth_kba";
 
-    /// <summary>ID verifications performed.</summary>
+    /// <summary>Recipients sent with ID verification.</summary>
     public const string AuthId = "auth_id";
 
     /// <summary>Passcode authentications performed.</summary>
     public const string AuthPasscode = "auth_passcode";
+
+    /// <summary>ID scans checked, one per attempt, which is what ID verification is charged for.</summary>
+    public const string IdScan = "id_scan";
 }

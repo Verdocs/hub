@@ -122,6 +122,7 @@ WebhookEvent = Literal[
     "recipient_updated",
     "recipient_delegated",
     "kba_event",
+    "id_event",
     "entitlement_used",
     "recipient_invited",
     "recipient_reminded",
@@ -150,6 +151,7 @@ WEBHOOK_EVENTS: tuple[WebhookEvent, ...] = (
     "recipient_updated",
     "recipient_delegated",
     "kba_event",
+    "id_event",
     "entitlement_used",
     "recipient_invited",
     "recipient_reminded",
@@ -172,7 +174,8 @@ EntitlementFeature = Literal[
     "passcode_auth",
     "sms_auth",
     "kba_id_auth",
-    "id_auth",
+    "id_verification",
+    "id_verification_plus",
     "custom_disclaimer",
 ]
 
@@ -181,6 +184,10 @@ EntitlementFeature = Literal[
 RecipientAuthMethod = Literal["kba", "passcode", "sms", "email", "id"]
 
 RecipientAuthStep = RecipientAuthMethod | None
+
+# Which ID Verification tier the sender chose for a recipient. Plus adds an
+# identity check against the details on the ID; base checks the ID and selfie.
+RecipientIdVerificationLevel = Literal["base", "plus"]
 
 UsageType = Literal[
     "envelope",
@@ -194,6 +201,7 @@ UsageType = Literal[
     "auth_kba",
     "auth_id",
     "auth_passcode",
+    "id_scan",
 ]
 
 # How webhook deliveries authenticate to the receiver.
