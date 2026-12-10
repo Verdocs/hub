@@ -1,7 +1,7 @@
 import type {TTemplateSender, TTemplateVisibility, TEventName, TNotificationType, TUsageType, TWebhookAuthMethod, TRecipientSignatureLevel, TCertificateSignatureStatus, TRecipientIdVerificationLevel} from './BaseTypes';
 import type {TEntitlement, TEnvelopeStatus, TEventDetail, TFieldDateFormat, TFieldNumberStyle, TFieldTextCase, TFieldType} from './BaseTypes';
 import type {THistoryEvent, TRecipientAuthMethod, TRecipientAuthStep, TRecipientStatus, TRecipientType} from './BaseTypes';
-import type {TWebhookEvent, TEnvelopeDocumentType} from './BaseTypes';
+import type {TWebhookEvent, TEnvelopeDocumentType, TOrganizationEnvironment} from './BaseTypes';
 import {TPermission, TRole} from './Sessions';
 
 /////////////////////////////// NOTIFICATIONS /////////////////////////////
@@ -157,6 +157,8 @@ export interface IOrganization {
   default_brand_id?: string | null;
   /** The data catalog new templates start with. */
   default_data_catalog_id?: string | null;
+  /** The organization's environment ('production', 'uat', or 'development'), or null if it has never had one. An owner sets it with updateOrganization. To clear it, contact support@verdocs.com. */
+  environment?: TOrganizationEnvironment | null;
   /** The long-form timezone. */
   locale?: string | null;
   /** The locale code */
@@ -532,6 +534,8 @@ export interface IEnvelope {
   data?: Record<string, any> | null;
   /** The data catalog in effect when the envelope was created. */
   data_catalog_id?: string | null;
+  /** The organization's environment ('production', 'uat', or 'development') when the envelope was created, or null if it had none. The envelope keeps it if the organization switches later. */
+  environment?: TOrganizationEnvironment | null;
 
   profile?: IProfile;
   template?: ITemplate | null;

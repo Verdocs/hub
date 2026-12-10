@@ -34,6 +34,12 @@ export type TRecipientStatus = 'invited' | 'opened' | 'signed' | 'submitted' | '
 export type TRecipientType = 'signer' | 'cc' | 'approver';
 
 /**
+ * The environment an organization works in. Every page of an envelope sent from a 'development' organization carries
+ * a test-document watermark. Envelopes from 'uat' and 'production' organizations are not watermarked.
+ */
+export type TOrganizationEnvironment = 'production' | 'uat' | 'development';
+
+/**
  * Plans provide access to Verdocs product features.
  */
 // export type TPlan = 'env:essential' | 'org:standard';
