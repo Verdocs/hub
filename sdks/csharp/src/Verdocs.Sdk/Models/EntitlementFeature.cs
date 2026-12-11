@@ -27,4 +27,10 @@ public static class EntitlementFeature
 
     /// <summary>Custom signing disclaimer text.</summary>
     public const string CustomDisclaimer = "custom_disclaimer";
+
+    /// <summary>Advanced (AES) and qualified (QES) signatures through eID Easy.</summary>
+    public const string SignatureLevel = "signature_level";
+
+    /// <summary>Qualified (QES) signatures on eID Easy's sandbox, for testing.</summary>
+    public const string QesSandbox = "qes_sandbox";
 }

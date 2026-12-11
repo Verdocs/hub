@@ -194,8 +194,7 @@ export type TEntitlement =
   | 'custom_branding'
   | 'sms'
   | 'kba_sandbox'
-  | 'qes'
-  | 'aes'
+  | 'signature_level'
   | 'qes_sandbox';
 
 /**
@@ -234,8 +233,8 @@ export type TNotificationType = 'sms' | 'email' | 'app';
 export type TRecipientSignatureLevel = 'simple' | 'advanced' | 'qualified';
 
 /**
- * The signature levels a recipient or role can be created with. 'advanced' (AES) needs the organization's 'aes'
- * entitlement, and 'qualified' (QES) needs 'qes' or 'qes_sandbox'.
+ * The signature levels a recipient or role can be created with. 'advanced' (AES) needs the organization's
+ * 'signature_level' entitlement, and 'qualified' (QES) needs 'signature_level' or 'qes_sandbox'.
  */
 export type TRequestableSignatureLevel = TRecipientSignatureLevel;
 

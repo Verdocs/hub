@@ -36,8 +36,11 @@ from verdocs.permissions import (
     get_recipient_with_actions,
     get_recipients_with_actions,
     has_required_permissions,
+    is_advanced_recipient,
+    is_certificate_recipient,
     is_envelope_owner,
     is_envelope_recipient,
+    is_qualified_recipient,
     recipient_can_act,
     recipient_has_action,
     user_can_act,
@@ -368,6 +371,36 @@ def test_recipient_has_action():
     assert recipient_has_action(make_recipient(status="submitted")) is False
     assert recipient_has_action(make_recipient(status="canceled")) is False
     assert recipient_has_action(make_recipient(status="declined")) is False
+
+
+def test_recipient_signature_level_helpers():
+    simple = make_recipient(signature_level="simple")
+    advanced = make_recipient(signature_level="advanced")
+    qualified = make_recipient(signature_level="qualified")
+    # Recipients from API versions before AES/QES support carry no level.
+    legacy = make_recipient()
+
+    assert [is_advanced_recipient(r) for r in (simple, advanced, qualified, legacy, None)] == [
+        False,
+        True,
+        False,
+        False,
+        False,
+    ]
+    assert [is_qualified_recipient(r) for r in (simple, advanced, qualified, legacy, None)] == [
+        False,
+        False,
+        True,
+        False,
+        False,
+    ]
+    assert [is_certificate_recipient(r) for r in (simple, advanced, qualified, legacy, None)] == [
+        False,
+        True,
+        True,
+        False,
+        False,
+    ]
 
 
 def test_get_recipients_with_actions():

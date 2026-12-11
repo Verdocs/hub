@@ -1034,8 +1034,9 @@ export interface IRole {
 
   /**
    * The default signature level for recipients created from this role. 'advanced' and 'qualified' recipients finish by
-   * signing every document through eID Easy (an AES or QES). 'advanced' needs the organization's 'aes' entitlement, and
-   * 'qualified' needs 'qes' or 'qes_sandbox'. The sender may override it per recipient when creating an envelope.
+   * signing every document through eID Easy (an AES or QES). 'advanced' needs the organization's 'signature_level'
+   * entitlement, and 'qualified' needs 'signature_level' or 'qes_sandbox'. The sender may override it per recipient when
+   * creating an envelope.
    * Optional because API versions before AES/QES support don't return it.
    */
   signature_level?: TRecipientSignatureLevel;

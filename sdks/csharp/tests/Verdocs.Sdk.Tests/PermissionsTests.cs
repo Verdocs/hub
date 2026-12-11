@@ -50,10 +50,12 @@ public sealed class PermissionsTests
         string? profileId = null,
         string status = "invited",
         int sequence = 1,
-        string roleName = "Signer1") => new()
+        string roleName = "Signer1",
+        string? signatureLevel = null) => new()
     {
         EnvelopeId = "env-1",
         RoleName = roleName,
+        SignatureLevel = signatureLevel,
         Email = email,
         ProfileId = profileId,
         Status = status,
@@ -343,6 +345,29 @@ public sealed class PermissionsTests
     public void RecipientHasAction_SettledStatuses_ReturnsFalse(string status)
     {
         Assert.False(EnvelopePermissions.RecipientHasAction(MakeRecipient(status: status)));
+    }
+
+    [Theory]
+    [InlineData("simple", false, false, false)]
+    [InlineData("advanced", true, false, true)]
+    [InlineData("qualified", false, true, true)]
+    // Recipients from API versions before AES/QES support carry no level.
+    [InlineData(null, false, false, false)]
+    public void SignatureLevelHelpers_EachLevel_MatchTheJsSdk(string? level, bool advanced, bool qualified, bool certificate)
+    {
+        var recipient = MakeRecipient(signatureLevel: level);
+
+        Assert.Equal(advanced, EnvelopePermissions.IsAdvancedRecipient(recipient));
+        Assert.Equal(qualified, EnvelopePermissions.IsQualifiedRecipient(recipient));
+        Assert.Equal(certificate, EnvelopePermissions.IsCertificateRecipient(recipient));
+    }
+
+    [Fact]
+    public void SignatureLevelHelpers_NullRecipient_ReturnFalse()
+    {
+        Assert.False(EnvelopePermissions.IsAdvancedRecipient(null));
+        Assert.False(EnvelopePermissions.IsQualifiedRecipient(null));
+        Assert.False(EnvelopePermissions.IsCertificateRecipient(null));
     }
 
     [Fact]

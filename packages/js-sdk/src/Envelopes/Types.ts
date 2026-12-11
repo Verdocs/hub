@@ -43,8 +43,8 @@ export interface ICreateEnvelopeRecipientFromTemplate {
 
   /**
    * 'advanced' and 'qualified' recipients finish by signing every document through eID Easy (an AES or QES), once all
-   * recipients have submitted. 'advanced' requires the organization's 'aes' entitlement, and 'qualified' requires 'qes' or
-   * 'qes_sandbox'. Can't be changed after the envelope is created.
+   * recipients have submitted. 'advanced' requires the organization's 'signature_level' entitlement, and 'qualified'
+   * requires 'signature_level' or 'qes_sandbox'. Can't be changed after the envelope is created.
    */
   signature_level?: TRequestableSignatureLevel;
 
@@ -121,8 +121,8 @@ export interface ICreateEnvelopeRecipientDirectly {
 
   /**
    * 'advanced' and 'qualified' recipients finish by signing every document through eID Easy (an AES or QES), once all
-   * recipients have submitted. 'advanced' requires the organization's 'aes' entitlement, and 'qualified' requires 'qes' or
-   * 'qes_sandbox'. Can't be changed after the envelope is created.
+   * recipients have submitted. 'advanced' requires the organization's 'signature_level' entitlement, and 'qualified'
+   * requires 'signature_level' or 'qes_sandbox'. Can't be changed after the envelope is created.
    */
   signature_level?: TRequestableSignatureLevel;
 

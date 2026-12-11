@@ -30943,7 +30943,7 @@
           },
           "signature_level": {
             "type": "string",
-            "description": "'advanced' and 'qualified' recipients finish by signing every document through eID Easy (an AES or QES), once all\nrecipients have submitted. 'advanced' requires the organization's 'aes' entitlement, and 'qualified' requires 'qes' or\n'qes_sandbox'. Can't be changed after the envelope is created."
+            "description": "'advanced' and 'qualified' recipients finish by signing every document through eID Easy (an AES or QES), once all\nrecipients have submitted. 'advanced' requires the organization's 'signature_level' entitlement, and 'qualified'\nrequires 'signature_level' or 'qes_sandbox'. Can't be changed after the envelope is created."
           },
           "ssn_last_4": {
             "type": "string",
@@ -31021,7 +31021,7 @@
           },
           "signature_level": {
             "type": "string",
-            "description": "'advanced' and 'qualified' recipients finish by signing every document through eID Easy (an AES or QES), once all\nrecipients have submitted. 'advanced' requires the organization's 'aes' entitlement, and 'qualified' requires 'qes' or\n'qes_sandbox'. Can't be changed after the envelope is created."
+            "description": "'advanced' and 'qualified' recipients finish by signing every document through eID Easy (an AES or QES), once all\nrecipients have submitted. 'advanced' requires the organization's 'signature_level' entitlement, and 'qualified'\nrequires 'signature_level' or 'qes_sandbox'. Can't be changed after the envelope is created."
           },
           "ssn_last_4": {
             "type": "string",
@@ -33006,7 +33006,7 @@
           },
           "signature_level": {
             "type": "string",
-            "description": "The default signature level for recipients created from this role. 'advanced' and 'qualified' recipients finish by\nsigning every document through eID Easy (an AES or QES). 'advanced' needs the organization's 'aes' entitlement, and\n'qualified' needs 'qes' or 'qes_sandbox'. The sender may override it per recipient when creating an envelope.\nOptional because API versions before AES/QES support don't return it."
+            "description": "The default signature level for recipients created from this role. 'advanced' and 'qualified' recipients finish by\nsigning every document through eID Easy (an AES or QES). 'advanced' needs the organization's 'signature_level'\nentitlement, and 'qualified' needs 'signature_level' or 'qes_sandbox'. The sender may override it per recipient when\ncreating an envelope.\nOptional because API versions before AES/QES support don't return it."
           }
         }
       },
@@ -34654,8 +34654,7 @@
           "custom_branding",
           "sms",
           "kba_sandbox",
-          "qes",
-          "aes",
+          "signature_level",
           "qes_sandbox"
         ]
       },
@@ -35039,7 +35038,7 @@
       },
       "TRequestableSignatureLevel": {
         "type": "string",
-        "description": "The signature levels a recipient or role can be created with. 'advanced' (AES) needs the organization's 'aes'\nentitlement, and 'qualified' (QES) needs 'qes' or 'qes_sandbox'.",
+        "description": "The signature levels a recipient or role can be created with. 'advanced' (AES) needs the organization's\n'signature_level' entitlement, and 'qualified' (QES) needs 'signature_level' or 'qes_sandbox'.",
         "enum": []
       },
       "TRequestStatus": {

@@ -1908,7 +1908,7 @@
           "gettingStarted": false,
           "resource": "type",
           "signature": "TRequestableSignatureLevel",
-          "summary": "The signature levels a recipient or role can be created with. 'advanced' (AES) needs the organization's 'aes'\nentitlement, and 'qualified' (QES) needs 'qes' or 'qes_sandbox'.",
+          "summary": "The signature levels a recipient or role can be created with. 'advanced' (AES) needs the organization's\n'signature_level' entitlement, and 'qualified' (QES) needs 'signature_level' or 'qes_sandbox'.",
           "params": [],
           "throws": [],
           "examples": [],

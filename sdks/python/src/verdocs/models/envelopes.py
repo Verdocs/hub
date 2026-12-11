@@ -20,7 +20,16 @@ from typing import IO, Annotated, Any, Literal
 
 from pydantic import Field
 
-from .base import EnvelopeStatus, FieldType, RecipientAuthMethod, RecipientStatus, RecipientType
+from .base import (
+    CertificateErrorReason,
+    CertificateState,
+    EnvelopeStatus,
+    FieldType,
+    RecipientAuthMethod,
+    RecipientStatus,
+    RecipientType,
+    RequestableSignatureLevel,
+)
 from .core import AccessKey, DropdownOption, Envelope, Initial, Number, Recipient, Signature, VerdocsModel
 
 # What the upload methods accept for a file: a filesystem path (str or
@@ -120,6 +129,12 @@ class EnvelopeCreateRecipientFromTemplate(VerdocsModel):
     phone: str | None = None
     # Whether the recipient may delegate their tasks to others.
     delegator: bool | None = None
+    # 'advanced' and 'qualified' recipients finish by signing every document
+    # through eID Easy (an AES or QES) once all recipients have submitted.
+    # 'advanced' needs the organization's signature_level entitlement, and
+    # 'qualified' needs signature_level or qes_sandbox. Fixed once the
+    # envelope is created.
+    signature_level: RequestableSignatureLevel | None = None
     # A custom message for the email or SMS invitation.
     message: str | None = None
     # Verification methods the recipient must complete before signing.
@@ -162,6 +177,9 @@ class EnvelopeCreateRecipientDirect(VerdocsModel):
     # 1-based display order within a sequence level.
     order: int | None = None
     delegator: bool | None = None
+    # Same rules as the template flavor: entitlement-gated and fixed once the
+    # envelope is created.
+    signature_level: RequestableSignatureLevel | None = None
     message: str | None = None
     auth_methods: list[RecipientAuthMethod] | None = None
     # For passcode auth, the code to challenge the signer with (4+ characters).
@@ -485,6 +503,49 @@ class InPersonLinkResponse(VerdocsModel):
     access_key: AccessKey
     envelope: Envelope
     recipient: Recipient
+
+
+class CertificateSessionStartParams(VerdocsModel):
+    """Options for starting an AES/QES signing session (js-sdk: IStartCertificateSessionRequest)."""
+
+    # Where eID Easy sends the signer back to, with certificate_result
+    # ('signed', 'fail' or 'cancel') added. Usually the signing page itself.
+    # Must be http or https. Defaults to the signer's signing link.
+    return_url: str | None = None
+
+
+class CertificateSessionStartResponse(VerdocsModel):
+    """A started AES/QES signing session (js-sdk: IStartCertificateSessionResponse)."""
+
+    # eID Easy's hosted signing page. Send the signer's whole window there: it
+    # hands off to Mobile-ID, Smart-ID and card readers.
+    signing_page_url: str
+
+
+class CertificateStateResponse(VerdocsModel):
+    """Where a signer stands in the envelope's AES/QES phase (js-sdk: ICertificateStateResponse)."""
+
+    # None when the recipient isn't 'advanced' or 'qualified'.
+    certificate_state: CertificateState | None = None
+
+
+class CertificateSignedHistoryDetail(VerdocsModel):
+    """The event_detail of a recipient:aes_signed or recipient:qes_signed history entry, parsed from JSON."""
+
+    signer_name: str | None = None
+    signer_country: str | None = None
+    # e.g. 'mid-signature' (Mobile-ID) or 'smart-id-signature'.
+    signing_method: str | None = None
+    # Whether eID Easy validated the signature's long-term baseline for every document.
+    baseline_verified: bool | None = None
+
+
+class CertificateErrorHistoryDetail(VerdocsModel):
+    """The event_detail of a recipient:aes_error or recipient:qes_error history entry, parsed from JSON."""
+
+    reason: CertificateErrorReason
+    # For not_qualified: the level eID Easy reported instead.
+    signature_level: str | None = None
 
 
 class RecipientVerifyPasscodeParams(VerdocsModel):

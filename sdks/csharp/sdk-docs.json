@@ -367,6 +367,99 @@
           ],
           "deprecated": false
         },
+        "envelope.isQualifiedRecipient": {
+          "sdkOperation": "envelope.isQualifiedRecipient",
+          "kind": "function",
+          "name": "IsQualifiedRecipient",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "bool IsQualifiedRecipient(Recipient? recipient)",
+          "summary": "True when the recipient must finish by signing through eID Easy with a QES, once every recipient has submitted. Ports the js-sdk\u0027s isQualifiedRecipient.",
+          "params": [
+            {
+              "name": "recipient",
+              "type": "Recipient?",
+              "description": "The recipient to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the recipient\u0027s signature level is \u0022qualified\u0022."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var needsQes = EnvelopePermissions.IsQualifiedRecipient(recipient);"
+            }
+          ],
+          "deprecated": false
+        },
+        "envelope.isAdvancedRecipient": {
+          "sdkOperation": "envelope.isAdvancedRecipient",
+          "kind": "function",
+          "name": "IsAdvancedRecipient",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "bool IsAdvancedRecipient(Recipient? recipient)",
+          "summary": "True when the recipient must finish by signing through eID Easy with an AES (or a QES), once every recipient has submitted. Use IsCertificateRecipient when either level will do, for example to show the certificate step. Ports the js-sdk\u0027s isAdvancedRecipient.",
+          "params": [
+            {
+              "name": "recipient",
+              "type": "Recipient?",
+              "description": "The recipient to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the recipient\u0027s signature level is \u0022advanced\u0022."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var needsAes = EnvelopePermissions.IsAdvancedRecipient(recipient);"
+            }
+          ],
+          "deprecated": false
+        },
+        "envelope.isCertificateRecipient": {
+          "sdkOperation": "envelope.isCertificateRecipient",
+          "kind": "function",
+          "name": "IsCertificateRecipient",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "bool IsCertificateRecipient(Recipient? recipient)",
+          "summary": "True when the recipient must finish by signing through eID Easy with an AES or QES, once every recipient has submitted. Ports the js-sdk\u0027s isCertificateRecipient.",
+          "params": [
+            {
+              "name": "recipient",
+              "type": "Recipient?",
+              "description": "The recipient to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the recipient\u0027s signature level is \u0022advanced\u0022 or \u0022qualified\u0022."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "if (EnvelopePermissions.IsCertificateRecipient(recipient))\n{\n    var state = await endpoint.Recipients.GetCertificateStateAsync();\n}"
+            }
+          ],
+          "deprecated": false
+        },
         "envelope.getRecipientsWithActions": {
           "sdkOperation": "envelope.getRecipientsWithActions",
           "kind": "function",
@@ -7317,6 +7410,85 @@
             {
               "language": "csharp",
               "code": "var session = await endpoint.Recipients.VerifySignerAsync(new AuthenticateRecipientRequest\n{\n    AuthMethod = \u0022passcode\u0022,\n    Code = \u0022123456\u0022,\n});"
+            }
+          ],
+          "deprecated": false
+        },
+        "recipient.startCertificateSession": {
+          "sdkOperation": "recipient.startCertificateSession",
+          "kind": "function",
+          "name": "StartCertificateSessionAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CStartCertificateSessionResponse\u003E StartCertificateSessionAsync(StartCertificateSessionRequest? request = null, CancellationToken cancellationToken = default)",
+          "summary": "Starts an AES/QES signing session on eID Easy for an \u0022advanced\u0022 or \u0022qualified\u0022 recipient and returns the page to send them to. Requires a signing session. This is the last step, after every recipient has signed and submitted their Verdocs fields: all \u0022advanced\u0022 signers go first, then all \u0022qualified\u0022 signers. Check GetCertificateStateAsync first, because the API rejects this unless the signer\u0027s state is \u0022ready\u0022 or \u0022in_progress\u0022. eID Easy sends the signer back to the return URL with certificate_result set to \u0022signed\u0022, \u0022fail\u0022 or \u0022cancel\u0022; a \u0022signed\u0022 return still needs GetCertificateStateAsync to confirm the signature.",
+          "params": [
+            {
+              "name": "request",
+              "type": "StartCertificateSessionRequest?",
+              "description": "Where eID Easy sends the signer back to. Null uses the signer\u0027s signing link.",
+              "optional": true,
+              "default": "null"
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CStartCertificateSessionResponse\u003E",
+            "description": "The eID Easy signing page to send the signer to."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because the recipient isn\u0027t \u0022advanced\u0022 or \u0022qualified\u0022, or it isn\u0027t their turn yet."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var session = await endpoint.Recipients.StartCertificateSessionAsync(new StartCertificateSessionRequest\n{\n    ReturnUrl = \u0022https://example.com/sign\u0022,\n});\n// Redirect the signer\u0027s browser to session.SigningPageUrl"
+            }
+          ],
+          "deprecated": false
+        },
+        "recipient.getCertificateState": {
+          "sdkOperation": "recipient.getCertificateState",
+          "kind": "function",
+          "name": "GetCertificateStateAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CCertificateStateResponse\u003E GetCertificateStateAsync(CancellationToken cancellationToken = default)",
+          "summary": "Gets where the signer stands in the envelope\u0027s AES/QES phase. Requires a signing session. Poll it after the signer submits (to see \u0022waiting\u0022 become \u0022ready\u0022) and after they return from eID Easy (to see \u0022in_progress\u0022 become \u0022signed\u0022 once the signature is processed).",
+          "params": [
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CCertificateStateResponse\u003E",
+            "description": "The signer\u0027s state, which is null for recipients who aren\u0027t \u0022advanced\u0022 or \u0022qualified\u0022."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because the session is not a signing session."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var state = await endpoint.Recipients.GetCertificateStateAsync();\nif (state.CertificateState == CertificateState.Ready)\n{\n    // Offer the eID Easy step\n}"
             }
           ],
           "deprecated": false

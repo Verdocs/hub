@@ -4782,6 +4782,77 @@
           ],
           "deprecated": false
         },
+        "recipient.startCertificateSession": {
+          "sdkOperation": "recipient.startCertificateSession",
+          "kind": "function",
+          "name": "start_certificate_session",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "start_certificate_session(params: CertificateSessionStartParams | None = None) -> CertificateSessionStartResponse",
+          "summary": "Start an AES/QES signing session on eID Easy for an 'advanced' or 'qualified' recipient.",
+          "params": [
+            {
+              "name": "params",
+              "type": "CertificateSessionStartParams | None",
+              "description": "Where eID Easy sends the signer back to. Defaults to the\nsigner's signing link.",
+              "optional": true,
+              "default": "None"
+            }
+          ],
+          "returns": {
+            "type": "CertificateSessionStartResponse",
+            "description": "The eID Easy signing page to send the signer to."
+          },
+          "throws": [
+            {
+              "type": "AuthenticationError",
+              "description": "The endpoint has no valid signing session."
+            },
+            {
+              "type": "VerdocsAPIError",
+              "description": "The recipient isn't 'advanced' or 'qualified', or\nit isn't their turn yet."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [
+            {
+              "language": "python",
+              "code": "session = endpoint.recipients.start_certificate_session(\n    CertificateSessionStartParams(return_url=\"https://example.com/sign\")\n)\n# Send the signer's browser to session.signing_page_url"
+            }
+          ],
+          "deprecated": false
+        },
+        "recipient.getCertificateState": {
+          "sdkOperation": "recipient.getCertificateState",
+          "kind": "function",
+          "name": "get_certificate_state",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_certificate_state() -> CertificateStateResponse",
+          "summary": "Get where the signer stands in the envelope's AES/QES phase.",
+          "params": [],
+          "returns": {
+            "type": "CertificateStateResponse",
+            "description": "The signer's certificate_state, which is None for recipients who"
+          },
+          "throws": [
+            {
+              "type": "AuthenticationError",
+              "description": "The endpoint has no valid signing session."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
         "recipient.delegateRecipient": {
           "sdkOperation": "recipient.delegateRecipient",
           "kind": "function",
