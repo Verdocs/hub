@@ -528,6 +528,20 @@
           "examples": [],
           "deprecated": false
         },
+        "ungrouped.ICertificateErrorHistoryDetail": {
+          "sdkOperation": "ungrouped.ICertificateErrorHistoryDetail",
+          "kind": "interface",
+          "name": "ICertificateErrorHistoryDetail",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "interface",
+          "signature": "ICertificateErrorHistoryDetail",
+          "summary": "The event_detail of a 'recipient:aes_error' or 'recipient:qes_error' history entry, as JSON.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
         "ungrouped.ICertificateSignature": {
           "sdkOperation": "ungrouped.ICertificateSignature",
           "kind": "interface",
@@ -536,7 +550,21 @@
           "gettingStarted": false,
           "resource": "interface",
           "signature": "ICertificateSignature",
-          "summary": "One QES attempt by a 'qualified' recipient on one envelope document. Every document in the same eID Easy session shares\na provider_doc_id.",
+          "summary": "One AES/QES attempt by an 'advanced' or 'qualified' recipient on one envelope document. Every document in the same eID\nEasy session shares a provider_doc_id.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.ICertificateSignedHistoryDetail": {
+          "sdkOperation": "ungrouped.ICertificateSignedHistoryDetail",
+          "kind": "interface",
+          "name": "ICertificateSignedHistoryDetail",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "interface",
+          "signature": "ICertificateSignedHistoryDetail",
+          "summary": "The event_detail of a 'recipient:aes_signed' or 'recipient:qes_signed' history entry, as JSON.",
           "params": [],
           "throws": [],
           "examples": [],
@@ -929,34 +957,6 @@
           "resource": "interface",
           "signature": "IPrefillResult",
           "summary": "What happened to a request's prefill_data. Keys are reported by name only.",
-          "params": [],
-          "throws": [],
-          "examples": [],
-          "deprecated": false
-        },
-        "ungrouped.IQesErrorHistoryDetail": {
-          "sdkOperation": "ungrouped.IQesErrorHistoryDetail",
-          "kind": "interface",
-          "name": "IQesErrorHistoryDetail",
-          "page": "Helpers",
-          "gettingStarted": false,
-          "resource": "interface",
-          "signature": "IQesErrorHistoryDetail",
-          "summary": "The event_detail of a 'recipient:qes_error' history entry, as JSON.",
-          "params": [],
-          "throws": [],
-          "examples": [],
-          "deprecated": false
-        },
-        "ungrouped.IQesSignedHistoryDetail": {
-          "sdkOperation": "ungrouped.IQesSignedHistoryDetail",
-          "kind": "interface",
-          "name": "IQesSignedHistoryDetail",
-          "page": "Helpers",
-          "gettingStarted": false,
-          "resource": "interface",
-          "signature": "IQesSignedHistoryDetail",
-          "summary": "The event_detail of a 'recipient:qes_signed' history entry, as JSON.",
           "params": [],
           "throws": [],
           "examples": [],
@@ -1522,6 +1522,48 @@
           "examples": [],
           "deprecated": false
         },
+        "ungrouped.TCertificateErrorReason": {
+          "sdkOperation": "ungrouped.TCertificateErrorReason",
+          "kind": "type",
+          "name": "TCertificateErrorReason",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "type",
+          "signature": "TCertificateErrorReason",
+          "summary": "Why an AES/QES attempt failed, in a 'recipient:aes_error' or 'recipient:qes_error' history entry:\n  - prepare_failed: eID Easy rejected the documents, so the signer never reached its page.\n  - not_qualified: The signer signed, but at a lower level than the recipient requires.\n  - download_failed: The signed documents couldn't be retrieved after every retry.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.TCertificateResult": {
+          "sdkOperation": "ungrouped.TCertificateResult",
+          "kind": "type",
+          "name": "TCertificateResult",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "type",
+          "signature": "TCertificateResult",
+          "summary": "How a signer came back from eID Easy's page. The API adds it to the return_url passed to startCertificateSession as the\ncertificate_result query parameter. 'signed' means eID Easy finished, not that the signature is confirmed: poll getCertificateState\nfor that.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.TCertificateState": {
+          "sdkOperation": "ungrouped.TCertificateState",
+          "kind": "type",
+          "name": "TCertificateState",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "type",
+          "signature": "TCertificateState",
+          "summary": "Where an 'advanced' or 'qualified' recipient stands in an envelope's certificate (AES/QES) phase, which starts once\nevery recipient has submitted. All 'advanced' signers go first, then all 'qualified' signers. The state is:\nwaiting for their turn, ready to sign with their eID, mid-session on eID Easy, or signed.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
         "ungrouped.TDataCatalogEntryType": {
           "sdkOperation": "ungrouped.TDataCatalogEntryType",
           "kind": "type",
@@ -1844,48 +1886,6 @@
           "examples": [],
           "deprecated": false
         },
-        "ungrouped.TQesErrorReason": {
-          "sdkOperation": "ungrouped.TQesErrorReason",
-          "kind": "type",
-          "name": "TQesErrorReason",
-          "page": "Helpers",
-          "gettingStarted": false,
-          "resource": "type",
-          "signature": "TQesErrorReason",
-          "summary": "Why a QES attempt failed, in a 'recipient:qes_error' history entry:\n  - prepare_failed: eID Easy rejected the documents, so the signer never reached its page.\n  - not_qualified: The signer signed, but at a lower level than 'qualified'.\n  - download_failed: The signed documents couldn't be retrieved after every retry.",
-          "params": [],
-          "throws": [],
-          "examples": [],
-          "deprecated": false
-        },
-        "ungrouped.TQesResult": {
-          "sdkOperation": "ungrouped.TQesResult",
-          "kind": "type",
-          "name": "TQesResult",
-          "page": "Helpers",
-          "gettingStarted": false,
-          "resource": "type",
-          "signature": "TQesResult",
-          "summary": "How a signer came back from eID Easy's page. The API adds it to the return_url passed to startQesSession as the\nqes_result query parameter. 'signed' means eID Easy finished, not that the signature is confirmed: poll getQesState\nfor that.",
-          "params": [],
-          "throws": [],
-          "examples": [],
-          "deprecated": false
-        },
-        "ungrouped.TQesState": {
-          "sdkOperation": "ungrouped.TQesState",
-          "kind": "type",
-          "name": "TQesState",
-          "page": "Helpers",
-          "gettingStarted": false,
-          "resource": "type",
-          "signature": "TQesState",
-          "summary": "Where a 'qualified' recipient stands in an envelope's QES phase, which starts once every recipient has submitted:\nwaiting for their turn, ready to sign with their eID, mid-session on eID Easy, or signed.",
-          "params": [],
-          "throws": [],
-          "examples": [],
-          "deprecated": false
-        },
         "ungrouped.TRecipientAuthMethod": {
           "sdkOperation": "ungrouped.TRecipientAuthMethod",
           "kind": "type",
@@ -1922,7 +1922,7 @@
           "gettingStarted": false,
           "resource": "type",
           "signature": "TRequestableSignatureLevel",
-          "summary": "The signature levels a recipient or role can be created with. 'advanced' only appears in eID Easy's reports of the\nsignature a signer actually produced.",
+          "summary": "The signature levels a recipient or role can be created with. 'advanced' (AES) needs the organization's\n'signature_level' entitlement, and 'qualified' (QES) needs 'signature_level' or 'qes_sandbox'.",
           "params": [],
           "throws": [],
           "examples": [],
@@ -2138,36 +2138,88 @@
           "examples": [],
           "deprecated": false
         },
-        "ungrouped.consumeQesResult": {
-          "sdkOperation": "ungrouped.consumeQesResult",
+        "ungrouped.consumeCertificateResult": {
+          "sdkOperation": "ungrouped.consumeCertificateResult",
           "kind": "function",
-          "name": "consumeQesResult",
+          "name": "consumeCertificateResult",
           "page": "Helpers",
           "gettingStarted": false,
           "resource": "function",
-          "signature": "consumeQesResult(): TQesResult | null",
-          "summary": "Browser only. Read the qes_result the signer came back from eID Easy with, and remove it from the address bar so a\nreload doesn't act on it again. Returns null when there isn't one, or outside a browser. A 'signed' result still needs\ngetQesState to confirm the signature.",
+          "signature": "consumeCertificateResult(): TCertificateResult | null",
+          "summary": "Browser only. Read the certificate_result the signer came back from eID Easy with, and remove it from the address bar so a\nreload doesn't act on it again. Returns null when there isn't one, or outside a browser. A 'signed' result still needs\ngetCertificateState to confirm the signature.",
           "params": [],
           "returns": {
-            "type": "TQesResult | null",
+            "type": "TCertificateResult | null",
             "description": ""
           },
           "throws": [],
           "examples": [],
           "deprecated": false
         },
-        "ungrouped.getQesReturnUrl": {
-          "sdkOperation": "ungrouped.getQesReturnUrl",
+        "ungrouped.getCertificateReturnUrl": {
+          "sdkOperation": "ungrouped.getCertificateReturnUrl",
           "kind": "function",
-          "name": "getQesReturnUrl",
+          "name": "getCertificateReturnUrl",
           "page": "Helpers",
           "gettingStarted": false,
           "resource": "function",
-          "signature": "getQesReturnUrl(): string | undefined",
-          "summary": "Browser only. The return_url to pass to startQesSession: the current page, without the qes_result from an earlier\nattempt, so the signer lands back in the same session. Returns undefined outside a browser.",
+          "signature": "getCertificateReturnUrl(): string | undefined",
+          "summary": "Browser only. The return_url to pass to startCertificateSession: the current page, without the certificate_result from an earlier\nattempt, so the signer lands back in the same session. Returns undefined outside a browser.",
           "params": [],
           "returns": {
             "type": "string | undefined",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.isAdvancedRecipient": {
+          "sdkOperation": "ungrouped.isAdvancedRecipient",
+          "kind": "function",
+          "name": "isAdvancedRecipient",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "isAdvancedRecipient(recipient: IRecipient | null | undefined): boolean",
+          "summary": "Check whether a recipient must finish by signing through eID Easy with an AES (or a QES), once every recipient has\nsubmitted. Use isCertificateRecipient when either level will do, e.g. to show the certificate step.",
+          "params": [
+            {
+              "name": "recipient",
+              "type": "IRecipient | null | undefined",
+              "description": "",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "ungrouped.isCertificateRecipient": {
+          "sdkOperation": "ungrouped.isCertificateRecipient",
+          "kind": "function",
+          "name": "isCertificateRecipient",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "isCertificateRecipient(recipient: IRecipient | null | undefined): boolean",
+          "summary": "Check whether a recipient must finish by signing through eID Easy with an AES or QES, once every recipient has submitted.",
+          "params": [
+            {
+              "name": "recipient",
+              "type": "IRecipient | null | undefined",
+              "description": "",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "boolean",
             "description": ""
           },
           "throws": [],
@@ -2182,7 +2234,7 @@
           "gettingStarted": false,
           "resource": "function",
           "signature": "isQualifiedRecipient(recipient: IRecipient | null | undefined): boolean",
-          "summary": "Check whether a recipient must finish by signing with their eID (a QES), once every recipient has submitted.",
+          "summary": "Check whether a recipient must finish by signing through eID Easy with a QES, once every recipient has submitted.",
           "params": [
             {
               "name": "recipient",
@@ -4802,6 +4854,32 @@
           "examples": [],
           "deprecated": false
         },
+        "recipient.getCertificateState": {
+          "sdkOperation": "recipient.getCertificateState",
+          "kind": "function",
+          "name": "getCertificateState",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "getCertificateState(endpoint: VerdocsEndpoint): Promise<ICertificateStateResponse>",
+          "summary": "Get where the signer stands in the envelope's certificate (AES/QES) phase. Returns null for recipients who aren't 'advanced'\nor 'qualified'. Poll this\nafter the signer submits (to see 'waiting' become 'ready') and after they return from eID Easy (to see 'in_progress'\nbecome 'signed' once the signature is processed).",
+          "params": [
+            {
+              "name": "endpoint",
+              "type": "VerdocsEndpoint",
+              "description": "",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "Promise<ICertificateStateResponse>",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
         "recipient.getInPersonLink": {
           "sdkOperation": "recipient.getInPersonLink",
           "kind": "function",
@@ -4836,32 +4914,6 @@
           ],
           "returns": {
             "type": "Promise<IInPersonLinkResponse>",
-            "description": ""
-          },
-          "throws": [],
-          "examples": [],
-          "deprecated": false
-        },
-        "recipient.getQesState": {
-          "sdkOperation": "recipient.getQesState",
-          "kind": "function",
-          "name": "getQesState",
-          "page": "Endpoints",
-          "gettingStarted": false,
-          "resource": "function",
-          "signature": "getQesState(endpoint: VerdocsEndpoint): Promise<IQesStateResponse>",
-          "summary": "Get where the signer stands in the envelope's QES phase. Returns null for recipients who aren't 'qualified'. Poll this\nafter the signer submits (to see 'waiting' become 'ready') and after they return from eID Easy (to see 'in_progress'\nbecome 'signed' once the signature is processed).",
-          "params": [
-            {
-              "name": "endpoint",
-              "type": "VerdocsEndpoint",
-              "description": "",
-              "optional": false,
-              "default": null
-            }
-          ],
-          "returns": {
-            "type": "Promise<IQesStateResponse>",
             "description": ""
           },
           "throws": [],
@@ -4995,15 +5047,15 @@
           "examples": [],
           "deprecated": false
         },
-        "recipient.startQesSession": {
-          "sdkOperation": "recipient.startQesSession",
+        "recipient.startCertificateSession": {
+          "sdkOperation": "recipient.startCertificateSession",
           "kind": "function",
-          "name": "startQesSession",
+          "name": "startCertificateSession",
           "page": "Endpoints",
           "gettingStarted": false,
           "resource": "function",
-          "signature": "startQesSession(endpoint: VerdocsEndpoint, params: IStartQesSessionRequest = {}): Promise<IStartQesSessionResponse>",
-          "summary": "Start a QES signing session for a 'qualified' recipient. This session should only be used after the\n\"fill\" phase of the envelope-document lifecycle. In other words, after all recipients ('qualified'|'advanced'|'simple')\nhave signed the document in the typical Verdocs envelope workflow. A QES Certificate would not be valid if\n\"Recipient A\" signed + submitted their Verdocs signature, then \"Recipient A\" signed + submitted their QES signature, then\n\"Recipient B\" signed + submitted their Verdocs signature. The QES Certificate is only valid after all Verdocs fields are\ncompleted. Check getQesState first: this is rejected unless the signer's qes_state is 'ready' or 'in_progress'.\n\neID Easy sends the signer back to params.return_url (or their signing link) with qes_result set to 'signed', 'fail' or\n'cancel'. A 'signed' return still needs getQesState to confirm the signature.",
+          "signature": "startCertificateSession(endpoint: VerdocsEndpoint, params: IStartCertificateSessionRequest = {}): Promise<IStartCertificateSessionResponse>",
+          "summary": "Start an AES/QES signing session on eID Easy for an 'advanced' or 'qualified' recipient. This session should only be used\nafter the \"fill\" phase of the envelope-document lifecycle. In other words, after all recipients ('qualified'|'advanced'|'simple')\nhave signed the document in the typical Verdocs envelope workflow. An AES/QES would not be valid if \"Recipient A\" signed +\nsubmitted their Verdocs signature, then \"Recipient A\" signed + submitted their AES/QES, then \"Recipient B\" signed + submitted\ntheir Verdocs signature. The AES/QES is only valid after all Verdocs fields are completed. All 'advanced' signers sign\nbefore any 'qualified' signer. eID Easy only offers the signer methods that meet their level: AES or QES methods for\n'advanced', QES methods for 'qualified'. Check getCertificateState first: this is rejected unless the signer's certificate_state is 'ready' or 'in_progress'.\n\neID Easy sends the signer back to params.return_url (or their signing link) with certificate_result set to 'signed', 'fail' or\n'cancel'. A 'signed' return still needs getCertificateState to confirm the signature.",
           "params": [
             {
               "name": "endpoint",
@@ -5014,14 +5066,14 @@
             },
             {
               "name": "params",
-              "type": "IStartQesSessionRequest",
+              "type": "IStartCertificateSessionRequest",
               "description": "",
               "optional": true,
               "default": "{}"
             }
           ],
           "returns": {
-            "type": "Promise<IStartQesSessionResponse>",
+            "type": "Promise<IStartCertificateSessionResponse>",
             "description": ""
           },
           "throws": [],

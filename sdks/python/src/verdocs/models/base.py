@@ -76,6 +76,14 @@ HistoryEvent = (
         "recipient:id_failed",
         "recipient:pin_verified",
         "recipient:pin_failed",
+        "recipient:qes_invited",
+        "recipient:qes_started",
+        "recipient:qes_signed",
+        "recipient:qes_error",
+        "recipient:aes_invited",
+        "recipient:aes_started",
+        "recipient:aes_signed",
+        "recipient:aes_error",
         "invitation:resent",
         "envelope:cc",
         "envelope:canceled",
@@ -174,6 +182,8 @@ EntitlementFeature = Literal[
     "kba_id_auth",
     "id_auth",
     "custom_disclaimer",
+    "signature_level",
+    "qes_sandbox",
 ]
 
 # How a recipient proves who they are: a pre-shared passcode, a one-time code
@@ -194,7 +204,37 @@ UsageType = Literal[
     "auth_kba",
     "auth_id",
     "auth_passcode",
+    "qes_used",
+    "aes_used",
 ]
+
+# 'advanced' (AES) and 'qualified' (QES) recipients finish by signing every
+# document through eID Easy once all recipients have submitted. 'advanced'
+# needs the organization's signature_level entitlement, and 'qualified' needs
+# signature_level or qes_sandbox.
+RecipientSignatureLevel = Literal["simple", "advanced", "qualified"]
+
+# The levels a recipient or role can be created with. The js-sdk keeps this
+# as its own name; today it allows every level.
+RequestableSignatureLevel = RecipientSignatureLevel
+
+CertificateSignatureStatus = Literal["prepared", "signed", "failed", "canceled", "expired"]
+
+# Where an 'advanced' or 'qualified' recipient stands in the envelope's
+# certificate (AES/QES) phase, which starts once every recipient has
+# submitted. All 'advanced' signers go first, then all 'qualified' signers.
+CertificateState = Literal["waiting", "ready", "in_progress", "signed"]
+
+# How a signer came back from eID Easy, in the certificate_result query
+# parameter on the return_url. 'signed' means eID Easy finished, not that the
+# signature is confirmed: check get_certificate_state for that.
+CertificateResult = Literal["signed", "fail", "cancel"]
+
+# Why an AES/QES attempt failed, in a recipient:aes_error or
+# recipient:qes_error history entry. prepare_failed: eID Easy rejected the
+# documents. not_qualified: the signer signed below the level the recipient
+# requires. download_failed: the signed documents couldn't be retrieved.
+CertificateErrorReason = Literal["prepare_failed", "not_qualified", "download_failed"]
 
 # How webhook deliveries authenticate to the receiver.
 WebhookAuthMethod = Literal["none", "hmac", "client_credentials"]
@@ -214,6 +254,8 @@ EventName = Literal[
     "transaction:canceled",
     "user:invited",
     "recipient:invited",
+    "recipient:qes_invited",
+    "recipient:aes_invited",
     "envelope:canceled",
     "transaction:sent",
     "envelope:signed",

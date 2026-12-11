@@ -1,8 +1,8 @@
-import type { IInPersonLinkResponse, ISignerTokenResponse, TAuthenticateRecipientRequest, IUpdateRecipientParams, IStartQesSessionRequest, IStartQesSessionResponse, IQesStateResponse } from './Types';
+import type { IInPersonLinkResponse, ISignerTokenResponse, TAuthenticateRecipientRequest, IUpdateRecipientParams, IStartCertificateSessionRequest, IStartCertificateSessionResponse, ICertificateStateResponse } from './Types';
 import { IRecipientSubmitBody, IRecipientDisclosureAgreeBody } from './Types';
 import { VerdocsEndpoint } from '../VerdocsEndpoint';
 import type { IRecipient } from '../Models';
-import type { TQesResult } from '../BaseTypes';
+import type { TCertificateResult } from '../BaseTypes';
 
 /**
  * Agree to electronic signing dislosures.
@@ -179,87 +179,89 @@ export const verifySigner = (endpoint: VerdocsEndpoint, params: TAuthenticateRec
     .then((r) => r.data);
 
 /**
- * Start a QES signing session for a 'qualified' recipient. This session should only be used after the
- * "fill" phase of the envelope-document lifecycle. In other words, after all recipients ('qualified'|'advanced'|'simple')
- * have signed the document in the typical Verdocs envelope workflow. A QES Certificate would not be valid if
- * "Recipient A" signed + submitted their Verdocs signature, then "Recipient A" signed + submitted their QES signature, then
- * "Recipient B" signed + submitted their Verdocs signature. The QES Certificate is only valid after all Verdocs fields are
- * completed. Check getQesState first: this is rejected unless the signer's qes_state is 'ready' or 'in_progress'.
+ * Start an AES/QES signing session on eID Easy for an 'advanced' or 'qualified' recipient. This session should only be used
+ * after the "fill" phase of the envelope-document lifecycle. In other words, after all recipients ('qualified'|'advanced'|'simple')
+ * have signed the document in the typical Verdocs envelope workflow. An AES/QES would not be valid if "Recipient A" signed +
+ * submitted their Verdocs signature, then "Recipient A" signed + submitted their AES/QES, then "Recipient B" signed + submitted
+ * their Verdocs signature. The AES/QES is only valid after all Verdocs fields are completed. All 'advanced' signers sign
+ * before any 'qualified' signer. eID Easy only offers the signer methods that meet their level: AES or QES methods for
+ * 'advanced', QES methods for 'qualified'. Check getCertificateState first: this is rejected unless the signer's certificate_state is 'ready' or 'in_progress'.
  *
- * eID Easy sends the signer back to params.return_url (or their signing link) with qes_result set to 'signed', 'fail' or
- * 'cancel'. A 'signed' return still needs getQesState to confirm the signature.
+ * eID Easy sends the signer back to params.return_url (or their signing link) with certificate_result set to 'signed', 'fail' or
+ * 'cancel'. A 'signed' return still needs getCertificateState to confirm the signature.
  *
  * @group Recipients
- * @api POST /v2/sign/qes/start Start QES Session
+ * @api POST /v2/sign/certificate/start Start Certificate Session
  * @apiBody string return_url? Where eID Easy sends the signer back to. Must be http or https.
- * @apiSuccess IStartQesSessionResponse . Link recipient to QES session.
+ * @apiSuccess IStartCertificateSessionResponse . The eID Easy signing page to send the signer to.
  *
- * @sdkOperation recipient.startQesSession
+ * @sdkOperation recipient.startCertificateSession
  * @sdkGroup Recipient
  * @sdkPage Endpoints
  */
-export const startQesSession = (endpoint: VerdocsEndpoint, params: IStartQesSessionRequest = {}) =>
+export const startCertificateSession = (endpoint: VerdocsEndpoint, params: IStartCertificateSessionRequest = {}) =>
   endpoint.api //
-    .post<IStartQesSessionResponse>('/v2/sign/qes/start', params)
+    .post<IStartCertificateSessionResponse>('/v2/sign/certificate/start', params)
     .then((r) => r.data);
 
 /**
- * Get where the signer stands in the envelope's QES phase. Returns null for recipients who aren't 'qualified'. Poll this
+ * Get where the signer stands in the envelope's certificate (AES/QES) phase. Returns null for recipients who aren't 'advanced'
+ * or 'qualified'. Poll this
  * after the signer submits (to see 'waiting' become 'ready') and after they return from eID Easy (to see 'in_progress'
  * become 'signed' once the signature is processed).
  *
  * @group Recipients
- * @api GET /v2/sign/qes/state Get QES State
- * @apiSuccess IQesStateResponse . The signer's QES state.
+ * @api GET /v2/sign/certificate/state Get Certificate State
+ * @apiSuccess ICertificateStateResponse . The signer's certificate state.
  *
- * @sdkOperation recipient.getQesState
+ * @sdkOperation recipient.getCertificateState
  * @sdkGroup Recipient
  * @sdkPage Endpoints
  */
-export const getQesState = (endpoint: VerdocsEndpoint) =>
+export const getCertificateState = (endpoint: VerdocsEndpoint) =>
   endpoint.api //
-    .get<IQesStateResponse>('/v2/sign/qes/state')
+    .get<ICertificateStateResponse>('/v2/sign/certificate/state')
     .then((r) => r.data);
 
-const QES_RESULTS: TQesResult[] = ['signed', 'fail', 'cancel'];
+const CERTIFICATE_RESULTS: TCertificateResult[] = ['signed', 'fail', 'cancel'];
 
 /**
- * Browser only. The return_url to pass to startQesSession: the current page, without the qes_result from an earlier
+ * Browser only. The return_url to pass to startCertificateSession: the current page, without the certificate_result from an earlier
  * attempt, so the signer lands back in the same session. Returns undefined outside a browser.
  *
  * @group Recipients
  */
-export const getQesReturnUrl = () => {
+export const getCertificateReturnUrl = () => {
   if (typeof globalThis.window === 'undefined') {
     return undefined;
   }
 
   const url = new URL(globalThis.window.location.href);
-  url.searchParams.delete('qes_result');
+  url.searchParams.delete('certificate_result');
   return url.href;
 };
 
 /**
- * Browser only. Read the qes_result the signer came back from eID Easy with, and remove it from the address bar so a
+ * Browser only. Read the certificate_result the signer came back from eID Easy with, and remove it from the address bar so a
  * reload doesn't act on it again. Returns null when there isn't one, or outside a browser. A 'signed' result still needs
- * getQesState to confirm the signature.
+ * getCertificateState to confirm the signature.
  *
  * @group Recipients
  */
-export const consumeQesResult = (): TQesResult | null => {
+export const consumeCertificateResult = (): TCertificateResult | null => {
   if (typeof globalThis.window === 'undefined') {
     return null;
   }
 
   const url = new URL(globalThis.window.location.href);
-  const result = url.searchParams.get('qes_result');
+  const result = url.searchParams.get('certificate_result');
   if (!result) {
     return null;
   }
 
-  url.searchParams.delete('qes_result');
+  url.searchParams.delete('certificate_result');
   globalThis.window.history.replaceState(globalThis.window.history.state, '', url.href);
-  return QES_RESULTS.includes(result as TQesResult) ? (result as TQesResult) : null;
+  return CERTIFICATE_RESULTS.includes(result as TCertificateResult) ? (result as TCertificateResult) : null;
 };
 
 /**

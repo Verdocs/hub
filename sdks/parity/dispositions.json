@@ -1746,5 +1746,81 @@
   "BaseTypes.ts#TBasicResponse": {
     "csharp": "adapted: calls whose only response is a status body return Task (SendVoidAsync discards the body after the status check)",
     "python": "adapted: calls whose only response is a status body return None (the status check is the transport's)"
+  },
+  "BaseTypes.ts#TRecipientSignatureLevel": {
+    "python": "ported: verdocs.models.RecipientSignatureLevel (Literal)",
+    "csharp": "adapted: string + Verdocs.Models.RecipientSignatureLevel constants"
+  },
+  "BaseTypes.ts#TRequestableSignatureLevel": {
+    "python": "ported: verdocs.models.RequestableSignatureLevel (alias of RecipientSignatureLevel, as in the js-sdk)",
+    "csharp": "adapted: folded into Verdocs.Models.RecipientSignatureLevel constants; every level is requestable"
+  },
+  "BaseTypes.ts#TCertificateSignatureStatus": {
+    "python": "ported: verdocs.models.CertificateSignatureStatus (Literal)",
+    "csharp": "adapted: string + Verdocs.Models.CertificateSignatureStatus constants"
+  },
+  "BaseTypes.ts#TCertificateState": {
+    "python": "ported: verdocs.models.CertificateState (Literal)",
+    "csharp": "adapted: string + Verdocs.Models.CertificateState constants"
+  },
+  "BaseTypes.ts#TCertificateResult": {
+    "python": "ported: verdocs.models.CertificateResult (Literal)",
+    "csharp": "adapted: string + Verdocs.Models.CertificateResult constants"
+  },
+  "BaseTypes.ts#TCertificateErrorReason": {
+    "python": "ported: verdocs.models.CertificateErrorReason (Literal)",
+    "csharp": "adapted: string + Verdocs.Models.CertificateErrorReason constants"
+  },
+  "Models.ts#ICertificateSignature": {
+    "python": "ported: verdocs.models.CertificateSignature",
+    "csharp": "ported: Verdocs.Models.CertificateSignature"
+  },
+  "Envelopes/Types.ts#IStartCertificateSessionRequest": {
+    "python": "ported: verdocs.models.envelopes.CertificateSessionStartParams",
+    "csharp": "ported: Verdocs.Models.StartCertificateSessionRequest"
+  },
+  "Envelopes/Types.ts#IStartCertificateSessionResponse": {
+    "python": "ported: verdocs.models.envelopes.CertificateSessionStartResponse",
+    "csharp": "ported: Verdocs.Models.StartCertificateSessionResponse"
+  },
+  "Envelopes/Types.ts#ICertificateStateResponse": {
+    "python": "ported: verdocs.models.envelopes.CertificateStateResponse",
+    "csharp": "ported: Verdocs.Models.CertificateStateResponse"
+  },
+  "Envelopes/Types.ts#ICertificateSignedHistoryDetail": {
+    "python": "ported: verdocs.models.envelopes.CertificateSignedHistoryDetail (parse the history entry's event_detail JSON with model_validate_json)",
+    "csharp": "ported: Verdocs.Models.CertificateSignedHistoryDetail (deserialize the history entry's EventDetail JSON)"
+  },
+  "Envelopes/Types.ts#ICertificateErrorHistoryDetail": {
+    "python": "ported: verdocs.models.envelopes.CertificateErrorHistoryDetail (parse the history entry's event_detail JSON with model_validate_json)",
+    "csharp": "ported: Verdocs.Models.CertificateErrorHistoryDetail (deserialize the history entry's EventDetail JSON)"
+  },
+  "Envelopes/Recipients.ts#startCertificateSession": {
+    "python": "ported: endpoint.recipients.start_certificate_session (params: verdocs.models.envelopes.CertificateSessionStartParams, optional)",
+    "csharp": "ported: endpoint.Recipients.StartCertificateSessionAsync (request optional; null sends an empty object like the js-sdk default)"
+  },
+  "Envelopes/Recipients.ts#getCertificateState": {
+    "python": "ported: endpoint.recipients.get_certificate_state",
+    "csharp": "ported: endpoint.Recipients.GetCertificateStateAsync"
+  },
+  "Envelopes/Recipients.ts#getCertificateReturnUrl": {
+    "python": "skipped: browser-only; it reads window.location. Server callers pass their own return_url to start_certificate_session",
+    "csharp": "skipped: browser-only; it reads window.location. .NET callers pass their own ReturnUrl to StartCertificateSessionAsync"
+  },
+  "Envelopes/Recipients.ts#consumeCertificateResult": {
+    "python": "skipped: browser-only; it reads and rewrites the address bar. Server callers read certificate_result from the request that eID Easy redirects back to (values: verdocs.models.CertificateResult)",
+    "csharp": "skipped: browser-only; it reads and rewrites the address bar. .NET callers read certificate_result from the request that eID Easy redirects back to (values: Verdocs.Models.CertificateResult)"
+  },
+  "Envelopes/Permissions.ts#isQualifiedRecipient": {
+    "python": "ported: verdocs.permissions.is_qualified_recipient",
+    "csharp": "ported: Verdocs.Helpers.EnvelopePermissions.IsQualifiedRecipient"
+  },
+  "Envelopes/Permissions.ts#isAdvancedRecipient": {
+    "python": "ported: verdocs.permissions.is_advanced_recipient",
+    "csharp": "ported: Verdocs.Helpers.EnvelopePermissions.IsAdvancedRecipient"
+  },
+  "Envelopes/Permissions.ts#isCertificateRecipient": {
+    "python": "ported: verdocs.permissions.is_certificate_recipient",
+    "csharp": "ported: Verdocs.Helpers.EnvelopePermissions.IsCertificateRecipient"
   }
 }

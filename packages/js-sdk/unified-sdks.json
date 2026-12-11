@@ -2,35 +2,87 @@
   "$schema": "./sdk-unified.schema.json",
   "operations": [
     {
-      "operationId": "ungrouped.consumeQesResult",
+      "operationId": "ungrouped.consumeCertificateResult",
       "group": "Ungrouped",
       "page": "Helpers",
       "gettingStarted": false,
-      "summary": "Browser only. Read the qes_result the signer came back from eID Easy with, and remove it from the address bar so a\nreload doesn't act on it again. Returns null when there isn't one, or outside a browser. A 'signed' result still needs\ngetQesState to confirm the signature.",
+      "summary": "Browser only. Read the certificate_result the signer came back from eID Easy with, and remove it from the address bar so a\nreload doesn't act on it again. Returns null when there isn't one, or outside a browser. A 'signed' result still needs\ngetCertificateState to confirm the signature.",
       "variants": [
         {
           "language": "typescript",
-          "signature": "consumeQesResult(): TQesResult | null",
+          "signature": "consumeCertificateResult(): TCertificateResult | null",
           "deprecated": false,
           "returns": {
-            "type": "TQesResult | null"
+            "type": "TCertificateResult | null"
           }
         }
       ]
     },
     {
-      "operationId": "ungrouped.getQesReturnUrl",
+      "operationId": "ungrouped.getCertificateReturnUrl",
       "group": "Ungrouped",
       "page": "Helpers",
       "gettingStarted": false,
-      "summary": "Browser only. The return_url to pass to startQesSession: the current page, without the qes_result from an earlier\nattempt, so the signer lands back in the same session. Returns undefined outside a browser.",
+      "summary": "Browser only. The return_url to pass to startCertificateSession: the current page, without the certificate_result from an earlier\nattempt, so the signer lands back in the same session. Returns undefined outside a browser.",
       "variants": [
         {
           "language": "typescript",
-          "signature": "getQesReturnUrl(): string | undefined",
+          "signature": "getCertificateReturnUrl(): string | undefined",
           "deprecated": false,
           "returns": {
             "type": "string | undefined"
+          }
+        }
+      ]
+    },
+    {
+      "operationId": "ungrouped.isAdvancedRecipient",
+      "group": "Ungrouped",
+      "page": "Helpers",
+      "gettingStarted": false,
+      "summary": "Check whether a recipient must finish by signing through eID Easy with an AES (or a QES), once every recipient has\nsubmitted. Use isCertificateRecipient when either level will do, e.g. to show the certificate step.",
+      "variants": [
+        {
+          "language": "typescript",
+          "signature": "isAdvancedRecipient(recipient: IRecipient | null | undefined): boolean",
+          "params": [
+            {
+              "name": "recipient",
+              "type": "IRecipient | null | undefined",
+              "optional": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "boolean"
+          }
+        }
+      ]
+    },
+    {
+      "operationId": "ungrouped.isCertificateRecipient",
+      "group": "Ungrouped",
+      "page": "Helpers",
+      "gettingStarted": false,
+      "summary": "Check whether a recipient must finish by signing through eID Easy with an AES or QES, once every recipient has submitted.",
+      "variants": [
+        {
+          "language": "typescript",
+          "signature": "isCertificateRecipient(recipient: IRecipient | null | undefined): boolean",
+          "params": [
+            {
+              "name": "recipient",
+              "type": "IRecipient | null | undefined",
+              "optional": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "boolean"
           }
         }
       ]
@@ -40,7 +92,7 @@
       "group": "Ungrouped",
       "page": "Helpers",
       "gettingStarted": false,
-      "summary": "Check whether a recipient must finish by signing with their eID (a QES), once every recipient has submitted.",
+      "summary": "Check whether a recipient must finish by signing through eID Easy with a QES, once every recipient has submitted.",
       "variants": [
         {
           "language": "typescript",
@@ -4930,6 +4982,32 @@
       ]
     },
     {
+      "operationId": "recipient.getCertificateState",
+      "group": "Recipient",
+      "page": "Endpoints",
+      "gettingStarted": false,
+      "summary": "Get where the signer stands in the envelope's certificate (AES/QES) phase. Returns null for recipients who aren't 'advanced'\nor 'qualified'. Poll this\nafter the signer submits (to see 'waiting' become 'ready') and after they return from eID Easy (to see 'in_progress'\nbecome 'signed' once the signature is processed).",
+      "variants": [
+        {
+          "language": "typescript",
+          "signature": "getCertificateState(endpoint: VerdocsEndpoint): Promise<ICertificateStateResponse>",
+          "params": [
+            {
+              "name": "endpoint",
+              "type": "VerdocsEndpoint",
+              "optional": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Promise<ICertificateStateResponse>"
+          }
+        }
+      ]
+    },
+    {
       "operationId": "recipient.getInPersonLink",
       "group": "Recipient",
       "page": "Endpoints",
@@ -5026,32 +5104,6 @@
           "returns": {
             "type": "InPersonLinkResponse",
             "description": "The link, access key, signing token, envelope, and recipient."
-          }
-        }
-      ]
-    },
-    {
-      "operationId": "recipient.getQesState",
-      "group": "Recipient",
-      "page": "Endpoints",
-      "gettingStarted": false,
-      "summary": "Get where the signer stands in the envelope's QES phase. Returns null for recipients who aren't 'qualified'. Poll this\nafter the signer submits (to see 'waiting' become 'ready') and after they return from eID Easy (to see 'in_progress'\nbecome 'signed' once the signature is processed).",
-      "variants": [
-        {
-          "language": "typescript",
-          "signature": "getQesState(endpoint: VerdocsEndpoint): Promise<IQesStateResponse>",
-          "params": [
-            {
-              "name": "endpoint",
-              "type": "VerdocsEndpoint",
-              "optional": false,
-              "default": null,
-              "description": ""
-            }
-          ],
-          "deprecated": false,
-          "returns": {
-            "type": "Promise<IQesStateResponse>"
           }
         }
       ]
@@ -5306,15 +5358,15 @@
       ]
     },
     {
-      "operationId": "recipient.startQesSession",
+      "operationId": "recipient.startCertificateSession",
       "group": "Recipient",
       "page": "Endpoints",
       "gettingStarted": false,
-      "summary": "Start a QES signing session for a 'qualified' recipient. This session should only be used after the\n\"fill\" phase of the envelope-document lifecycle. In other words, after all recipients ('qualified'|'advanced'|'simple')\nhave signed the document in the typical Verdocs envelope workflow. A QES Certificate would not be valid if\n\"Recipient A\" signed + submitted their Verdocs signature, then \"Recipient A\" signed + submitted their QES signature, then\n\"Recipient B\" signed + submitted their Verdocs signature. The QES Certificate is only valid after all Verdocs fields are\ncompleted. Check getQesState first: this is rejected unless the signer's qes_state is 'ready' or 'in_progress'.\n\neID Easy sends the signer back to params.return_url (or their signing link) with qes_result set to 'signed', 'fail' or\n'cancel'. A 'signed' return still needs getQesState to confirm the signature.",
+      "summary": "Start an AES/QES signing session on eID Easy for an 'advanced' or 'qualified' recipient. This session should only be used\nafter the \"fill\" phase of the envelope-document lifecycle. In other words, after all recipients ('qualified'|'advanced'|'simple')\nhave signed the document in the typical Verdocs envelope workflow. An AES/QES would not be valid if \"Recipient A\" signed +\nsubmitted their Verdocs signature, then \"Recipient A\" signed + submitted their AES/QES, then \"Recipient B\" signed + submitted\ntheir Verdocs signature. The AES/QES is only valid after all Verdocs fields are completed. All 'advanced' signers sign\nbefore any 'qualified' signer. eID Easy only offers the signer methods that meet their level: AES or QES methods for\n'advanced', QES methods for 'qualified'. Check getCertificateState first: this is rejected unless the signer's certificate_state is 'ready' or 'in_progress'.\n\neID Easy sends the signer back to params.return_url (or their signing link) with certificate_result set to 'signed', 'fail' or\n'cancel'. A 'signed' return still needs getCertificateState to confirm the signature.",
       "variants": [
         {
           "language": "typescript",
-          "signature": "startQesSession(endpoint: VerdocsEndpoint, params: IStartQesSessionRequest = {}): Promise<IStartQesSessionResponse>",
+          "signature": "startCertificateSession(endpoint: VerdocsEndpoint, params: IStartCertificateSessionRequest = {}): Promise<IStartCertificateSessionResponse>",
           "params": [
             {
               "name": "endpoint",
@@ -5325,7 +5377,7 @@
             },
             {
               "name": "params",
-              "type": "IStartQesSessionRequest",
+              "type": "IStartCertificateSessionRequest",
               "optional": true,
               "default": "{}",
               "description": ""
@@ -5333,7 +5385,7 @@
           ],
           "deprecated": false,
           "returns": {
-            "type": "Promise<IStartQesSessionResponse>"
+            "type": "Promise<IStartCertificateSessionResponse>"
           }
         }
       ]

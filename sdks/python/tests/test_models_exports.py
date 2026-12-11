@@ -22,6 +22,10 @@ from verdocs.models import (
 
 BASE_EXPORTS = [
     "AccessKeyType",
+    "CertificateErrorReason",
+    "CertificateResult",
+    "CertificateSignatureStatus",
+    "CertificateState",
     "DeprecatedHistoryEvent",
     "EntitlementFeature",
     "EnvelopeDocumentType",
@@ -34,8 +38,10 @@ BASE_EXPORTS = [
     "RecipientAction",
     "RecipientAuthMethod",
     "RecipientAuthStep",
+    "RecipientSignatureLevel",
     "RecipientStatus",
     "RecipientType",
+    "RequestableSignatureLevel",
     "RequestStatus",
     "TemplateAction",
     "TemplateSender",
@@ -51,6 +57,7 @@ CORE_MODEL_EXPORTS = [
     "AccessKey",
     "ApiKey",
     "Brand",
+    "CertificateSignature",
     "Channel",
     "DisabledChannel",
     "DomainStatus",
@@ -158,6 +165,19 @@ def test_package_barrel_exposes_account_security_surface():
 
 def test_package_barrel_exposes_shared_wire_models():
     for name in ["Envelope", "Recipient", "Organization", "Webhook", "ApiKey", "Brand", "AccessKey"]:
+        assert hasattr(verdocs, name), f"verdocs.{name} is missing"
+        assert name in verdocs.__all__
+
+
+def test_package_barrel_exposes_certificate_signing_surface():
+    for name in [
+        "CertificateErrorHistoryDetail",
+        "CertificateSessionStartParams",
+        "CertificateSessionStartResponse",
+        "CertificateSignedHistoryDetail",
+        "CertificateStateResponse",
+    ]:
+        assert hasattr(models, name), f"verdocs.models.{name} is missing"
         assert hasattr(verdocs, name), f"verdocs.{name} is missing"
         assert name in verdocs.__all__
 
