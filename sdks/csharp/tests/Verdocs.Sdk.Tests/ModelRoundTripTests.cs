@@ -278,6 +278,33 @@ public sealed class ModelRoundTripTests
     }
 
     [Fact]
+    public void RoundTrip_CertificateSignature_PreservesPayload()
+    {
+        var model = Deserialize<CertificateSignature>(SamplePayloads.CertificateSignature);
+
+        Assert.Equal(CertificateSignatureStatus.Signed, model.Status);
+        Assert.Equal(RecipientSignatureLevel.Qualified, model.SignatureLevel);
+        Assert.Equal("eid-doc-1", model.ProviderDocId);
+        Assert.Null(model.Error);
+
+        Assert.Equal(VolatileJson.NormalizeText(SamplePayloads.CertificateSignature), VolatileJson.NormalizeValue(model));
+    }
+
+    [Fact]
+    public void Deserialize_CertificateHistoryDetails_ReadsEventDetailJson()
+    {
+        var signed = Deserialize<CertificateSignedHistoryDetail>(
+            """{"signer_name": "Paige Turner", "signer_country": "LT", "signing_method": "mid-signature", "baseline_verified": true}""");
+        var error = Deserialize<CertificateErrorHistoryDetail>(
+            """{"reason": "not_qualified", "signature_level": "advanced"}""");
+
+        Assert.Equal("mid-signature", signed.SigningMethod);
+        Assert.True(signed.BaselineVerified);
+        Assert.Equal(CertificateErrorReason.NotQualified, error.Reason);
+        Assert.Equal(RecipientSignatureLevel.Advanced, error.SignatureLevel);
+    }
+
+    [Fact]
     public void RoundTrip_OrganizationInvitation_PreservesPayload()
     {
         var model = Deserialize<OrganizationInvitation>(SamplePayloads.OrganizationInvitation);

@@ -5763,7 +5763,7 @@
                     "items": {
                       "$ref": "#/components/schemas/IEnvelopeField"
                     },
-                    "description": "If not using a template, a list of fields to include in the envelope."
+                    "description": "If not using a template, a list of fields to include in the envelope, or settings for the documents' text tags (see ICreateFieldFromTextTag)."
                   },
                   "name": {
                     "type": "string",
@@ -9478,7 +9478,10 @@
                   },
                   "fields": {
                     "type": "array",
-                    "description": "Optional list of fields to create. Note that if fields that do not match a role will be ignored."
+                    "items": {
+                      "$ref": "#/components/schemas/ICreateFieldFromTextTag"
+                    },
+                    "description": "Optional settings for the documents' text tags, matched by alias or by role_name and name. Entries that match no tag are skipped."
                   }
                 }
               }
@@ -20755,6 +20758,168 @@
         ]
       }
     },
+    "/v2/sign/certificate/state": {
+      "get": {
+        "operationId": "getCertificateState",
+        "summary": "Get Certificate State",
+        "tags": [
+          "Recipients"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ICertificateStateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "error"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ERROR"
+                      ],
+                      "description": "Always set to \"ERROR\"."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Description of the error that occurred."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Access Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "error"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ERROR"
+                      ],
+                      "description": "Always set to \"ERROR\"."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Description of the error that occurred."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "error"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ERROR"
+                      ],
+                      "description": "Always set to \"ERROR\"."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Description of the error that occurred."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Invalid Parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "error"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ERROR"
+                      ],
+                      "description": "Always set to \"ERROR\"."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Description of the error that occurred."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "CURL",
+            "source": "curl -X GET \"https://api.verdocs.com/v2/sign/certificate/state\" \\\n    -H \"Authorization: Bearer ACCESS_TOKEN\" \\\n    -H \"content-type: application/json\" \\\n    -d '{\"param\": \"value\"}'"
+          },
+          {
+            "lang": "typescript",
+            "label": "NodeJS",
+            "source": "import fetch from 'node-fetch';\n\nconst response = await fetch('https://api.verdocs.com/v2/sign/certificate/state', { \n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization: Bearer ACCESS_TOKEN'\n  } \n});\nconst data = await response.json();\nconsole.log(data);"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require 'uri'\nrequire 'net/http'\nrequire 'openssl'\n\nurl = URI(\"https://api.verdocs.com/v2/sign/certificate/state\")\n\nhttp = Net::HTTP.new(url.host, url.port)\nhttp.use_ssl = true\n\nrequest = Net::HTTP::Get.new(url)\nrequest[\"content-type\"] = 'application/json'\nrequest[\"Authorization\"] = 'Bearer ACCESS_TOKEN'\n\nresponse = http.request(request)\nputs response.read_body"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import http.client\n\nconn = http.client.HTTPSConnection(\"api.verdocs.com\")\nheaders = {\n    'content-type': \"application/json\",\n    'Authorization': \"Bearer ACCESS_TOKEN\"\n}\n\nconn.request(\"GET\", \"/v2/sign/certificate/state\", headers=headers)\n\nres = conn.getresponse()\ndata = res.read()\nprint(data.decode(\"utf-8\"))\n"
+          },
+          {
+            "lang": "csharp",
+            "label": "C-Sharp",
+            "source": "var client = new RestClient(\"https://api.verdocs.com/v2/sign/certificate/state\");\nvar request = new RestRequest(Method.GET);\nrequest.AddHeader(\"content-type\", \"application/json\");\nrequest.AddHeader(\"Authorization\", \"Bearer ACCESS_TOKEN\");\n\nIRestResponse response = client.Execute(request);"
+          },
+          {
+            "lang": "java",
+            "label": "Java",
+            "source": "HttpResponse<String> response = Unirest.get(\"https://api.verdocs.com/v2/sign/certificate/state\")\n  .header(\"content-type\", \"application/json\")\n  .header(\"Authorization\", \"Bearer ACCESS_TOKEN\")\n  .asString();"
+          }
+        ]
+      }
+    },
     "/v2/clickwraps/acceptances/{acceptance_id}": {
       "get": {
         "operationId": "getClickwrapAcceptance",
@@ -20938,8 +21103,17 @@
         "parameters": [
           {
             "in": "query",
+            "name": "agreement_id",
+            "description": "Every record that includes a version of this agreement. Use only one of agreement_id, user_id, or metadata_key.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
             "name": "user_id",
-            "description": "The person's ID in your own system. Use this or metadata_key, not both.",
+            "description": "The person's ID in your own system",
             "schema": {
               "type": "string"
             }
@@ -25537,168 +25711,6 @@
             "lang": "java",
             "label": "Java",
             "source": "HttpResponse<String> response = Unirest.get(\"https://api.verdocs.com/v2/organizations/ORGANIZATION_ID/usage\")\n  .header(\"content-type\", \"application/json\")\n  .header(\"Authorization\", \"Bearer ACCESS_TOKEN\")\n  .asString();"
-          }
-        ]
-      }
-    },
-    "/v2/sign/qes/state": {
-      "get": {
-        "operationId": "getQesState",
-        "summary": "Get QES State",
-        "tags": [
-          "Recipients"
-        ],
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IQesStateResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Request Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "status",
-                    "error"
-                  ],
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "ERROR"
-                      ],
-                      "description": "Always set to \"ERROR\"."
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Description of the error that occurred."
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Access Denied",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "status",
-                    "error"
-                  ],
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "ERROR"
-                      ],
-                      "description": "Always set to \"ERROR\"."
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Description of the error that occurred."
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "status",
-                    "error"
-                  ],
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "ERROR"
-                      ],
-                      "description": "Always set to \"ERROR\"."
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Description of the error that occurred."
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "406": {
-            "description": "Invalid Parameter",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "status",
-                    "error"
-                  ],
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "ERROR"
-                      ],
-                      "description": "Always set to \"ERROR\"."
-                    },
-                    "error": {
-                      "type": "string",
-                      "description": "Description of the error that occurred."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "bash",
-            "label": "CURL",
-            "source": "curl -X GET \"https://api.verdocs.com/v2/sign/qes/state\" \\\n    -H \"Authorization: Bearer ACCESS_TOKEN\" \\\n    -H \"content-type: application/json\" \\\n    -d '{\"param\": \"value\"}'"
-          },
-          {
-            "lang": "typescript",
-            "label": "NodeJS",
-            "source": "import fetch from 'node-fetch';\n\nconst response = await fetch('https://api.verdocs.com/v2/sign/qes/state', { \n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization: Bearer ACCESS_TOKEN'\n  } \n});\nconst data = await response.json();\nconsole.log(data);"
-          },
-          {
-            "lang": "ruby",
-            "label": "Ruby",
-            "source": "require 'uri'\nrequire 'net/http'\nrequire 'openssl'\n\nurl = URI(\"https://api.verdocs.com/v2/sign/qes/state\")\n\nhttp = Net::HTTP.new(url.host, url.port)\nhttp.use_ssl = true\n\nrequest = Net::HTTP::Get.new(url)\nrequest[\"content-type\"] = 'application/json'\nrequest[\"Authorization\"] = 'Bearer ACCESS_TOKEN'\n\nresponse = http.request(request)\nputs response.read_body"
-          },
-          {
-            "lang": "python",
-            "label": "Python",
-            "source": "import http.client\n\nconn = http.client.HTTPSConnection(\"api.verdocs.com\")\nheaders = {\n    'content-type': \"application/json\",\n    'Authorization': \"Bearer ACCESS_TOKEN\"\n}\n\nconn.request(\"GET\", \"/v2/sign/qes/state\", headers=headers)\n\nres = conn.getresponse()\ndata = res.read()\nprint(data.decode(\"utf-8\"))\n"
-          },
-          {
-            "lang": "csharp",
-            "label": "C-Sharp",
-            "source": "var client = new RestClient(\"https://api.verdocs.com/v2/sign/qes/state\");\nvar request = new RestRequest(Method.GET);\nrequest.AddHeader(\"content-type\", \"application/json\");\nrequest.AddHeader(\"Authorization\", \"Bearer ACCESS_TOKEN\");\n\nIRestResponse response = client.Execute(request);"
-          },
-          {
-            "lang": "java",
-            "label": "Java",
-            "source": "HttpResponse<String> response = Unirest.get(\"https://api.verdocs.com/v2/sign/qes/state\")\n  .header(\"content-type\", \"application/json\")\n  .header(\"Authorization\", \"Bearer ACCESS_TOKEN\")\n  .asString();"
           }
         ]
       }
@@ -30978,10 +30990,10 @@
         ]
       }
     },
-    "/v2/sign/qes/start": {
+    "/v2/sign/certificate/start": {
       "post": {
-        "operationId": "startQesSession",
-        "summary": "Start QES Session",
+        "operationId": "startCertificateSession",
+        "summary": "Start Certificate Session",
         "tags": [
           "Recipients"
         ],
@@ -30992,7 +31004,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/IStartQesSessionResponse"
+                  "$ref": "#/components/schemas/IStartCertificateSessionResponse"
                 }
               }
             }
@@ -31128,32 +31140,32 @@
           {
             "lang": "bash",
             "label": "CURL",
-            "source": "curl -X POST \"https://api.verdocs.com/v2/sign/qes/start\" \\\n    -H \"Authorization: Bearer ACCESS_TOKEN\" \\\n    -H \"content-type: application/json\" \\\n    -d '{\"param\": \"value\"}'"
+            "source": "curl -X POST \"https://api.verdocs.com/v2/sign/certificate/start\" \\\n    -H \"Authorization: Bearer ACCESS_TOKEN\" \\\n    -H \"content-type: application/json\" \\\n    -d '{\"param\": \"value\"}'"
           },
           {
             "lang": "typescript",
             "label": "NodeJS",
-            "source": "import fetch from 'node-fetch';\n\nconst response = await fetch('https://api.verdocs.com/v2/sign/qes/start', {\n  method: 'post',\n  body: JSON.stringify(body),\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization: Bearer ACCESS_TOKEN'\n  },\n});\n\nconst data = await response.json();\nconsole.log(data);"
+            "source": "import fetch from 'node-fetch';\n\nconst response = await fetch('https://api.verdocs.com/v2/sign/certificate/start', {\n  method: 'post',\n  body: JSON.stringify(body),\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization: Bearer ACCESS_TOKEN'\n  },\n});\n\nconst data = await response.json();\nconsole.log(data);"
           },
           {
             "lang": "ruby",
             "label": "Ruby",
-            "source": "require 'uri'\nrequire 'net/http'\nrequire 'openssl'\n\nurl = URI(\"https://api.verdocs.com/v2/sign/qes/start\")\n\nhttp = Net::HTTP.new(url.host, url.port)\nhttp.use_ssl = true\n\nrequest = Net::HTTP::Post.new(url)\nrequest[\"content-type\"] = 'application/json'\nrequest[\"Authorization\"] = 'Bearer ACCESS_TOKEN'\n\nresponse = http.request(request)\nputs response.read_body"
+            "source": "require 'uri'\nrequire 'net/http'\nrequire 'openssl'\n\nurl = URI(\"https://api.verdocs.com/v2/sign/certificate/start\")\n\nhttp = Net::HTTP.new(url.host, url.port)\nhttp.use_ssl = true\n\nrequest = Net::HTTP::Post.new(url)\nrequest[\"content-type\"] = 'application/json'\nrequest[\"Authorization\"] = 'Bearer ACCESS_TOKEN'\n\nresponse = http.request(request)\nputs response.read_body"
           },
           {
             "lang": "python",
             "label": "Python",
-            "source": "import http.client\n\nconn = http.client.HTTPSConnection(\"api.verdocs.com\")\nheaders = {\n    'content-type': \"application/json\",\n    'Authorization': \"Bearer ACCESS_TOKEN\"\n}\n\nconn.request(\"POST\", \"/v2/sign/qes/start\", headers=headers)\n\nres = conn.getresponse()\ndata = res.read()\nprint(data.decode(\"utf-8\"))\n"
+            "source": "import http.client\n\nconn = http.client.HTTPSConnection(\"api.verdocs.com\")\nheaders = {\n    'content-type': \"application/json\",\n    'Authorization': \"Bearer ACCESS_TOKEN\"\n}\n\nconn.request(\"POST\", \"/v2/sign/certificate/start\", headers=headers)\n\nres = conn.getresponse()\ndata = res.read()\nprint(data.decode(\"utf-8\"))\n"
           },
           {
             "lang": "csharp",
             "label": "C-Sharp",
-            "source": "var client = new RestClient(\"https://api.verdocs.com/v2/sign/qes/start\");\nvar request = new RestRequest(Method.POST);\nrequest.AddHeader(\"content-type\", \"application/json\");\nrequest.AddHeader(\"Authorization\", \"Bearer ACCESS_TOKEN\");\n\nIRestResponse response = client.Execute(request);"
+            "source": "var client = new RestClient(\"https://api.verdocs.com/v2/sign/certificate/start\");\nvar request = new RestRequest(Method.POST);\nrequest.AddHeader(\"content-type\", \"application/json\");\nrequest.AddHeader(\"Authorization\", \"Bearer ACCESS_TOKEN\");\n\nIRestResponse response = client.Execute(request);"
           },
           {
             "lang": "java",
             "label": "Java",
-            "source": "HttpResponse<String> response = Unirest.post(\"https://api.verdocs.com/v2/sign/qes/start\")\n  .header(\"content-type\", \"application/json\")\n  .header(\"Authorization\", \"Bearer ACCESS_TOKEN\")\n  .asString();"
+            "source": "HttpResponse<String> response = Unirest.post(\"https://api.verdocs.com/v2/sign/certificate/start\")\n  .header(\"content-type\", \"application/json\")\n  .header(\"Authorization\", \"Bearer ACCESS_TOKEN\")\n  .asString();"
           }
         ]
       }
@@ -33998,9 +34010,20 @@
           }
         }
       },
+      "ICertificateErrorHistoryDetail": {
+        "type": "object",
+        "description": "The event_detail of a 'recipient:aes_error' or 'recipient:qes_error' history entry, as JSON.",
+        "required": [],
+        "properties": {
+          "signature_level": {
+            "type": "string",
+            "description": "For 'not_qualified': the level eID Easy reported instead"
+          }
+        }
+      },
       "ICertificateSignature": {
         "type": "object",
-        "description": "One QES attempt by a 'qualified' recipient on one envelope document. Every document in the same eID Easy session shares\na provider_doc_id.",
+        "description": "One AES/QES attempt by an 'advanced' or 'qualified' recipient on one envelope document. Every document in the same eID\nEasy session shares a provider_doc_id.",
         "required": [
           "signature_level",
           "signing_method"
@@ -34008,11 +34031,39 @@
         "properties": {
           "signature_level": {
             "type": "string",
-            "description": "The level eID Easy reports for the signature it produced: 'qualified' for every QES"
+            "description": "The level eID Easy reports for the signature it produced: 'advanced' for an AES, 'qualified' for a QES"
           },
           "signing_method": {
             "type": "string",
             "description": "e.g. 'mid-signature' (Mobile-ID) or 'smart-id-signature'"
+          }
+        }
+      },
+      "ICertificateSignedHistoryDetail": {
+        "type": "object",
+        "description": "The event_detail of a 'recipient:aes_signed' or 'recipient:qes_signed' history entry, as JSON.",
+        "required": [],
+        "properties": {
+          "baseline_verified": {
+            "type": "boolean",
+            "description": "Whether eID Easy validated the signature's long-term baseline for every document"
+          },
+          "signing_method": {
+            "type": "string",
+            "description": "e.g. 'mid-signature' (Mobile-ID) or 'smart-id-signature'"
+          }
+        }
+      },
+      "ICertificateStateResponse": {
+        "type": "object",
+        "description": "",
+        "required": [
+          "certificate_state"
+        ],
+        "properties": {
+          "certificate_state": {
+            "type": "string",
+            "description": "Where the signer stands in the envelope's certificate (AES/QES) phase, or null if they aren't an 'advanced' or 'qualified' recipient."
           }
         }
       },
@@ -35272,7 +35323,7 @@
           },
           "fields": {
             "type": "string",
-            "description": "Fields to create in the envelope. Note that document_id is a number in this call and should match the index of the document in the documents array."
+            "description": "Fields to create in the envelope, or settings for the documents' text tags. Note that document_id is a number in this call and should match the index of the document in the documents array."
           },
           "followup_reminders": {
             "type": "integer",
@@ -35686,7 +35737,7 @@
           },
           "signature_level": {
             "type": "string",
-            "description": "'qualified' recipients finish by signing every document with their eID (a QES), once all recipients have submitted.\nRequires the organization's 'qes' or 'qes_sandbox' entitlement. Can't be changed after the envelope is created."
+            "description": "'advanced' and 'qualified' recipients finish by signing every document through eID Easy (an AES or QES), once all\nrecipients have submitted. 'advanced' requires the organization's 'signature_level' entitlement, and 'qualified'\nrequires 'signature_level' or 'qes_sandbox'. Can't be changed after the envelope is created."
           },
           "ssn_last_4": {
             "type": "string",
@@ -35764,7 +35815,7 @@
           },
           "signature_level": {
             "type": "string",
-            "description": "'qualified' recipients finish by signing every document with their eID (a QES), once all recipients have submitted.\nRequires the organization's 'qes' or 'qes_sandbox' entitlement. Can't be changed after the envelope is created."
+            "description": "'advanced' and 'qualified' recipients finish by signing every document through eID Easy (an AES or QES), once all\nrecipients have submitted. 'advanced' requires the organization's 'signature_level' entitlement, and 'qualified'\nrequires 'signature_level' or 'qes_sandbox'. Can't be changed after the envelope is created."
           },
           "ssn_last_4": {
             "type": "string",
@@ -35785,6 +35836,71 @@
         "description": "",
         "required": [],
         "properties": {}
+      },
+      "ICreateFieldFromTextTag": {
+        "type": "object",
+        "description": "Settings for a text tag in the documents, for things a tag can't hold like config. With alias, the entry fills every\nplaceholder with that name, such as {{F3}}, and the fields are named F3-1, F3-2, and so on. With name, it applies to\nthe typed tag with the same role and n: value, and the field is named like Buyer-F3-1. Entries that match no tag are\nskipped.",
+        "required": [
+          "role_name"
+        ],
+        "properties": {
+          "alias": {
+            "type": "string",
+            "description": "The placeholder to fill, such as \"F3\" for {{F3}}. Set either alias or name."
+          },
+          "config": {
+            "type": "string",
+            "description": "Settings for this field's type, such as {\"type\": \"timestamp\", \"include_time\": false}."
+          },
+          "data_key": {
+            "type": "string",
+            "description": "Your key for this field's value, such as \"applicant.full_name\". Text, date, checkbox, radio, and dropdown fields only."
+          },
+          "default": {
+            "type": "string",
+            "description": "The default value for the field."
+          },
+          "group": {
+            "type": "string",
+            "description": "For fields that support grouping (radio buttons and check boxes) the value selected will be stored under this name."
+          },
+          "label": {
+            "type": "string",
+            "description": "If set, the placeholder/label for the field."
+          },
+          "multiline": {
+            "type": "boolean",
+            "description": "For text boxes, allows more than one line of text to be entered."
+          },
+          "name": {
+            "type": "string",
+            "description": "The n: value of the typed tag these settings apply to. Set either alias or name."
+          },
+          "options": {
+            "type": "string",
+            "description": "For dropdowns, the options that are selectable."
+          },
+          "placeholder": {
+            "type": "string",
+            "description": "The placeholder to show in the field."
+          },
+          "readonly": {
+            "type": "boolean",
+            "description": "If true, the participant can't edit the field, and it isn't required."
+          },
+          "required": {
+            "type": "boolean",
+            "description": "If true, the field will be required"
+          },
+          "role_name": {
+            "type": "string",
+            "description": "The role that fills the field. For a typed tag, the role the tag names."
+          },
+          "type": {
+            "type": "string",
+            "description": "The type of the field. Required with alias, since placeholders have no type, and with config."
+          }
+        }
       },
       "ICreateInvitationRequest": {
         "type": "object",
@@ -37157,9 +37273,13 @@
       },
       "IListClickwrapAcceptancesParams": {
         "type": "object",
-        "description": "Filters for getClickwrapAcceptances. Search by user_id, or by metadata_key and metadata_value.",
+        "description": "Filters for getClickwrapAcceptances. Search by agreement_id, by user_id, or by metadata_key and metadata_value.",
         "required": [],
         "properties": {
+          "agreement_id": {
+            "type": "string",
+            "description": "Every record that includes a version of this agreement."
+          },
           "metadata_key": {
             "type": "string",
             "description": "A metadata field you attached, such as \"email\"."
@@ -37576,45 +37696,6 @@
           }
         }
       },
-      "IQesErrorHistoryDetail": {
-        "type": "object",
-        "description": "The event_detail of a 'recipient:qes_error' history entry, as JSON.",
-        "required": [],
-        "properties": {
-          "signature_level": {
-            "type": "string",
-            "description": "For 'not_qualified': the level eID Easy reported instead"
-          }
-        }
-      },
-      "IQesSignedHistoryDetail": {
-        "type": "object",
-        "description": "The event_detail of a 'recipient:qes_signed' history entry, as JSON.",
-        "required": [],
-        "properties": {
-          "baseline_verified": {
-            "type": "boolean",
-            "description": "Whether eID Easy validated the signature's long-term baseline for every document"
-          },
-          "signing_method": {
-            "type": "string",
-            "description": "e.g. 'mid-signature' (Mobile-ID) or 'smart-id-signature'"
-          }
-        }
-      },
-      "IQesStateResponse": {
-        "type": "object",
-        "description": "",
-        "required": [
-          "qes_state"
-        ],
-        "properties": {
-          "qes_state": {
-            "type": "string",
-            "description": "Where the signer stands in the envelope's QES phase, or null if they aren't a 'qualified' recipient."
-          }
-        }
-      },
       "IRadioFieldConfig": {
         "type": "object",
         "description": "Settings for radio button fields.",
@@ -37710,7 +37791,7 @@
           },
           "signature_level": {
             "type": "string",
-            "description": "'qualified' recipients finish by signing every document with their eID (a QES) once all recipients have submitted.\nOptional because API versions before QES support don't return it."
+            "description": "'advanced' and 'qualified' recipients finish by signing every document through eID Easy (an AES or QES) once all\nrecipients have submitted. Optional because API versions before AES/QES support don't return it."
           },
           "ssn_last_4": {
             "type": "string",
@@ -37891,7 +37972,7 @@
           },
           "signature_level": {
             "type": "string",
-            "description": "The default signature level for recipients created from this role. 'qualified' recipients finish by signing every\ndocument with their eID (a QES), which needs the organization's 'qes' or 'qes_sandbox' entitlement. The sender may\noverride it per recipient when creating an envelope. Optional because API versions before QES support don't return it."
+            "description": "The default signature level for recipients created from this role. 'advanced' and 'qualified' recipients finish by\nsigning every document through eID Easy (an AES or QES). 'advanced' needs the organization's 'signature_level'\nentitlement, and 'qualified' needs 'signature_level' or 'qes_sandbox'. The sender may override it per recipient when\ncreating an envelope.\nOptional because API versions before AES/QES support don't return it."
           }
         }
       },
@@ -38085,18 +38166,18 @@
         "required": [],
         "properties": {}
       },
-      "IStartQesSessionRequest": {
+      "IStartCertificateSessionRequest": {
         "type": "object",
         "description": "",
         "required": [],
         "properties": {
           "return_url": {
             "type": "string",
-            "description": "Where eID Easy sends the signer back to, with qes_result ('signed', 'fail' or 'cancel') added. Usually the signing\npage itself, so the signer lands back in the same session. Must be http or https. Defaults to the signer's signing link."
+            "description": "Where eID Easy sends the signer back to, with certificate_result ('signed', 'fail' or 'cancel') added. Usually the signing\npage itself, so the signer lands back in the same session. Must be http or https. Defaults to the signer's signing link."
           }
         }
       },
-      "IStartQesSessionResponse": {
+      "IStartCertificateSessionResponse": {
         "type": "object",
         "description": "",
         "required": [
@@ -38558,7 +38639,7 @@
           },
           "fields": {
             "type": "string",
-            "description": "Optional list of fields to create."
+            "description": "Optional settings for the documents' text tags, matched by alias or by role_name and name. Entries that match no\ntag are skipped."
           },
           "followup_reminders": {
             "type": "integer",
@@ -39440,6 +39521,24 @@
         "description": "",
         "enum": []
       },
+      "TCertificateErrorReason": {
+        "type": "string",
+        "description": "Why an AES/QES attempt failed, in a 'recipient:aes_error' or 'recipient:qes_error' history entry:\n  - prepare_failed: eID Easy rejected the documents, so the signer never reached its page.\n  - not_qualified: The signer signed, but at a lower level than the recipient requires.\n  - download_failed: The signed documents couldn't be retrieved after every retry.",
+        "enum": [
+          "prepare_failed",
+          "not_qualified",
+          "download_failed"
+        ]
+      },
+      "TCertificateResult": {
+        "type": "string",
+        "description": "How a signer came back from eID Easy's page. The API adds it to the return_url passed to startCertificateSession as the\ncertificate_result query parameter. 'signed' means eID Easy finished, not that the signature is confirmed: poll getCertificateState\nfor that.",
+        "enum": [
+          "signed",
+          "fail",
+          "cancel"
+        ]
+      },
       "TCertificateSignatureStatus": {
         "type": "string",
         "description": "",
@@ -39449,6 +39548,16 @@
           "failed",
           "canceled",
           "expired"
+        ]
+      },
+      "TCertificateState": {
+        "type": "string",
+        "description": "Where an 'advanced' or 'qualified' recipient stands in an envelope's certificate (AES/QES) phase, which starts once\nevery recipient has submitted. All 'advanced' signers go first, then all 'qualified' signers. The state is:\nwaiting for their turn, ready to sign with their eID, mid-session on eID Easy, or signed.",
+        "enum": [
+          "waiting",
+          "ready",
+          "in_progress",
+          "signed"
         ]
       },
       "TClickwrapDownloadType": {
@@ -39534,7 +39643,7 @@
       },
       "TCreateClickwrapSessionResponse": {
         "type": "string",
-        "description": "createClickwrapSession's answer. Check",
+        "description": "createClickwrapSession's answer. Check the current flag to see which one you got.",
         "enum": [
           null,
           null
@@ -39621,7 +39730,7 @@
           "custom_branding",
           "sms",
           "kba_sandbox",
-          "qes",
+          "signature_level",
           "qes_sandbox",
           "clickwrap"
         ]
@@ -39724,6 +39833,7 @@
           "user:invited",
           "recipient:invited",
           "recipient:qes_invited",
+          "recipient:aes_invited",
           "envelope:canceled",
           "transaction:sent",
           "envelope:signed",
@@ -39841,6 +39951,10 @@
           "recipient:qes_started",
           "recipient:qes_signed",
           "recipient:qes_error",
+          "recipient:aes_invited",
+          "recipient:aes_started",
+          "recipient:aes_signed",
+          "recipient:aes_error",
           "recipient:session_started",
           "recipient:otp_sent",
           "recipient:otp_verified",
@@ -39935,34 +40049,6 @@
           null
         ]
       },
-      "TQesErrorReason": {
-        "type": "string",
-        "description": "Why a QES attempt failed, in a 'recipient:qes_error' history entry:\n  - prepare_failed: eID Easy rejected the documents, so the signer never reached its page.\n  - not_qualified: The signer signed, but at a lower level than 'qualified'.\n  - download_failed: The signed documents couldn't be retrieved after every retry.",
-        "enum": [
-          "prepare_failed",
-          "not_qualified",
-          "download_failed"
-        ]
-      },
-      "TQesResult": {
-        "type": "string",
-        "description": "How a signer came back from eID Easy's page. The API adds it to the return_url passed to startQesSession as the\nqes_result query parameter. 'signed' means eID Easy finished, not that the signature is confirmed: poll getQesState\nfor that.",
-        "enum": [
-          "signed",
-          "fail",
-          "cancel"
-        ]
-      },
-      "TQesState": {
-        "type": "string",
-        "description": "Where a 'qualified' recipient stands in an envelope's QES phase, which starts once every recipient has submitted:\nwaiting for their turn, ready to sign with their eID, mid-session on eID Easy, or signed.",
-        "enum": [
-          "waiting",
-          "ready",
-          "in_progress",
-          "signed"
-        ]
-      },
       "TRecipientAction": {
         "type": "string",
         "description": "",
@@ -40038,7 +40124,7 @@
       },
       "TRequestableSignatureLevel": {
         "type": "string",
-        "description": "The signature levels a recipient or role can be created with. 'advanced' only appears in eID Easy's reports of the\nsignature a signer actually produced.",
+        "description": "The signature levels a recipient or role can be created with. 'advanced' (AES) needs the organization's\n'signature_level' entitlement, and 'qualified' (QES) needs 'signature_level' or 'qes_sandbox'.",
         "enum": []
       },
       "TRequestStatus": {
@@ -40239,7 +40325,8 @@
           "auth_kba",
           "auth_id",
           "auth_passcode",
-          "qes_used"
+          "qes_used",
+          "aes_used"
         ]
       },
       "TWebhookAuthMethod": {

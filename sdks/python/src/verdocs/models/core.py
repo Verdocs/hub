@@ -769,6 +769,11 @@ class Recipient(VerdocsModel):
     # Display order within a single sequence level.
     order: int
     type: str  # Known values: RecipientType in base.py.
+    # 'advanced' and 'qualified' recipients finish by signing every document
+    # through eID Easy (an AES or QES) once all recipients have submitted.
+    # None from API versions before AES/QES support. Known values:
+    # RecipientSignatureLevel in base.py.
+    signature_level: str | None = None
     delegator: bool
     delegated_to: str | None = None
     message: str | None = None
@@ -802,6 +807,37 @@ class Recipient(VerdocsModel):
     profile: Profile | None = None
 
 
+class CertificateSignature(VerdocsModel):
+    """One AES/QES attempt by an 'advanced' or 'qualified' recipient on one envelope document.
+
+    Every document in the same eID Easy session shares a provider_doc_id.
+    """
+
+    id: str
+    envelope_id: str
+    role_name: str
+    document_id: str
+    file_name: str
+    provider: str
+    provider_doc_id: str
+    status: str  # Known values: CertificateSignatureStatus in base.py.
+    input_sha256: str
+    output_sha256: str | None = None
+    # e.g. 'mid-signature' (Mobile-ID) or 'smart-id-signature'.
+    signing_method: str | None = None
+    # The level eID Easy reports for the signature it produced: 'advanced'
+    # for an AES, 'qualified' for a QES.
+    signature_level: str | None = None
+    baseline_verified: str | None = None
+    signer_country: str | None = None
+    signer_name: str | None = None
+    error: str | None = None
+    expires_at: datetime
+    signed_at: datetime | None = None
+    created_at: datetime
+    updated_at: datetime
+
+
 class Role(VerdocsModel):
     """A placeholder for a party in a signing flow. Roles become recipients when an envelope is created."""
 
@@ -820,6 +856,10 @@ class Role(VerdocsModel):
     order: int
     delegator: bool | None = None
     name_locked: bool
+    # The default signature level for recipients created from this role; the
+    # sender may override it per recipient. None from API versions before
+    # AES/QES support. Known values: RecipientSignatureLevel in base.py.
+    signature_level: str | None = None
 
 
 class Signature(VerdocsModel):

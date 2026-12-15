@@ -61,4 +61,12 @@ public sealed record UpdateRoleRequest
     /// <summary>True when the recipient may not change their legal name while signing.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? NameLocked { get; init; }
+
+    /// <summary>
+    /// Default signature level for recipients created from this role; see
+    /// <see cref="RecipientSignatureLevel"/>. "advanced" needs the organization's signature_level
+    /// entitlement, and "qualified" needs signature_level or qes_sandbox.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? SignatureLevel { get; init; }
 }

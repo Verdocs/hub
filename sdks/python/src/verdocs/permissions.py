@@ -293,6 +293,51 @@ def recipient_has_action(recipient: Recipient) -> bool:
     return recipient.status not in ("submitted", "canceled", "declined")
 
 
+def is_qualified_recipient(recipient: Recipient | None) -> bool:
+    """Check whether the recipient must finish by signing through eID Easy with a QES.
+
+    Ports js-sdk Envelopes/Permissions.ts isQualifiedRecipient. The QES step
+    comes once every recipient has submitted.
+
+    Args:
+        recipient: The recipient to check.
+
+    Returns:
+        True when the recipient's signature_level is 'qualified'.
+    """
+    return recipient is not None and recipient.signature_level == "qualified"
+
+
+def is_advanced_recipient(recipient: Recipient | None) -> bool:
+    """Check whether the recipient must finish by signing through eID Easy with an AES (or a QES).
+
+    Ports js-sdk Envelopes/Permissions.ts isAdvancedRecipient. Use
+    is_certificate_recipient when either level will do, e.g. to show the
+    certificate step.
+
+    Args:
+        recipient: The recipient to check.
+
+    Returns:
+        True when the recipient's signature_level is 'advanced'.
+    """
+    return recipient is not None and recipient.signature_level == "advanced"
+
+
+def is_certificate_recipient(recipient: Recipient | None) -> bool:
+    """Check whether the recipient must finish by signing through eID Easy with an AES or QES.
+
+    Ports js-sdk Envelopes/Permissions.ts isCertificateRecipient.
+
+    Args:
+        recipient: The recipient to check.
+
+    Returns:
+        True when the recipient's signature_level is 'advanced' or 'qualified'.
+    """
+    return recipient is not None and recipient.signature_level in ("advanced", "qualified")
+
+
 def get_recipients_with_actions(envelope: Envelope) -> list[Recipient]:
     """Get the recipients who still have a pending action.
 

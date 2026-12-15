@@ -378,4 +378,51 @@ public sealed class RecipientsTests
         Assert.Throws<ArgumentNullException>(
             () => { _ = recipients.VerifySignerAsync(null!, TestContext.Current.CancellationToken); });
     }
+
+    [Fact]
+    public async Task StartCertificateSessionAsync_WithReturnUrl_PostsItAndReadsSigningPage()
+    {
+        var (recipients, handler, _) = CreateResource();
+        handler.Enqueue(HttpStatusCode.OK, """{"signing_page_url": "https://test.eideasy.com/sign/abc"}""");
+
+        var session = await recipients.StartCertificateSessionAsync(
+            new StartCertificateSessionRequest { ReturnUrl = "https://example.com/sign" },
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal("https://test.eideasy.com/sign/abc", session.SigningPageUrl);
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal(HttpMethod.Post, request.Method);
+        Assert.Equal("/v2/sign/certificate/start", request.Uri!.PathAndQuery);
+        var body = Assert.IsType<JsonObject>(JsonNode.Parse(request.Body!));
+        Assert.Equal("https://example.com/sign", (string?)body["return_url"]);
+    }
+
+    [Fact]
+    public async Task StartCertificateSessionAsync_NoRequest_PostsEmptyObject()
+    {
+        var (recipients, handler, _) = CreateResource();
+        handler.Enqueue(HttpStatusCode.OK, """{"signing_page_url": "https://test.eideasy.com/sign/abc"}""");
+
+        await recipients.StartCertificateSessionAsync(cancellationToken: TestContext.Current.CancellationToken);
+
+        var request = Assert.Single(handler.Requests);
+        var body = Assert.IsType<JsonObject>(JsonNode.Parse(request.Body!));
+        Assert.Empty(body);
+    }
+
+    [Theory]
+    [InlineData("""{"certificate_state": "ready"}""", "ready")]
+    [InlineData("""{"certificate_state": null}""", null)]
+    public async Task GetCertificateStateAsync_Response_ReadsState(string json, string? expected)
+    {
+        var (recipients, handler, _) = CreateResource();
+        handler.Enqueue(HttpStatusCode.OK, json);
+
+        var state = await recipients.GetCertificateStateAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(expected, state.CertificateState);
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal(HttpMethod.Get, request.Method);
+        Assert.Equal("/v2/sign/certificate/state", request.Uri!.PathAndQuery);
+    }
 }

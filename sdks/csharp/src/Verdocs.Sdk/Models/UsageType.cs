@@ -38,4 +38,10 @@ public static class UsageType
 
     /// <summary>Passcode authentications performed.</summary>
     public const string AuthPasscode = "auth_passcode";
+
+    /// <summary>Qualified (QES) signatures completed.</summary>
+    public const string QesUsed = "qes_used";
+
+    /// <summary>Advanced (AES) signatures completed.</summary>
+    public const string AesUsed = "aes_used";
 }

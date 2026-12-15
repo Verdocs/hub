@@ -11,7 +11,14 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Literal
 
-from .base import FieldType, RecipientType, TemplateSender, TemplateSortBy, TemplateVisibility
+from .base import (
+    FieldType,
+    RecipientType,
+    RequestableSignatureLevel,
+    TemplateSender,
+    TemplateSortBy,
+    TemplateVisibility,
+)
 from .core import DropdownOption, Number, Template, VerdocsModel
 
 # The visibility QUERY filter accepts private_shared (private + shared), a
@@ -108,6 +115,10 @@ class RoleCreateParams(VerdocsModel):
     delegator: bool | None = None
     # If true, recipients made from this role may not change their legal name.
     name_locked: bool | None = None
+    # Default level for recipients made from this role. 'advanced' needs the
+    # organization's signature_level entitlement, and 'qualified' needs
+    # signature_level or qes_sandbox. Defaults server-side to simple.
+    signature_level: RequestableSignatureLevel | None = None
 
 
 class RoleUpdateParams(VerdocsModel):
@@ -129,6 +140,7 @@ class RoleUpdateParams(VerdocsModel):
     order: int | None = None
     delegator: bool | None = None
     name_locked: bool | None = None
+    signature_level: RequestableSignatureLevel | None = None
 
 
 class FieldCreateParams(VerdocsModel):

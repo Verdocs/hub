@@ -9,6 +9,7 @@ import pytest
 
 from verdocs import InPersonAccessKey, NotFoundError, Recipient
 from verdocs.models.envelopes import (
+    CertificateSessionStartParams,
     InPersonLinkResponse,
     RecipientAgreeParams,
     RecipientDelegateParams,
@@ -279,6 +280,51 @@ def test_ask_question_posts_and_returns_none(endpoint, respx_mock, base_url):
     assert request_json(route) == {"question": "When is this due?"}
 
 
+def test_start_certificate_session_sends_return_url(endpoint, respx_mock, base_url):
+    route = respx_mock.post(f"{base_url}{SIGN_URL}/certificate/start").respond(
+        200, json={"signing_page_url": "https://test.eideasy.com/sign/abc"}
+    )
+
+    session = Recipients(endpoint).start_certificate_session(
+        CertificateSessionStartParams(return_url="https://example.com/sign")
+    )
+
+    assert session.signing_page_url == "https://test.eideasy.com/sign/abc"
+    assert request_json(route) == {"return_url": "https://example.com/sign"}
+
+
+def test_start_certificate_session_without_params_sends_empty_object(endpoint, respx_mock, base_url):
+    route = respx_mock.post(f"{base_url}{SIGN_URL}/certificate/start").respond(
+        200, json={"signing_page_url": "https://test.eideasy.com/sign/abc"}
+    )
+
+    Recipients(endpoint).start_certificate_session()
+
+    assert request_json(route) == {}
+
+
+def test_get_certificate_state_parses_state(endpoint, respx_mock, base_url):
+    respx_mock.get(f"{base_url}{SIGN_URL}/certificate/state").respond(200, json={"certificate_state": "ready"})
+
+    state = Recipients(endpoint).get_certificate_state()
+
+    assert state.certificate_state == "ready"
+
+
+def test_get_certificate_state_is_none_for_simple_recipients(endpoint, respx_mock, base_url):
+    respx_mock.get(f"{base_url}{SIGN_URL}/certificate/state").respond(200, json={"certificate_state": None})
+
+    state = Recipients(endpoint).get_certificate_state()
+
+    assert state.certificate_state is None
+
+
+def test_recipient_parses_signature_level():
+    assert Recipient.model_validate(recipient_payload(signature_level="advanced")).signature_level == "advanced"
+    # Older API versions don't send the field at all.
+    assert Recipient.model_validate(recipient_payload()).signature_level is None
+
+
 async def test_async_agree_and_submit(async_endpoint, respx_mock, base_url):
     agree_route = respx_mock.post(f"{base_url}{RECIPIENT_URL}/agree").respond(200, json=recipient_payload(agreed=True))
     submit_route = respx_mock.post(f"{base_url}{RECIPIENT_URL}/submit").respond(
@@ -320,3 +366,20 @@ async def test_async_verify_and_remind(async_endpoint, respx_mock, base_url, tok
 
     assert request_json(verify_route) == {"auth_method": "passcode", "code": "9999"}
     assert request_json(remind_route) == {"action": "remind"}
+
+
+async def test_async_certificate_session_and_state(async_endpoint, respx_mock, base_url):
+    start_route = respx_mock.post(f"{base_url}{SIGN_URL}/certificate/start").respond(
+        200, json={"signing_page_url": "https://test.eideasy.com/sign/abc"}
+    )
+    respx_mock.get(f"{base_url}{SIGN_URL}/certificate/state").respond(200, json={"certificate_state": "in_progress"})
+    recipients = AsyncRecipients(async_endpoint)
+
+    session = await recipients.start_certificate_session(
+        CertificateSessionStartParams(return_url="https://example.com/sign")
+    )
+    state = await recipients.get_certificate_state()
+
+    assert session.signing_page_url == "https://test.eideasy.com/sign/abc"
+    assert request_json(start_route) == {"return_url": "https://example.com/sign"}
+    assert state.certificate_state == "in_progress"

@@ -74,6 +74,14 @@ public sealed record Recipient
     /// <summary>Participation type; see <see cref="RecipientType"/> for known values.</summary>
     public string Type { get; init; } = null!;
 
+    /// <summary>
+    /// "advanced" and "qualified" recipients finish by signing every document through eID Easy
+    /// (an AES or QES) once all recipients have submitted; see <see cref="RecipientSignatureLevel"/>
+    /// for known values. Null from API versions before AES/QES support.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? SignatureLevel { get; init; }
+
     /// <summary>True when the recipient may delegate signing to someone else.</summary>
     public bool Delegator { get; init; }
 

@@ -57,6 +57,30 @@ public static class HistoryEvent
     /// <summary>A recipient entered an incorrect passcode.</summary>
     public const string RecipientPinFailed = "recipient:pin_failed";
 
+    /// <summary>A qualified recipient was invited to sign through eID Easy with a QES.</summary>
+    public const string RecipientQesInvited = "recipient:qes_invited";
+
+    /// <summary>A qualified recipient opened their eID Easy signing session.</summary>
+    public const string RecipientQesStarted = "recipient:qes_started";
+
+    /// <summary>A qualified recipient's QES was confirmed. The event detail is a JSON <see cref="CertificateSignedHistoryDetail"/>.</summary>
+    public const string RecipientQesSigned = "recipient:qes_signed";
+
+    /// <summary>A qualified recipient's QES attempt failed. The event detail is a JSON <see cref="CertificateErrorHistoryDetail"/>.</summary>
+    public const string RecipientQesError = "recipient:qes_error";
+
+    /// <summary>An advanced recipient was invited to sign through eID Easy with an AES.</summary>
+    public const string RecipientAesInvited = "recipient:aes_invited";
+
+    /// <summary>An advanced recipient opened their eID Easy signing session.</summary>
+    public const string RecipientAesStarted = "recipient:aes_started";
+
+    /// <summary>An advanced recipient's AES was confirmed. The event detail is a JSON <see cref="CertificateSignedHistoryDetail"/>.</summary>
+    public const string RecipientAesSigned = "recipient:aes_signed";
+
+    /// <summary>An advanced recipient's AES attempt failed. The event detail is a JSON <see cref="CertificateErrorHistoryDetail"/>.</summary>
+    public const string RecipientAesError = "recipient:aes_error";
+
     /// <summary>An invitation was re-sent.</summary>
     public const string InvitationResent = "invitation:resent";
 
