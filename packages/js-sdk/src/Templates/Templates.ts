@@ -8,6 +8,7 @@
 import type {TBasicResponse, TSortTemplateBy, TTemplateSender, TTemplateVisibility} from '../BaseTypes';
 import type {IRole, ITemplate, ITemplateField} from '../Models';
 import type {IDataContract, ITemplateAnalysis, ITemplateFeedbackRequest} from './Types';
+import type {ICreateFieldFromTextTag} from '../Envelopes/Types';
 import {VerdocsEndpoint} from '../VerdocsEndpoint';
 
 export type ITemplateSortBy = 'created_at' | 'updated_at' | 'name' | 'last_used_at' | 'counter' | 'star_counter';
@@ -279,9 +280,10 @@ export interface ITemplateCreateParams {
    */
   roles?: IRole[];
   /**
-   * Optional list of fields to create.
+   * Optional settings for the documents' text tags, matched by alias or by role_name and name. Entries that match no
+   * tag are skipped.
    */
-  fields?: ITemplateField[];
+  fields?: (ICreateFieldFromTextTag | ITemplateField)[];
 }
 
 const ALLOWED_CREATE_FIELDS: (keyof ITemplateCreateParams)[] = [
@@ -318,7 +320,7 @@ const ALLOWED_CREATE_FIELDS: (keyof ITemplateCreateParams)[] = [
  * @apiBody number max_reminder_days? Maximum number of days (after envelope creation) for which reminders will be sent. Defaults to 14.
  * @apiBody array(items:object) documents? Optional list of documents to attach to the template
  * @apiBody array(items:IRole) roles? Optional list of roles to create. Note that if roles are not included in the request, fields will be ignored.
- * @apiBody array(fields:ITemplateField) fields? Optional list of fields to create. Note that if fields that do not match a role will be ignored.
+ * @apiBody array(items:ICreateFieldFromTextTag) fields? Optional settings for the documents' text tags, matched by alias or by role_name and name. Entries that match no tag are skipped.
  * @apiSuccess ITemplate . The newly-created template
  *
  * @sdkOperation template.createTemplate
