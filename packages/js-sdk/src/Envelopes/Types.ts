@@ -1,6 +1,6 @@
 import type {TEnvelopeStatus, TFieldDefault, TFieldType, TCertificateErrorReason, TCertificateState, TRecipientAuthMethod, TRecipientStatus, TRecipientType} from '../BaseTypes';
 import type {TRequestableSignatureLevel} from '../BaseTypes';
-import type {IDropdownOption, IEnvelope, IInitial, IRecipient, ISignature, TAccessKey} from '../Models';
+import type {IDropdownOption, IEnvelope, IInitial, IRecipient, ISignature, TAccessKey, TFieldConfig} from '../Models';
 
 export interface IEnvelopesSearchResult {
   page: number;
@@ -396,6 +396,43 @@ export interface ICreateEnvelopeFieldDirectly {
   data_key?: string;
 }
 
+/**
+ * Settings for a text tag in the documents, for things a tag can't hold like config. With alias, the entry fills every
+ * placeholder with that name, such as {{F3}}, and the fields are named F3-1, F3-2, and so on. With name, it applies to
+ * the typed tag with the same role and n: value, and the field is named like Buyer-F3-1. Entries that match no tag are
+ * skipped.
+ */
+export interface ICreateFieldFromTextTag {
+  /** The placeholder to fill, such as "F3" for {{F3}}. Set either alias or name. */
+  alias?: string;
+  /** The n: value of the typed tag these settings apply to. Set either alias or name. */
+  name?: string;
+  /** The role that fills the field. For a typed tag, the role the tag names. */
+  role_name: string;
+  /** The type of the field. Required with alias, since placeholders have no type, and with config. */
+  type?: TFieldType;
+  /** If true, the field will be required */
+  required?: boolean;
+  /** If true, the participant can't edit the field, and it isn't required. */
+  readonly?: boolean;
+  /** If set, the placeholder/label for the field. */
+  label?: string;
+  /** The default value for the field. */
+  default?: TFieldDefault;
+  /** The placeholder to show in the field. */
+  placeholder?: string;
+  /** For text boxes, allows more than one line of text to be entered. */
+  multiline?: boolean;
+  /** For fields that support grouping (radio buttons and check boxes) the value selected will be stored under this name. */
+  group?: string;
+  /** For dropdowns, the options that are selectable. */
+  options?: IDropdownOption[] | null;
+  /** Your key for this field's value, such as "applicant.full_name". Text, date, checkbox, radio, and dropdown fields only. */
+  data_key?: string;
+  /** Settings for this field's type, such as {"type": "timestamp", "include_time": false}. */
+  config?: TFieldConfig | null;
+}
+
 export interface ICreateEnvelopeFromTemplateRequest {
   template_id: string;
   /** Override the name of the envelope to create. */
@@ -519,8 +556,8 @@ export interface ICreateEnvelopeDirectlyRequest {
   recipients: ICreateEnvelopeRecipientDirectly[];
   /** Documents to attach to the envelope. */
   documents: (ICreateEnvelopeDocumentFromData | ICreateEnvelopeDocumentFromUri | ICreateEnvelopeDocumentFromFile)[];
-  /** Fields to create in the envelope. Note that document_id is a number in this call and should match the index of the document in the documents array. */
-  fields: ICreateEnvelopeFieldDirectly[];
+  /** Fields to create in the envelope, or settings for the documents' text tags. Note that document_id is a number in this call and should match the index of the document in the documents array. */
+  fields: (ICreateEnvelopeFieldDirectly | ICreateFieldFromTextTag)[];
   /** The long-form timezone. */
   locale?: string | null;
   /** The locale code */

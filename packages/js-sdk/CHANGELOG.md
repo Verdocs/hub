@@ -1,5 +1,12 @@
 # @verdocs/js-sdk
 
+## 6.20.1
+
+### Patch Changes
+
+- - Added `environment` to organizations: `production`, `uat`, or `development`. Owners switch it with `updateOrganization`, and `createOrganization` accepts it for a child organization.
+  - Added `environment` to envelopes, recording the organization's environment when the envelope was created. Envelopes sent from a `development` organization carry a test-document watermark on every page.
+
 ## 6.20.0
 
 ### Minor Changes

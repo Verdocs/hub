@@ -34,6 +34,12 @@ export type TRecipientStatus = 'invited' | 'opened' | 'signed' | 'submitted' | '
 export type TRecipientType = 'signer' | 'cc' | 'approver';
 
 /**
+ * The environment an organization works in. Every page of an envelope sent from a 'development' organization carries
+ * a test-document watermark. Envelopes from 'uat' and 'production' organizations are not watermarked.
+ */
+export type TOrganizationEnvironment = 'production' | 'uat' | 'development';
+
+/**
  * Plans provide access to Verdocs product features.
  */
 // export type TPlan = 'env:essential' | 'org:standard';
@@ -153,7 +159,9 @@ export type TWebhookEvent =
   | 'recipient_docs_downloaded'
   | 'recipient_invite_failed'
   | 'recipient_declined'
-  | 'organization_deleted';
+  | 'organization_deleted'
+  | 'clickwrap_accepted'
+  | 'clickwrap_declined'
 
 export const WEBHOOK_EVENTS = [
   'envelope_created',
@@ -179,6 +187,8 @@ export const WEBHOOK_EVENTS = [
   'recipient_invite_failed',
   'recipient_declined',
   'organization_deleted',
+  'clickwrap_accepted',
+  'clickwrap_declined'
 ] as const;
 
 export type TTemplateVisibility = 'private' | 'shared' | 'public';
@@ -195,7 +205,8 @@ export type TEntitlement =
   | 'sms'
   | 'kba_sandbox'
   | 'signature_level'
-  | 'qes_sandbox';
+  | 'qes_sandbox'
+  | 'clickwrap';
 
 /**
  * The authentication method(s) required for a recipient to access an envelope. "Passcode" will require a

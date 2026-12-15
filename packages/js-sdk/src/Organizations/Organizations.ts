@@ -13,10 +13,10 @@
  */
 
 import {IEntitlement, IOrganization, IPipelineSettings, IProfile, TOrganizationUsage} from '../Models';
+import {TOrganizationEnvironment, TUsageType} from '../BaseTypes';
 import {VerdocsEndpoint} from '../VerdocsEndpoint';
 import {IAuthenticateResponse} from '../Users';
 import {collapseEntitlements} from '../Utils';
-import {TUsageType} from '../BaseTypes';
 
 /**
  * Get an organization by ID. Note that this endpoint will return only a subset of fields
@@ -122,6 +122,7 @@ export const getOrganizationUsage = (
  * @apiBody string disclaimer? Custom disclaimer/disclosure block to present to envelope recipients. May contain basic HTML (e.g. ol/ul/li tags) but complex or dangerous (e.g. script) tags will be rejected.
  * @apiBody object data? Developer-supplied metadata attached to the organization.
  * @apiBody boolean deletion_protected? Prevents the organization from being deleted until turned off. Defaults to true.
+ * @apiBody string(enum: 'production' | 'uat' | 'development') environment? The new organization's environment. Only accepted with parent_id, where it defaults to the parent's environment. An organization created without a parent starts in "production".
  * @apiSuccess IAuthenticateResponse . Authentication credentials for user in the new organization. The user will be made an Owner automatically.
  *
  * @sdkOperation organization.createOrganization
@@ -130,7 +131,7 @@ export const getOrganizationUsage = (
  */
 export const createOrganization = (
   endpoint: VerdocsEndpoint,
-  params: {name: string} & Partial<
+  params: {name: string; environment?: TOrganizationEnvironment} & Partial<
     Pick<
       IOrganization,
       | 'parent_id'
@@ -183,6 +184,7 @@ export const createOrganization = (
  * @apiBody boolean deletion_protected? Prevents the organization from being deleted until turned off.
  * @apiBody string timezone? Define the long-form timezone.
  * @apiBody string locale? Define the locale code.
+ * @apiBody string(enum: 'production' | 'uat' | 'development') environment? Switch the organization to another environment. Owners only. Envelopes already sent keep the environment they were created in.
  * @apiSuccess IOrganization . The details for the updated organization
  *
  * @sdkOperation organization.updateOrganization

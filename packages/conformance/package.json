@@ -1,7 +1,7 @@
 {
   "name": "@verdocs/conformance",
   "private": true,
-  "version": "6.20.0",
+  "version": "6.20.1",
   "description": "Curl-vs-SDK conformance harness: every covered endpoint is called with raw curl and with the SDK, and the responses are diffed",
   "type": "module",
   "scripts": {
@@ -20,6 +20,6 @@
     "eslint": "^9.39.4",
     "imapflow": "^2.0.5",
     "typescript": "6.0.3",
-    "vitest": "^5.0.1"
+    "vitest": "^5.1.2"
   }
 }
