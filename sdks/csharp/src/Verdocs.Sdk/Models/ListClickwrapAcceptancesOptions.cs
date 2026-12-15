@@ -1,8 +1,11 @@
 namespace Verdocs.Models;
 
-/// <summary>The search and paging for <see cref="Resources.Clickwrap.ListAcceptancesAsync"/>. Search by UserId, or by MetadataKey and MetadataValue together.</summary>
+/// <summary>The search and paging for <see cref="Resources.Clickwrap.ListAcceptancesAsync"/>. Search by AgreementId, by UserId, or by MetadataKey and MetadataValue together.</summary>
 public sealed record ListClickwrapAcceptancesOptions
 {
+    /// <summary>Every record that includes a version of this agreement.</summary>
+    public string? AgreementId { get; init; }
+
     /// <summary>The person's ID in your own system.</summary>
     public string? UserId { get; init; }
 

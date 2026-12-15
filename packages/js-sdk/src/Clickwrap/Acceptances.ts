@@ -112,7 +112,7 @@ export const recordClickwrapOutcome = (endpoint: VerdocsEndpoint, params: IRecor
     .then((r) => r.data);
 
 /**
- * Find recorded acceptances and declines, newest first. Search by user_id, or by one metadata key and value.
+ * Find recorded acceptances and declines, newest first. Search by agreement_id, by user_id, or by one metadata key and value.
  *
  * ```typescript
  * import {getClickwrapAcceptances} from '@verdocs/js-sdk';
@@ -122,7 +122,8 @@ export const recordClickwrapOutcome = (endpoint: VerdocsEndpoint, params: IRecor
  *
  * @group Verdocs Accept
  * @api GET /v2/clickwraps/acceptances List Verdocs Accept records
- * @apiQuery string user_id? The person's ID in your own system. Use this or metadata_key, not both.
+ * @apiQuery string(format:uuid) agreement_id? Every record that includes a version of this agreement. Use only one of agreement_id, user_id, or metadata_key.
+ * @apiQuery string user_id? The person's ID in your own system
  * @apiQuery string metadata_key? A metadata field you attached, such as email
  * @apiQuery string metadata_value? The exact value to match. Required with metadata_key.
  * @apiQuery integer(default: 25) rows? Page size, up to 100

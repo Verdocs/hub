@@ -238,6 +238,17 @@ public sealed class ClickwrapTests
     }
 
     [Fact]
+    public async Task ListAcceptances_ByAgreement_SendsAgreementId()
+    {
+        var (endpoint, handler) = CreateEndpoint();
+        handler.Enqueue(HttpStatusCode.OK, """{"count": 0, "rows": 25, "page": 0, "acceptances": []}""");
+
+        await endpoint.Clickwrap.ListAcceptancesAsync(new ListClickwrapAcceptancesOptions { AgreementId = "a-1" }, TestContext.Current.CancellationToken);
+
+        Assert.Equal("/v2/clickwraps/acceptances?agreement_id=a-1", handler.Requests[0].Uri!.PathAndQuery);
+    }
+
+    [Fact]
     public async Task GetDownloadLinkAsync_PassesTypeAsQuery()
     {
         var (endpoint, handler) = CreateEndpoint();
@@ -312,7 +323,7 @@ public sealed class ClickwrapTests
     {
         var (endpoint, _) = CreateEndpoint();
 
-        Assert.Throws<ArgumentException>(() => { _ = endpoint.Clickwrap.GetSessionAsync(""); });
-        Assert.Throws<ArgumentNullException>(() => { _ = endpoint.Clickwrap.RecordOutcomeAsync(null!); });
+        Assert.Throws<ArgumentException>(() => { _ = endpoint.Clickwrap.GetSessionAsync("", TestContext.Current.CancellationToken); });
+        Assert.Throws<ArgumentNullException>(() => { _ = endpoint.Clickwrap.RecordOutcomeAsync(null!, TestContext.Current.CancellationToken); });
     }
 }

@@ -107,5 +107,7 @@ public static class WebhookEvent
         RecipientInviteFailed,
         RecipientDeclined,
         OrganizationDeleted,
+        ClickwrapAccepted,
+        ClickwrapDeclined,
     ];
 }

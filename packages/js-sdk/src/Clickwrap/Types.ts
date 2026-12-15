@@ -215,7 +215,7 @@ export interface IClickwrapSessionCreated {
   status: IClickwrapStatus[];
 }
 
-/** createClickwrapSession's answer. Check `current` to see which one you got. */
+/** createClickwrapSession's answer. Check the current flag to see which one you got. */
 export type TCreateClickwrapSessionResponse = IClickwrapSessionCurrent | IClickwrapSessionCreated;
 
 /** The new record, as every call that records an outcome returns it. */
@@ -294,8 +294,10 @@ export interface IRecordClickwrapOutcomeRequest {
   presentation?: IClickwrapCustomerPresentation;
 }
 
-/** Filters for getClickwrapAcceptances. Search by user_id, or by metadata_key and metadata_value. */
+/** Filters for getClickwrapAcceptances. Search by agreement_id, by user_id, or by metadata_key and metadata_value. */
 export interface IListClickwrapAcceptancesParams {
+  /** Every record that includes a version of this agreement. */
+  agreement_id?: string;
   /** The person's ID in your own system. */
   user_id?: string;
   /** A metadata field you attached, such as "email". */

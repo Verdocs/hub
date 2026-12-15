@@ -116,6 +116,13 @@ describe('acceptances', () => {
     expect(await getClickwrapAcceptances(endpoint, {metadata_key: 'email', metadata_value: 'pat@example.com', rows: 10})).toEqual(page);
   });
 
+  it('searches records by agreement', async () => {
+    const page = {count: 0, rows: 25, page: 0, acceptances: []};
+    mock.onGet('/v2/clickwraps/acceptances', {params: {agreement_id: 'a_1'}}).reply(200, page);
+
+    expect(await getClickwrapAcceptances(endpoint, {agreement_id: 'a_1'})).toEqual(page);
+  });
+
   it('gets one record and a download link for it', async () => {
     mock.onGet('/v2/clickwraps/acceptances/r_1').reply(200, {id: 'r_1', has_presentation: true});
     mock.onGet('/v2/clickwraps/acceptances/r_1/download', {params: {type: 'evidence'}}).reply(200, {type: 'evidence', url: 'https://s3.test/e.zip', expires_in: 900});

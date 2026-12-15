@@ -302,6 +302,16 @@ def test_list_and_get_acceptances(endpoint, respx_mock, base_url):
     assert record.events[0].event == "accepted"
 
 
+def test_list_acceptances_by_agreement(endpoint, respx_mock, base_url):
+    listed = respx_mock.get(f"{base_url}{PATH}/acceptances").respond(
+        200, json={"count": 0, "rows": 25, "page": 0, "acceptances": []}
+    )
+
+    endpoint.clickwrap.list_acceptances(ClickwrapAcceptanceListParams(agreement_id="a-1"))
+
+    assert dict(listed.calls.last.request.url.params) == {"agreement_id": "a-1"}
+
+
 def test_get_download_link(endpoint, respx_mock, base_url):
     route = respx_mock.get(f"{base_url}{PATH}/acceptances/r-1/download").respond(
         200, json={"type": "evidence", "url": "https://s3.test/evidence.zip", "expires_in": 900}

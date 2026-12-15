@@ -261,9 +261,11 @@ class ClickwrapOutcomeRecordParams(VerdocsModel):
 class ClickwrapAcceptanceListParams(VerdocsModel):
     """Filters for finding records (js-sdk: IListClickwrapAcceptancesParams).
 
-    Search by user_id, or by metadata_key and metadata_value together.
+    Search by agreement_id, by user_id, or by metadata_key and metadata_value
+    together.
     """
 
+    agreement_id: str | None = None
     user_id: str | None = None
     metadata_key: str | None = None
     metadata_value: str | None = None

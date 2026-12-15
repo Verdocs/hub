@@ -322,8 +322,8 @@ public sealed class Clickwrap
     }
 
     /// <summary>
-    /// Finds recorded acceptances and declines, newest first. Search by UserId, or by one
-    /// metadata key and value.
+    /// Finds recorded acceptances and declines, newest first. Search by AgreementId, by UserId,
+    /// or by one metadata key and value.
     /// </summary>
     /// <param name="options">The search and paging.</param>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
@@ -467,6 +467,11 @@ public sealed class Clickwrap
         var parameters = new List<string>();
 
         void Add(string name, string value) => parameters.Add(name + "=" + Uri.EscapeDataString(value));
+
+        if (options.AgreementId is { } agreementId)
+        {
+            Add("agreement_id", agreementId);
+        }
 
         if (options.UserId is { } userId)
         {

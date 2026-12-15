@@ -384,8 +384,8 @@ class Clickwrap:
     def list_acceptances(self, params: ClickwrapAcceptanceListParams) -> ClickwrapAcceptanceList:
         """Find records, newest first, via GET /v2/clickwraps/acceptances.
 
-        Search by user_id, or by one metadata key and value. Mirrors js-sdk
-        getClickwrapAcceptances.
+        Search by agreement_id, by user_id, or by one metadata key and value.
+        Mirrors js-sdk getClickwrapAcceptances.
 
         Args:
             params: The search and paging.
