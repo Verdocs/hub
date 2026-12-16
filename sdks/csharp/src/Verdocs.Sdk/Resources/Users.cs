@@ -35,6 +35,30 @@ public sealed class Users
     }
 
     /// <summary>
+    /// Saves preferences for the caller. The keys sent are merged into the saved preferences,
+    /// and a key sent as null is removed. Keys must be lowercase snake_case up to 64 characters,
+    /// and the whole record must stay under 8 KB.
+    ///
+    /// <example>
+    /// <code>
+    /// var preferences = await endpoint.Users.UpdateMyPreferencesAsync(new UpdateUserPreferencesRequest { TemplateBuilder = "builder" });
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="request">The preferences to save or remove.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The caller's preferences after the update.</returns>
+    /// <exception cref="VerdocsApiException">The call failed, for example because a key isn't snake_case.</exception>
+    /// <sdkOperation>auth.updateMyPreferences</sdkOperation>
+    /// <sdkGroup>Auth</sdkGroup>
+    /// <sdkPage>Endpoints</sdkPage>
+    public Task<UserPreferences> UpdateMyPreferencesAsync(UpdateUserPreferencesRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return _endpoint.SendAsync<UserPreferences>(HttpMethod.Patch, "/v2/users/me/preferences", request, cancellationToken);
+    }
+
+    /// <summary>
     /// Gets the caller's most recent in-app notifications. The API returns at most 20.
     ///
     /// <example>

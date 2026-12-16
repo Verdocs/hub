@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ..models.users import RevokeSessionsResponse, UserLoginSession
+from ..models.users import EndSessionResponse, RevokeSessionsResponse, UserLoginSession
 
 if TYPE_CHECKING:
     from .._endpoint import AsyncVerdocsEndpoint, VerdocsEndpoint
@@ -99,6 +99,30 @@ class Sessions:
         response = self._endpoint._request("DELETE", _SESSIONS_PATH)
         return RevokeSessionsResponse.model_validate(response.json())
 
+    def end_current(self) -> EndSessionResponse:
+        """Sign out of the session this endpoint is using via DELETE /v2/users/sessions/current.
+
+        The server ends the login session; clear the endpoint's own copy
+        afterwards with clear_session(). Mirrors js-sdk endCurrentSession.
+
+        Example:
+            endpoint.sessions.end_current()
+            endpoint.clear_session()
+
+        Returns:
+            Whether a session was ended; False when there was none to end.
+
+        Raises:
+            VerdocsAPIError: The API returned a non-2xx status.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation session.endCurrentSession
+        @sdkGroup Session
+        @sdkPage Endpoints
+        """
+        response = self._endpoint._request("DELETE", f"{_SESSIONS_PATH}/current")
+        return EndSessionResponse.model_validate(response.json())
+
 
 class AsyncSessions:
     """Login session calls for an async endpoint."""
@@ -168,3 +192,27 @@ class AsyncSessions:
         """
         response = await self._endpoint._request("DELETE", _SESSIONS_PATH)
         return RevokeSessionsResponse.model_validate(response.json())
+
+    async def end_current(self) -> EndSessionResponse:
+        """Sign out of the session this endpoint is using via DELETE /v2/users/sessions/current.
+
+        The server ends the login session; clear the endpoint's own copy
+        afterwards with clear_session(). Mirrors js-sdk endCurrentSession.
+
+        Example:
+            await endpoint.sessions.end_current()
+            endpoint.clear_session()
+
+        Returns:
+            Whether a session was ended; False when there was none to end.
+
+        Raises:
+            VerdocsAPIError: The API returned a non-2xx status.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation session.endCurrentSession
+        @sdkGroup Session
+        @sdkPage Endpoints
+        """
+        response = await self._endpoint._request("DELETE", f"{_SESSIONS_PATH}/current")
+        return EndSessionResponse.model_validate(response.json())

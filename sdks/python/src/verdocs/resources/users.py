@@ -1,10 +1,11 @@
-"""User operations (js-sdk: Users/Auth.ts getMyUser, Users/Notifications.ts)."""
+"""User operations (js-sdk: Users/Auth.ts getMyUser and updateMyPreferences, Users/Notifications.ts)."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from ..models.core import User
+from ..models.core import User, UserPreferences
+from ..models.users import UserPreferencesUpdateParams
 
 if TYPE_CHECKING:
     from .._endpoint import AsyncVerdocsEndpoint, VerdocsEndpoint
@@ -61,6 +62,37 @@ class Users:
         response = self._endpoint._request("GET", _NOTIFICATIONS_PATH)
         return response.json()
 
+    def update_preferences(self, params: UserPreferencesUpdateParams) -> UserPreferences:
+        """Save preferences for the caller via PATCH /v2/users/me/preferences.
+
+        Keys you set are merged into the saved preferences, and an explicit
+        None removes a key. Keys must be lowercase snake_case up to 64
+        characters, and the whole record must stay under 8KB. Mirrors js-sdk
+        updateMyPreferences.
+
+        Example:
+            params = UserPreferencesUpdateParams(template_builder="builder")
+            preferences = endpoint.users.update_preferences(params)
+
+        Args:
+            params: The preferences to change; your own keys go in as extra keyword arguments.
+
+        Returns:
+            The caller's preferences after the update.
+
+        Raises:
+            VerdocsAPIError: The API rejected the request.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation auth.updateMyPreferences
+        @sdkGroup Auth
+        @sdkPage Endpoints
+        """
+        response = self._endpoint._request(
+            "PATCH", f"{_ME_PATH}/preferences", json=params.model_dump(mode="json", exclude_unset=True)
+        )
+        return UserPreferences.model_validate(response.json())
+
 
 class AsyncUsers:
     """User calls for an async endpoint."""
@@ -101,3 +133,34 @@ class AsyncUsers:
         """
         response = await self._endpoint._request("GET", _NOTIFICATIONS_PATH)
         return response.json()
+
+    async def update_preferences(self, params: UserPreferencesUpdateParams) -> UserPreferences:
+        """Save preferences for the caller via PATCH /v2/users/me/preferences.
+
+        Keys you set are merged into the saved preferences, and an explicit
+        None removes a key. Keys must be lowercase snake_case up to 64
+        characters, and the whole record must stay under 8KB. Mirrors js-sdk
+        updateMyPreferences.
+
+        Example:
+            params = UserPreferencesUpdateParams(template_builder="builder")
+            preferences = await endpoint.users.update_preferences(params)
+
+        Args:
+            params: The preferences to change; your own keys go in as extra keyword arguments.
+
+        Returns:
+            The caller's preferences after the update.
+
+        Raises:
+            VerdocsAPIError: The API rejected the request.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation auth.updateMyPreferences
+        @sdkGroup Auth
+        @sdkPage Endpoints
+        """
+        response = await self._endpoint._request(
+            "PATCH", f"{_ME_PATH}/preferences", json=params.model_dump(mode="json", exclude_unset=True)
+        )
+        return UserPreferences.model_validate(response.json())

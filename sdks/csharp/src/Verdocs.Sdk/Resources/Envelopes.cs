@@ -165,6 +165,76 @@ public sealed class Envelopes
     }
 
     /// <summary>
+    /// Checks a send without making it: runs every check <see cref="CreateAsync"/> makes
+    /// (template access or the documents' text tags, recipients, brand, prefill data, and
+    /// strict mode) and returns the value each field would get, without creating an envelope
+    /// or contacting anyone. This is the dry_run option of POST /v2/envelopes.
+    ///
+    /// <example>
+    /// <code>
+    /// var preview = await endpoint.Envelopes.PreviewAsync(request);
+    /// foreach (var unused in preview.PrefillResult?.UnusedKeys ?? [])
+    /// {
+    ///     Console.WriteLine($"No field uses {unused}");
+    /// }
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="request">The envelope that would be created.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The fields the envelope would have, with their starting values and what happened to the prefill data.</returns>
+    /// <exception cref="VerdocsApiException">The send would fail, for example because a recipient failed validation or strict prefill found a problem.</exception>
+    /// <sdkOperation>envelope.previewEnvelope</sdkOperation>
+    /// <sdkGroup>Envelope</sdkGroup>
+    /// <sdkPage>Endpoints</sdkPage>
+    public Task<EnvelopeDryRun> PreviewAsync(CreateEnvelopeRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var body = JsonSerializer.SerializeToNode(request, VerdocsJson.Options)!.AsObject();
+        body["dry_run"] = true;
+        return _endpoint.SendAsync<EnvelopeDryRun>(HttpMethod.Post, "/v2/envelopes", body, cancellationToken);
+    }
+
+    /// <summary>
+    /// Resets an envelope. If its workflow stopped for a soft reason (it expired), it's
+    /// reactivated, and its expiration is extended by its original lifetime unless
+    /// <paramref name="expiresAt"/> sets a new one. If a recipient has a soft failure (too many
+    /// failed authentication attempts), that's cleared and a new invite goes out unless the
+    /// envelope is no_contact. Hard stops can't be reset and fail instead: a canceled or
+    /// completed envelope, or a recipient who declined (to comply with CAN-SPAM and similar
+    /// rules). <see cref="Helpers.EnvelopePermissions.UserCanResetEnvelope"/> checks first.
+    ///
+    /// <example>
+    /// <code>
+    /// var envelope = await endpoint.Envelopes.ResetAsync(envelopeId, DateTimeOffset.UtcNow.AddDays(14));
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="envelopeId">The envelope to reset.</param>
+    /// <param name="expiresAt">A new expiration date, which must be in the future, or null to extend by the envelope's original lifetime.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The updated envelope. The response omits relations such as recipients, so those properties are null here.</returns>
+    /// <exception cref="VerdocsApiException">The call failed, for example because the envelope was canceled or completed.</exception>
+    /// <sdkOperation>envelope.resetEnvelope</sdkOperation>
+    /// <sdkGroup>Envelope</sdkGroup>
+    /// <sdkPage>Endpoints</sdkPage>
+    public Task<Envelope> ResetAsync(string envelopeId, DateTimeOffset? expiresAt = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(envelopeId);
+        var body = new Dictionary<string, object> { ["action"] = "reset" };
+        if (expiresAt is { } expiry)
+        {
+            body["expires_at"] = expiry;
+        }
+
+        return _endpoint.SendAsync<Envelope>(
+            HttpMethod.Put,
+            "/v2/envelopes/" + Uri.EscapeDataString(envelopeId),
+            body,
+            cancellationToken);
+    }
+
+    /// <summary>
     /// Gets an envelope document's metadata. Accepts a user or signing session; the caller must
     /// be the envelope's creator or one of its recipients.
     ///

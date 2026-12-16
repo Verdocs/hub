@@ -150,6 +150,10 @@ public sealed record Recipient
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Profile? Profile { get; init; }
 
+    /// <summary>qualified recipients finish by signing every document with their eID (a QES) once all recipients have submitted; see <see cref="RecipientSignatureLevel"/>. Null from API versions before QES support.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? SignatureLevel { get; init; }
+
     /// <summary>Wire fields the model does not declare, preserved so responses round-trip losslessly.</summary>
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? AdditionalData { get; init; }

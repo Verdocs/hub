@@ -10,18 +10,25 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 
+from pydantic import TypeAdapter
+
 from verdocs.models import (
     Brand,
+    DateFieldConfig,
     EmailAccessKey,
     Entitlement,
     Envelope,
     EnvelopeDocument,
+    EnvelopeField,
     EnvelopeHistory,
     EnvelopeUpdateResult,
+    IdEventWebhookBody,
+    IdFailedWebhookBody,
     InPersonAccessKey,
     Organization,
     Recipient,
     TemplateDocument,
+    TextFieldConfig,
     Webhook,
 )
 
@@ -361,3 +368,49 @@ def test_organization_child_api_key_and_relations():
 
     assert dumped["api_key"]["name"] == "Default"
     assert dumped["hubspot_company_id"] == "hs-1"
+
+
+def field_payload(**overrides: Any) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "envelope_id": "envelope-1",
+        "document_id": "document-1",
+        "name": "field-1",
+        "role_name": "Seller",
+        "type": "textbox",
+        "page": 1,
+        "x": 0,
+        "y": 0,
+        "width": 100,
+        "height": 15,
+        "multiline": False,
+        "is_valid": True,
+    }
+    payload.update(overrides)
+    return payload
+
+
+def test_field_config_parses_by_type():
+    text = EnvelopeField.model_validate(field_payload(config={"type": "textbox", "number": {"style": "currency"}}))
+    dated = EnvelopeField.model_validate(field_payload(type="date", config={"type": "date", "allowed": "past"}))
+    future = EnvelopeField.model_validate(field_payload(config={"type": "hologram", "glow": True}))
+
+    assert isinstance(text.config, TextFieldConfig)
+    assert text.config.number is not None
+    assert text.config.number.style == "currency"
+    assert isinstance(dated.config, DateFieldConfig)
+    # A config type this SDK doesn't know yet stays a plain dict instead of failing the whole field.
+    assert future.config == {"type": "hologram", "glow": True}
+
+
+def test_id_event_webhook_body_picks_by_event():
+    body = TypeAdapter(IdEventWebhookBody).validate_python(
+        {
+            "event": "id_failed",
+            "organization_id": "org-1",
+            "recipient": recipient_payload(),
+            "reason": "liveness_failed",
+        }
+    )
+
+    assert isinstance(body, IdFailedWebhookBody)
+    assert body.reason == "liveness_failed"

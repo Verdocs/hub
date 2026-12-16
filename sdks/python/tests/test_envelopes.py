@@ -3,12 +3,21 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
 from typing import Any
 
 import pytest
 from pydantic import ValidationError
 
-from verdocs import Envelope, EnvelopeDocument, EnvelopeField, NotFoundError, Recipient, VerdocsAPIError
+from verdocs import (
+    Envelope,
+    EnvelopeDocument,
+    EnvelopeDryRun,
+    EnvelopeField,
+    NotFoundError,
+    Recipient,
+    VerdocsAPIError,
+)
 from verdocs.models.envelopes import (
     EnvelopeCreateDirectParams,
     EnvelopeCreateDocumentFromData,
@@ -599,3 +608,53 @@ async def test_async_upload_and_delete_field_attachment(async_endpoint, respx_mo
     assert b'name="value"' in upload_content
     assert b'name="document"' not in delete_content
     assert b'name="value"' in delete_content
+
+
+def test_preview_sends_dry_run(endpoint, payloads, respx_mock, base_url):
+    route = respx_mock.post(f"{base_url}{ENVELOPES_URL}").respond(
+        200,
+        json={
+            "dry_run": True,
+            "omitted_roles": [],
+            "fields": [{"name": "amount", "role_name": "Seller", "type": "textbox", "value": "12450.5"}],
+        },
+    )
+
+    preview = Envelopes(endpoint).preview(
+        EnvelopeCreateFromTemplateParams(
+            template_id="template-1234", name="Sale", recipients=[], prefill_data={"amount": 12450.5}
+        )
+    )
+
+    body = payloads.request_json(route)
+    assert body["dry_run"] is True
+    assert body["prefill_data"] == {"amount": 12450.5}
+    assert isinstance(preview, EnvelopeDryRun)
+    assert preview.fields[0].value == "12450.5"
+
+
+def test_reset_sends_action_and_optional_expiry(endpoint, payloads, respx_mock, base_url):
+    route = respx_mock.put(f"{base_url}{ENVELOPES_URL}/envelope-1234").respond(200, json=envelope_payload())
+
+    Envelopes(endpoint).reset("envelope-1234")
+    assert payloads.request_json(route) == {"action": "reset"}
+
+    Envelopes(endpoint).reset("envelope-1234", datetime(2026, 3, 1, tzinfo=timezone.utc))
+    assert payloads.request_json(route) == {"action": "reset", "expires_at": "2026-03-01T00:00:00+00:00"}
+
+
+async def test_async_preview_and_reset(async_endpoint, payloads, respx_mock, base_url):
+    create = respx_mock.post(f"{base_url}{ENVELOPES_URL}").respond(
+        200, json={"dry_run": True, "omitted_roles": ["Buyer"], "fields": []}
+    )
+    reset = respx_mock.put(f"{base_url}{ENVELOPES_URL}/envelope-1234").respond(200, json=envelope_payload())
+
+    envelopes = AsyncEnvelopes(async_endpoint)
+    preview = await envelopes.preview(
+        EnvelopeCreateFromTemplateParams(template_id="template-1234", name="Sale", recipients=[])
+    )
+    await envelopes.reset("envelope-1234")
+
+    assert payloads.request_json(create)["dry_run"] is True
+    assert preview.omitted_roles == ["Buyer"]
+    assert payloads.request_json(reset) == {"action": "reset"}

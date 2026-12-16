@@ -101,4 +101,8 @@ public sealed record CreateEnvelopeRecipient
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonPropertyName("ssn_last_4")]
     public string? SsnLast4 { get; init; }
+
+    /// <summary>qualified recipients finish by signing every document with their eID (a QES) once all recipients have submitted; see <see cref="RecipientSignatureLevel"/> (simple or qualified). Requires the organization's qes or qes_sandbox entitlement, and can't be changed after the envelope is created.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? SignatureLevel { get; init; }
 }

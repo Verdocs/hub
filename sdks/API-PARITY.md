@@ -7,9 +7,80 @@ ported (with the target-language name), adapted (with a note), skipped (with a r
 or frozen. Files not reachable from the barrel graph (Utils/Retry.ts, Utils/globalThis.js)
 are internal, not public surface, and are listed at the bottom for completeness.
 
-Total public symbols: 570
+Total public symbols: 640
 
-## Envelopes (125 symbols)
+## Clickwrap (66 symbols)
+
+| Symbol | Kind | File | C# | Python |
+| --- | --- | --- | --- | --- |
+| createClickwrapSession | const | Clickwrap/Acceptances.ts | ported: endpoint.Clickwrap.CreateSessionAsync (returns the abstract ClickwrapSessionResult, a ClickwrapSessionCurrent or ClickwrapSessionCreated chosen by the current flag, because the two answers reuse agreements for different shapes) | ported: endpoint.clickwrap.create_session (returns ClickwrapSessionCurrent | ClickwrapSessionCreated, chosen by the current flag) |
+| getClickwrapAcceptance | const | Clickwrap/Acceptances.ts | ported: endpoint.Clickwrap.GetAcceptanceAsync | ported: endpoint.clickwrap.get_acceptance |
+| getClickwrapAcceptances | const | Clickwrap/Acceptances.ts | ported: endpoint.Clickwrap.ListAcceptancesAsync | ported: endpoint.clickwrap.list_acceptances |
+| getClickwrapDownloadLink | const | Clickwrap/Acceptances.ts | ported: endpoint.Clickwrap.GetDownloadLinkAsync | ported: endpoint.clickwrap.get_download_link |
+| getClickwrapStatus | const | Clickwrap/Acceptances.ts | ported: endpoint.Clickwrap.GetStatusAsync | ported: endpoint.clickwrap.get_status |
+| recordClickwrapOutcome | const | Clickwrap/Acceptances.ts | ported: endpoint.Clickwrap.RecordOutcomeAsync | ported: endpoint.clickwrap.record_outcome |
+| createClickwrapAgreement | const | Clickwrap/Agreements.ts | ported: endpoint.Clickwrap.CreateAgreementAsync | ported: endpoint.clickwrap.create_agreement |
+| createClickwrapDraft | const | Clickwrap/Agreements.ts | ported: endpoint.Clickwrap.CreateDraftAsync | ported: endpoint.clickwrap.create_draft |
+| deleteClickwrapDraft | const | Clickwrap/Agreements.ts | ported: endpoint.Clickwrap.DeleteDraftAsync | ported: endpoint.clickwrap.delete_draft |
+| getClickwrapAgreement | const | Clickwrap/Agreements.ts | ported: endpoint.Clickwrap.GetAgreementAsync | ported: endpoint.clickwrap.get_agreement |
+| getClickwrapAgreements | const | Clickwrap/Agreements.ts | ported: endpoint.Clickwrap.ListAgreementsAsync | ported: endpoint.clickwrap.list_agreements |
+| getClickwrapCoverage | const | Clickwrap/Agreements.ts | ported: endpoint.Clickwrap.GetCoverageAsync | ported: endpoint.clickwrap.get_coverage |
+| publishClickwrapVersion | const | Clickwrap/Agreements.ts | ported: endpoint.Clickwrap.PublishVersionAsync | ported: endpoint.clickwrap.publish_version |
+| renameClickwrapAgreement | const | Clickwrap/Agreements.ts | ported: endpoint.Clickwrap.RenameAgreementAsync | ported: endpoint.clickwrap.rename_agreement |
+| updateClickwrapDraft | const | Clickwrap/Agreements.ts | ported: endpoint.Clickwrap.UpdateDraftAsync | ported: endpoint.clickwrap.update_draft |
+| acceptClickwrap | const | Clickwrap/Sessions.ts | ported: endpoint.Clickwrap.AcceptAsync (the session token is a per-call argument sent as Authorization, never set on the endpoint) | ported: endpoint.clickwrap.accept (the session token is a per-call argument sent as Authorization, never set on the endpoint) |
+| declineClickwrap | const | Clickwrap/Sessions.ts | ported: endpoint.Clickwrap.DeclineAsync (the session token is a per-call argument sent as Authorization, never set on the endpoint) | ported: endpoint.clickwrap.decline (the session token is a per-call argument sent as Authorization, never set on the endpoint) |
+| getClickwrapSession | const | Clickwrap/Sessions.ts | ported: endpoint.Clickwrap.GetSessionAsync (the session token is a per-call argument sent as Authorization, never set on the endpoint) | ported: endpoint.clickwrap.get_session (the session token is a per-call argument sent as Authorization, never set on the endpoint) |
+| sendClickwrapEvent | const | Clickwrap/Sessions.ts | ported: endpoint.Clickwrap.SendEventAsync (the session token is a per-call argument sent as Authorization, never set on the endpoint) | ported: endpoint.clickwrap.send_event (the session token is a per-call argument sent as Authorization, never set on the endpoint) |
+| IClickwrapAcceptance | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapAcceptance | ported: verdocs.models.clickwrap.ClickwrapAcceptance |
+| IClickwrapAcceptanceEvent | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapAcceptanceEvent | ported: verdocs.models.clickwrap.ClickwrapAcceptanceEvent |
+| IClickwrapAcceptanceItem | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapAcceptanceItem | ported: verdocs.models.clickwrap.ClickwrapAcceptanceItem |
+| IClickwrapAcceptanceItemAgreement | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapAcceptanceItemAgreement | ported: verdocs.models.clickwrap.ClickwrapAcceptanceItemAgreement |
+| IClickwrapAcceptanceItemVersion | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapAcceptanceItemVersion | ported: verdocs.models.clickwrap.ClickwrapAcceptanceItemVersion |
+| IClickwrapAcceptancesResponse | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapAcceptanceList | ported: verdocs.models.clickwrap.ClickwrapAcceptanceList |
+| IClickwrapAcceptanceSummary | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapAcceptanceSummary | ported: verdocs.models.clickwrap.ClickwrapAcceptanceSummary |
+| IClickwrapAcceptanceSummaryAgreement | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapAcceptanceSummaryAgreement | ported: verdocs.models.clickwrap.ClickwrapAcceptanceSummaryAgreement |
+| IClickwrapAgreement | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapAgreement | ported: verdocs.models.clickwrap.ClickwrapAgreement |
+| IClickwrapAgreementDetail | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapAgreementDetail | ported: verdocs.models.clickwrap.ClickwrapAgreementDetail |
+| IClickwrapAgreementLabel | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapAgreementLabel | ported: verdocs.models.clickwrap.ClickwrapAgreementLabel |
+| IClickwrapAgreementSummary | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapAgreementSummary | ported: verdocs.models.clickwrap.ClickwrapAgreementSummary |
+| IClickwrapCoverage | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapCoverage | ported: verdocs.models.clickwrap.ClickwrapCoverage |
+| IClickwrapCoverageVersion | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapCoverageVersion | ported: verdocs.models.clickwrap.ClickwrapCoverageVersion |
+| IClickwrapCustomerPresentation | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapCustomerPresentation | ported: verdocs.models.clickwrap.ClickwrapCustomerPresentation |
+| IClickwrapDownloadLink | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapDownloadLink | ported: verdocs.models.clickwrap.ClickwrapDownloadLink |
+| IClickwrapLabels | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapLabels | ported: verdocs.models.clickwrap.ClickwrapLabels |
+| IClickwrapOutcomeAgreement | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapOutcomeAgreement | ported: verdocs.models.clickwrap.ClickwrapOutcomeAgreement |
+| IClickwrapOutcomeResult | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapOutcomeResult | ported: verdocs.models.clickwrap.ClickwrapOutcomeResult |
+| IClickwrapPendingVersion | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapPendingVersion | ported: verdocs.models.clickwrap.ClickwrapPendingVersion |
+| IClickwrapPublicSession | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapPublicSession | ported: verdocs.models.clickwrap.ClickwrapPublicSession |
+| IClickwrapSessionAgreement | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapSessionAgreement | ported: verdocs.models.clickwrap.ClickwrapSessionAgreement |
+| IClickwrapSessionBrand | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapSessionBrand | ported: verdocs.models.clickwrap.ClickwrapSessionBrand |
+| IClickwrapSessionCreated | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapSessionCreated | ported: verdocs.models.clickwrap.ClickwrapSessionCreated |
+| IClickwrapSessionCurrent | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapSessionCurrent | ported: verdocs.models.clickwrap.ClickwrapSessionCurrent |
+| IClickwrapSessionOutcomeRequest | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapSessionOutcomeRequest | ported: verdocs.models.clickwrap.ClickwrapSessionOutcomeParams |
+| IClickwrapStatus | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapStatus | ported: verdocs.models.clickwrap.ClickwrapStatus |
+| IClickwrapVersion | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapVersion | ported: verdocs.models.clickwrap.ClickwrapVersion |
+| IClickwrapVersionRef | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapVersionRef | ported: verdocs.models.clickwrap.ClickwrapVersionRef |
+| IClickwrapViewport | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ClickwrapViewport | ported: verdocs.models.clickwrap.ClickwrapViewport |
+| ICreateClickwrapAgreementRequest | interface | Clickwrap/Types.ts | ported: Verdocs.Models.CreateClickwrapAgreementRequest | ported: verdocs.models.clickwrap.ClickwrapAgreementCreateParams |
+| ICreateClickwrapDraftRequest | interface | Clickwrap/Types.ts | ported: Verdocs.Models.CreateClickwrapDraftRequest | ported: verdocs.models.clickwrap.ClickwrapDraftCreateParams |
+| ICreateClickwrapSessionRequest | interface | Clickwrap/Types.ts | ported: Verdocs.Models.CreateClickwrapSessionRequest | ported: verdocs.models.clickwrap.ClickwrapSessionCreateParams |
+| IListClickwrapAcceptancesParams | interface | Clickwrap/Types.ts | ported: Verdocs.Models.ListClickwrapAcceptancesOptions | ported: verdocs.models.clickwrap.ClickwrapAcceptanceListParams |
+| IPublishClickwrapVersionRequest | interface | Clickwrap/Types.ts | ported: Verdocs.Models.PublishClickwrapVersionRequest | ported: verdocs.models.clickwrap.ClickwrapPublishParams |
+| IRecordClickwrapOutcomeRequest | interface | Clickwrap/Types.ts | ported: Verdocs.Models.RecordClickwrapOutcomeRequest | ported: verdocs.models.clickwrap.ClickwrapOutcomeRecordParams |
+| ISendClickwrapEventRequest | interface | Clickwrap/Types.ts | ported: Verdocs.Models.SendClickwrapEventRequest | ported: verdocs.models.clickwrap.ClickwrapEventParams |
+| TClickwrapDownloadType | type | Clickwrap/Types.ts | adapted: string + Verdocs.Models.ClickwrapDownloadType constants | ported: verdocs.models.clickwrap.ClickwrapDownloadType (Literal) |
+| TClickwrapEventType | type | Clickwrap/Types.ts | adapted: string + Verdocs.Models.ClickwrapEventType constants | ported: verdocs.models.clickwrap.ClickwrapEventType (Literal) |
+| TClickwrapMode | type | Clickwrap/Types.ts | adapted: string + Verdocs.Models.ClickwrapMode constants | ported: verdocs.models.clickwrap.ClickwrapMode (Literal) |
+| TClickwrapOutcome | type | Clickwrap/Types.ts | adapted: string + Verdocs.Models.ClickwrapOutcome constants | ported: verdocs.models.clickwrap.ClickwrapOutcome (Literal) |
+| TClickwrapPresentationSource | type | Clickwrap/Types.ts | adapted: string + Verdocs.Models.ClickwrapPresentationSource constants | ported: verdocs.models.clickwrap.ClickwrapPresentationSource (Literal) |
+| TClickwrapReporter | type | Clickwrap/Types.ts | adapted: string + Verdocs.Models.ClickwrapReporter constants | ported: verdocs.models.clickwrap.ClickwrapReporter (Literal) |
+| TClickwrapSessionEventType | type | Clickwrap/Types.ts | adapted: string + the first four Verdocs.Models.ClickwrapEventType constants (Shown, ScrolledToEnd, Checked, Unchecked) | ported: verdocs.models.clickwrap.ClickwrapSessionEventType (Literal) |
+| TClickwrapSurface | type | Clickwrap/Types.ts | adapted: string + Verdocs.Models.ClickwrapSurface constants | ported: verdocs.models.clickwrap.ClickwrapSurface (Literal) |
+| TClickwrapVersionStatus | type | Clickwrap/Types.ts | adapted: string + Verdocs.Models.ClickwrapVersionStatus constants | ported: verdocs.models.clickwrap.ClickwrapVersionStatus (Literal) |
+| TCreateClickwrapSessionResponse | type | Clickwrap/Types.ts | adapted: Verdocs.Models.ClickwrapSessionResult, an abstract base of ClickwrapSessionCurrent and ClickwrapSessionCreated | adapted: ClickwrapSessionCurrent | ClickwrapSessionCreated, the return type of endpoint.clickwrap.create_session |
+
+## Envelopes (127 symbols)
 
 | Symbol | Kind | File | C# | Python |
 | --- | --- | --- | --- | --- |
@@ -28,20 +99,21 @@ Total public symbols: 570
 | getEnvelopesZip | const | Envelopes/Envelopes.ts | adapted: endpoint.Envelopes.GetZipAsync returns byte[] per WIRE-NOTES; the js-sdk returns the whole axios response, unlike every other function | ported: endpoint.envelopes.get_zip; returns bytes per WIRE-NOTES (the js-sdk uniquely returns the whole axios response) |
 | IListEnvelopesParams | interface | Envelopes/Envelopes.ts | ported: Verdocs.Models.ListEnvelopesOptions | ported: verdocs.models.envelopes.EnvelopeListParams; status serializes as bracketed status[] keys to match axios and the server's query parser |
 | ITimeRange | interface | Envelopes/Envelopes.ts | ported: Verdocs.Models.TimeRange (orphan type; nothing in the js-sdk references it) | ported: verdocs.models.envelopes.TimeRange (unconsumed in js-sdk; kept for parity) |
-| previewEnvelope | const | Envelopes/Envelopes.ts | pending | pending |
-| resetEnvelope | const | Envelopes/Envelopes.ts | pending | pending |
+| previewEnvelope | const | Envelopes/Envelopes.ts | ported: endpoint.Envelopes.PreviewAsync (POSTs the CreateEnvelopeRequest to /v2/envelopes with dry_run: true) | ported: endpoint.envelopes.preview(params) -> EnvelopeDryRun (POSTs the create body to /v2/envelopes with dry_run: true) |
+| resetEnvelope | const | Envelopes/Envelopes.ts | ported: endpoint.Envelopes.ResetAsync (expires_at optional) | ported: endpoint.envelopes.reset(envelope_id, expires_at=None) (PUT {action: 'reset'}, expires_at as an ISO 8601 datetime) |
 | sortDocuments | function | Envelopes/Envelopes.ts | ported: Verdocs.Resources.Envelopes.SortDocuments (local sort, no network; stable and in place like the js-sdk) | ported: verdocs.resources.envelopes.sort_documents (client-side, no network) |
 | sortFields | function | Envelopes/Envelopes.ts | ported: Verdocs.Resources.Envelopes.SortFields (local sort, no network; stable and in place like the js-sdk) | ported: verdocs.resources.envelopes.sort_fields (client-side, no network; sorts in place and returns the list) |
 | sortRecipients | function | Envelopes/Envelopes.ts | ported: Verdocs.Resources.Envelopes.SortRecipients (local sort, no network; null passes through like the js-sdk) | ported: verdocs.resources.envelopes.sort_recipients (client-side, no network; None passes through like the js-sdk's optional input) |
 | updateEnvelope | const | Envelopes/Envelopes.ts | ported: endpoint.Envelopes.UpdateAsync (the inline Partial<Pick<IEnvelope, ...>> params become Verdocs.Models.UpdateEnvelopeRequest) | ported: endpoint.envelopes.update (params: verdocs.models.envelopes.EnvelopeUpdateParams, the code's Pick list; max_reminder_days appears only in the js-sdk doc tag, not the code, so it is omitted) |
 | updateEnvelopeField | const | Envelopes/Envelopes.ts | ported: endpoint.Envelopes.UpdateFieldAsync | ported: endpoint.envelopes.update_field; prepared defaults to False here (the js-sdk makes callers pass it explicitly) |
 | uploadEnvelopeFieldAttachment | const | Envelopes/Envelopes.ts | adapted: endpoint.Envelopes.UploadFieldAttachmentAsync takes Stream + fileName + contentType; the axios progress callback has no HttpClient equivalent and is dropped. Returns the full EnvelopeField the server sends, not IEnvelopeFieldSettings | ported: endpoint.envelopes.upload_field_attachment; native FileInput (path/bytes/file-like/httpx tuple), parts document + value='' per WIRE-NOTES; returns the full field row (js-sdk types IEnvelopeFieldSettings, a drift); onUploadProgress callback not ported |
-| formatFieldNumber | const | Envelopes/Fields.ts | pending | pending |
-| getFieldFormatProblem | const | Envelopes/Fields.ts | pending | pending |
+| formatFieldNumber | const | Envelopes/Fields.ts | adapted: Verdocs.Helpers.Validators.FormatFieldNumber; separators, grouping, and symbols come from .NET culture data instead of Intl, so a currency foreign to the locale takes the symbol of a culture that uses it (en-US CAD shows "$", not "CA$") | adapted: verdocs.validators.format_field_number; Intl.NumberFormat is replaced by an ICU-generated table (_number_locales.py, from scripts/generate_number_locales.mjs) that matches Node exactly for its 68 locales and 11 currency symbols; other locales fall back to their language then en-US, and other currencies show their ISO code where ICU may know a symbol |
+| getDateFieldLimits | const | Envelopes/Fields.ts | ported: Verdocs.Helpers.Validators.GetDateFieldLimits (optional DateTime now, default DateTime.Now) | ported: verdocs.validators.get_date_field_limits(config, now=None) -> DateFieldLimits(min, max) (now is a date, default date.today()) |
+| getFieldFormatProblem | const | Envelopes/Fields.ts | ported: Verdocs.Helpers.Validators.GetFieldFormatProblem (patterns run with RegexOptions.ECMAScript and a 1 second timeout; a broken or timed-out pattern passes, as in js) | ported: verdocs.validators.get_field_format_problem; patterns run on Python re with JS named groups translated, and one Python can't compile passes like a broken JS pattern |
 | isFieldFilled | const | Envelopes/Fields.ts | ported: Verdocs.Helpers.Validators.IsFieldFilled (adapted: C# cannot tell JSON null from missing, so both normalize to empty; the js-sdk's destructuring default only fires for undefined and treats an explicit-null dropdown value as filled) | ported: verdocs.validators.is_field_filled |
 | isFieldValid | const | Envelopes/Fields.ts | ported: Verdocs.Helpers.Validators.IsFieldValid (js-sdk TODO about !required bypassing validation carried over as a comment) | ported: verdocs.validators.is_field_valid |
-| parseFieldNumber | const | Envelopes/Fields.ts | pending | pending |
-| TFieldFormatProblem | type | Envelopes/Fields.ts | pending | pending |
+| parseFieldNumber | const | Envelopes/Fields.ts | ported: Verdocs.Helpers.Validators.ParseFieldNumber (decimal separator from .NET culture data) | ported: verdocs.validators.parse_field_number (decimal separator from the ICU-generated locale table) |
+| TFieldFormatProblem | type | Envelopes/Fields.ts | adapted: string + Verdocs.Models.FieldFormatProblem constants | ported: verdocs.validators.FieldFormatProblem (Literal alias) |
 | createInitials | const | Envelopes/Initials.ts | ported: endpoint.Initials.CreateAsync (Stream + fileName + contentType; single part named initial per WIRE-NOTES) | ported: endpoint.initials.create; multipart part 'initial' per WIRE-NOTES; same name-argument fold as createSignature |
 | getKbaStep | const | Envelopes/KBA.ts | ported: endpoint.Kba.GetStepAsync as a code-faithful stub; the /v2/kba routes do not exist in the deployed API (real KBA is Recipients.VerifySignerAsync). Excluded from conformance | ported (dead route): endpoint.kba.get_step; the deployed API has no /v2/kba routes (404 today), real KBA runs through endpoint.recipients.verify_signer; exclude from conformance |
 | IKbaChallengeResponse | interface | Envelopes/KBA.ts | adapted: Verdocs.Models.KbaResponse (identical shape to Types.ts IKBAResponse; one record serves both) | ported: verdocs.models.envelopes.KbaChallengeResponse |
@@ -66,31 +138,31 @@ Total public symbols: 570
 | getRecipientWithActions | const | Envelopes/Permissions.ts | ported: Verdocs.Helpers.EnvelopePermissions.GetRecipientWithActions (returns the can-act bool like the js-sdk code, not the recipient the name suggests) | ported: verdocs.permissions.get_recipient_with_actions (returns the can-act bool like the js-sdk code, not the recipient the name suggests) |
 | isEnvelopeOwner | const | Envelopes/Permissions.ts | ported: Verdocs.Helpers.EnvelopePermissions.IsEnvelopeOwner | ported: verdocs.permissions.is_envelope_owner |
 | isEnvelopeRecipient | const | Envelopes/Permissions.ts | ported: Verdocs.Helpers.EnvelopePermissions.IsEnvelopeRecipient | ported: verdocs.permissions.is_envelope_recipient |
-| isQualifiedRecipient | const | Envelopes/Permissions.ts | pending | pending |
+| isQualifiedRecipient | const | Envelopes/Permissions.ts | ported: Verdocs.Helpers.EnvelopePermissions.IsQualifiedRecipient | ported: verdocs.permissions.is_qualified_recipient |
 | recipientCanAct | const | Envelopes/Permissions.ts | ported: Verdocs.Helpers.EnvelopePermissions.RecipientCanAct | ported: verdocs.permissions.recipient_can_act |
 | recipientHasAction | const | Envelopes/Permissions.ts | ported: Verdocs.Helpers.EnvelopePermissions.RecipientHasAction | ported: verdocs.permissions.recipient_has_action |
 | useCanAccessEnvelope | const | Envelopes/Permissions.ts | skipped: React hook | skipped: React hook |
 | userCanAct | const | Envelopes/Permissions.ts | ported: Verdocs.Helpers.EnvelopePermissions.UserCanAct (js truthy recipient-or-undefined result normalized to bool) | ported: verdocs.permissions.user_can_act |
 | userCanCancelEnvelope | const | Envelopes/Permissions.ts | ported: Verdocs.Helpers.EnvelopePermissions.UserCanCancelEnvelope | ported: verdocs.permissions.user_can_cancel_envelope |
 | userCanFinishEnvelope | const | Envelopes/Permissions.ts | ported: Verdocs.Helpers.EnvelopePermissions.UserCanFinishEnvelope | ported: verdocs.permissions.user_can_finish_envelope |
-| userCanResetEnvelope | const | Envelopes/Permissions.ts | pending | pending |
+| userCanResetEnvelope | const | Envelopes/Permissions.ts | ported: Verdocs.Helpers.EnvelopePermissions.UserCanResetEnvelope | ported: verdocs.permissions.user_can_reset_envelope |
 | userCanSignNow | const | Envelopes/Permissions.ts | ported: Verdocs.Helpers.EnvelopePermissions.UserCanSignNow (js truthy result normalized to bool) | ported: verdocs.permissions.user_can_sign_now |
 | userIsEnvelopeOwner | const | Envelopes/Permissions.ts | ported: Verdocs.Helpers.EnvelopePermissions.UserIsEnvelopeOwner | ported: verdocs.permissions.user_is_envelope_owner |
 | userIsEnvelopeRecipient | const | Envelopes/Permissions.ts | ported: Verdocs.Helpers.EnvelopePermissions.UserIsEnvelopeRecipient | ported: verdocs.permissions.user_is_envelope_recipient |
 | askQuestion | const | Envelopes/Recipients.ts | ported: endpoint.Recipients.AskQuestionAsync (question passed as a plain string; the js-sdk wraps it in an inline params object) | adapted: endpoint.recipients.ask_question returns None; the server answers {status:'OK'} with no other data, so the js-sdk's IRecipient response type would fail to parse |
-| consumeQesResult | const | Envelopes/Recipients.ts | pending | pending |
+| consumeQesResult | const | Envelopes/Recipients.ts | adapted: static Verdocs.Resources.Recipients.ConsumeQesResult(Uri url, out Uri cleanUrl); there is no window.location, so the caller passes the URL and redirects to cleanUrl instead of history.replaceState | adapted: verdocs.consume_qes_result(url) -> (result, clean_url); takes the landing URL instead of reading window.location, and returns the cleaned URL for the caller to redirect to instead of calling history.replaceState |
 | delegateRecipient | const | Envelopes/Recipients.ts | adapted: endpoint.Recipients.DelegateAsync returns Task; the {status: OK} body carries nothing. Params record Verdocs.Models.DelegateRecipientRequest | ported: endpoint.recipients.delegate (params: verdocs.models.envelopes.RecipientDelegateParams); returns the new recipient row the server actually sends (js-sdk types {status:'OK'}, a drift) |
 | envelopeRecipientAgree | const | Envelopes/Recipients.ts | ported: endpoint.Recipients.AgreeAsync | ported: endpoint.recipients.agree (disclosures arg plus verdocs.models.envelopes.RecipientAgreeParams) |
 | envelopeRecipientDecline | const | Envelopes/Recipients.ts | ported: endpoint.Recipients.DeclineAsync | ported: endpoint.recipients.decline |
 | envelopeRecipientSubmit | const | Envelopes/Recipients.ts | ported: endpoint.Recipients.SubmitAsync | ported: endpoint.recipients.submit (params: verdocs.models.envelopes.RecipientSubmitParams) |
 | getInPersonLink | const | Envelopes/Recipients.ts | ported: endpoint.Recipients.GetInPersonLinkAsync | ported: endpoint.recipients.get_in_person_link |
-| getQesReturnUrl | const | Envelopes/Recipients.ts | pending | pending |
-| getQesState | const | Envelopes/Recipients.ts | pending | pending |
+| getQesReturnUrl | const | Envelopes/Recipients.ts | adapted: static Verdocs.Resources.Recipients.GetQesReturnUrl(Uri pageUrl); there is no window.location, so the caller passes the page URL | adapted: verdocs.get_qes_return_url(current_url); takes the signer's page URL instead of reading window.location |
+| getQesState | const | Envelopes/Recipients.ts | ported: endpoint.Recipients.GetQesStateAsync | ported: endpoint.recipients.get_qes_state() -> QesStateResponse |
 | isIdRetakeRequired | const | Envelopes/Recipients.ts | adapted: Verdocs.Resources.Recipients.IsIdRetakeRequired(Exception?, out IdRetakeResponse?), TryParse style instead of a type guard; never throws on unparseable bodies | ported: verdocs.is_id_retake_required (verdocs.resources.recipients), a TypeGuard narrowing to VerdocsAPIError |
 | remindRecipient | const | Envelopes/Recipients.ts | adapted: endpoint.Recipients.RemindAsync returns Task; the {status: OK} body carries nothing | ported: endpoint.recipients.remind; returns the recipient row the server actually sends (js-sdk types {status:'OK'}, a drift) |
-| requestFreshSigningLink | const | Envelopes/Recipients.ts | pending | pending |
+| requestFreshSigningLink | const | Envelopes/Recipients.ts | ported: endpoint.Recipients.RequestFreshSigningLinkAsync (429 and 400 surface as VerdocsApiException with retry_after in ResponseBody) | ported: endpoint.recipients.request_fresh_signing_link(envelope_id, role_name, key) -> None (role name URL-encoded) |
 | resetRecipient | const | Envelopes/Recipients.ts | adapted: endpoint.Recipients.ResetAsync returns Task; the {status: OK} body carries nothing | ported: endpoint.recipients.reset; same response note as remindRecipient |
-| startQesSession | const | Envelopes/Recipients.ts | pending | pending |
+| startQesSession | const | Envelopes/Recipients.ts | ported: endpoint.Recipients.StartQesSessionAsync (null request sends {}) | ported: endpoint.recipients.start_qes_session(params=None) -> QesSessionStartResponse |
 | startSigningSession | const | Envelopes/Recipients.ts | ported: endpoint.Recipients.StartSigningSessionAsync (stores the signing token on the endpoint like the js-sdk) | ported: endpoint.recipients.start_signing_session; applies the returned signing token to the endpoint like the js-sdk |
 | updateRecipient | const | Envelopes/Recipients.ts | ported: endpoint.Recipients.UpdateAsync (params record Verdocs.Models.UpdateRecipientParams; name_locked sent as a real boolean, the js-sdk's string typing looks like a typo) | ported: endpoint.recipients.update (params: verdocs.models.envelopes.RecipientUpdateParams) |
 | verifySigner | const | Envelopes/Recipients.ts | ported: endpoint.Recipients.VerifySignerAsync (this is the deployed KBA path). ID verification is an overload taking AuthenticateRecipientViaIdRequest, sent as multipart with a timeout of at least 180 seconds (the js-sdk sets exactly 180; an endpoint configured longer keeps its own) | ported: endpoint.recipients.verify_signer (params: verdocs.models.envelopes.RecipientVerifyParams); this is the real KBA path. RecipientVerifyIdParams goes up as multipart with a timeout of at least 180 seconds (the js-sdk sets exactly 180; an endpoint configured longer keeps its own) |
@@ -111,26 +183,27 @@ Total public symbols: 570
 | ICreateEnvelopeRecipientDirectly | interface | Envelopes/Types.ts | adapted: merged into Verdocs.Models.CreateEnvelopeRecipient; Email always serializes (empty string for phone-only) because the server requires the key | ported: verdocs.models.envelopes.EnvelopeCreateRecipientDirect; email required per the server schema |
 | ICreateEnvelopeRecipientFromTemplate | interface | Envelopes/Types.ts | adapted: merged into Verdocs.Models.CreateEnvelopeRecipient | ported: verdocs.models.envelopes.EnvelopeCreateRecipientFromTemplate; email required per the server schema (js-sdk optional), empty string for phone-only recipients |
 | ICreateEnvelopeReminderRequest | interface | Envelopes/Types.ts | ported: Verdocs.Models.CreateEnvelopeReminderRequest (orphan type; nothing in the js-sdk references it) | ported: verdocs.models.envelopes.EnvelopeReminderCreateParams (legacy shape, nothing calls with it) |
+| ICreateFieldFromTextTag | interface | Envelopes/Types.ts | adapted: merged into Verdocs.Models.CreateEnvelopeField (Alias added, Name now optional) | ported: verdocs.models.FieldFromTextTag |
 | IDocumentSearchOptions | interface | Envelopes/Types.ts | ported: Verdocs.Models.DocumentSearchOptions (orphan type; nothing in the js-sdk references it) | ported: verdocs.models.envelopes.DocumentSearchOptions (legacy shape) |
-| IEnvelopeDryRun | interface | Envelopes/Types.ts | pending | pending |
+| IEnvelopeDryRun | interface | Envelopes/Types.ts | ported: Verdocs.Models.EnvelopeDryRun (fields as Verdocs.Models.EnvelopeDryRunField) | ported: verdocs.models.EnvelopeDryRun (fields as EnvelopeDryRunField) |
 | IEnvelopesSearchResult | interface | Envelopes/Types.ts | ported: Verdocs.Models.EnvelopesSearchResult (orphan type; nothing in the js-sdk references it) | ported: verdocs.models.envelopes.EnvelopesSearchResult (legacy shape, nothing consumes it) |
 | IIdImageErrors | interface | Envelopes/Types.ts | ported: Verdocs.Models.IdImageErrors | ported: verdocs.models.envelopes.IdImageErrors; image and errors stay plain str so a new GBG reason never breaks parsing |
 | IIdRetakeAxiosError | interface | Envelopes/Types.ts | skipped: axios error shape; VerdocsApiException carries the status and raw body, and Recipients.IsIdRetakeRequired parses it | skipped: axios error shape; the retake body arrives as VerdocsAPIError.body, read with IdRetakeResponse |
 | IIdRetakeResponse | interface | Envelopes/Types.ts | ported: Verdocs.Models.IdRetakeResponse | ported: verdocs.models.envelopes.IdRetakeResponse; parse VerdocsAPIError.body with it |
 | IInPersonLinkResponse | interface | Envelopes/Types.ts | ported: Verdocs.Models.InPersonLinkResponse | ported: verdocs.models.envelopes.InPersonLinkResponse |
 | IKBAResponse | interface | Envelopes/Types.ts | ported: Verdocs.Models.KbaResponse (Answer is object because the js-sdk allows string or number; serialized as its runtime type) | ported: verdocs.models.envelopes.KBAResponse |
-| IPrefillError | interface | Envelopes/Types.ts | pending | pending |
-| IPrefillHint | interface | Envelopes/Types.ts | pending | pending |
-| IPrefillOptions | interface | Envelopes/Types.ts | pending | pending |
-| IPrefillResult | interface | Envelopes/Types.ts | pending | pending |
-| IQesErrorHistoryDetail | interface | Envelopes/Types.ts | pending | pending |
-| IQesSignedHistoryDetail | interface | Envelopes/Types.ts | pending | pending |
-| IQesStateResponse | interface | Envelopes/Types.ts | pending | pending |
+| IPrefillError | interface | Envelopes/Types.ts | ported: Verdocs.Models.PrefillError | ported: verdocs.models.PrefillError |
+| IPrefillHint | interface | Envelopes/Types.ts | ported: Verdocs.Models.PrefillHint | ported: verdocs.models.PrefillHint |
+| IPrefillOptions | interface | Envelopes/Types.ts | ported: Verdocs.Models.PrefillOptions | ported: verdocs.models.PrefillOptions |
+| IPrefillResult | interface | Envelopes/Types.ts | ported: Verdocs.Models.PrefillResult | ported: verdocs.models.PrefillResult (EnvelopeDryRun.prefill_result; on a real create it stays in Envelope.model_extra) |
+| IQesErrorHistoryDetail | interface | Envelopes/Types.ts | ported: Verdocs.Models.QesErrorHistoryDetail | ported: verdocs.models.QesErrorHistoryDetail |
+| IQesSignedHistoryDetail | interface | Envelopes/Types.ts | ported: Verdocs.Models.QesSignedHistoryDetail | ported: verdocs.models.QesSignedHistoryDetail |
+| IQesStateResponse | interface | Envelopes/Types.ts | ported: Verdocs.Models.QesStateResponse | ported: verdocs.models.QesStateResponse |
 | IRecipientDisclosureAgreeBody | interface | Envelopes/Types.ts | ported: Verdocs.Models.RecipientDisclosureAgreeBody | ported: verdocs.models.envelopes.RecipientAgreeParams |
 | IRecipientSubmitBody | interface | Envelopes/Types.ts | ported: Verdocs.Models.RecipientSubmitBody | ported: verdocs.models.envelopes.RecipientSubmitParams |
 | ISignerTokenResponse | interface | Envelopes/Types.ts | ported: Verdocs.Models.SignerTokenResponse (brand kept raw JsonElement; the js-sdk types it loosely) | ported: verdocs.models.envelopes.SignerTokenResponse |
-| IStartQesSessionRequest | interface | Envelopes/Types.ts | pending | pending |
-| IStartQesSessionResponse | interface | Envelopes/Types.ts | pending | pending |
+| IStartQesSessionRequest | interface | Envelopes/Types.ts | ported: Verdocs.Models.StartQesSessionRequest | ported: verdocs.models.QesSessionStartParams |
+| IStartQesSessionResponse | interface | Envelopes/Types.ts | ported: Verdocs.Models.StartQesSessionResponse | ported: verdocs.models.QesSessionStartResponse |
 | IUpdateRecipientParams | interface | Envelopes/Types.ts | ported: Verdocs.Models.UpdateRecipientParams (NameLocked is bool?; the js-sdk's string typing looks like a typo against the boolean create schema) | ported: verdocs.models.envelopes.RecipientUpdateParams; name_locked typed bool (the js-sdk's string type is a typo; the server's update schema currently strips the key entirely) |
 | IUpdateRecipientStatus | interface | Envelopes/Types.ts | ported: Verdocs.Models.UpdateRecipientStatus (orphan type; nothing in the js-sdk references it) | ported: verdocs.models.envelopes.RecipientUpdateStatus (legacy shape, nothing calls with it) |
 | TAuthenticateRecipientRequest | type | Envelopes/Types.ts | adapted: Verdocs.Models.AuthenticateRecipientRequest (four-variant union merged; AuthMethod discriminates). The id variant is AuthenticateRecipientViaIdRequest on its own VerifySignerAsync overload | ported: verdocs.models.envelopes.RecipientVerifyParams (union alias, including RecipientVerifyIdParams) |
@@ -148,39 +221,39 @@ Total public symbols: 570
 | getApiKeys | const | Organizations/ApiKeys.ts | ported: endpoint.ApiKeys.ListAsync (secrets stripped by the server) | ported: endpoint.api_keys.list |
 | rotateApiKey | const | Organizations/ApiKeys.ts | ported: endpoint.ApiKeys.RotateAsync | ported: endpoint.api_keys.rotate |
 | updateApiKey | const | Organizations/ApiKeys.ts | ported: endpoint.ApiKeys.UpdateAsync | ported: endpoint.api_keys.update(client_id, ApiKeyUpdateParams) -> ApiKey; sends only the set fields among name, profile_id, and global_admin |
-| addBrandAppDomain | const | Organizations/Brands.ts | pending | pending |
+| addBrandAppDomain | const | Organizations/Brands.ts | ported: endpoint.Brands.AddAppDomainAsync | ported: endpoint.brands.add_app_domain(organization_id, brand_id, BrandAppDomainAddParams) |
 | addBrandEmailDomain | const | Organizations/Brands.ts | ported: endpoint.Brands.AddEmailDomainAsync | ported: endpoint.brands.add_email_domain |
 | createBrand | const | Organizations/Brands.ts | ported: endpoint.Brands.CreateAsync | ported: endpoint.brands.create |
 | deleteBrand | const | Organizations/Brands.ts | ported: endpoint.Brands.DeleteAsync (returns Task) | ported: endpoint.brands.delete (returns None) |
 | getBrand | const | Organizations/Brands.ts | ported: endpoint.Brands.GetAsync | ported: endpoint.brands.get |
 | getBrands | const | Organizations/Brands.ts | ported: endpoint.Brands.ListAsync | ported: endpoint.brands.list |
-| removeBrandAppDomain | const | Organizations/Brands.ts | pending | pending |
+| removeBrandAppDomain | const | Organizations/Brands.ts | ported: endpoint.Brands.RemoveAppDomainAsync | ported: endpoint.brands.remove_app_domain(organization_id, brand_id) |
 | removeBrandEmailDomain | const | Organizations/Brands.ts | ported: endpoint.Brands.RemoveEmailDomainAsync | ported: endpoint.brands.remove_email_domain |
 | updateBrand | const | Organizations/Brands.ts | ported: endpoint.Brands.UpdateAsync | ported: endpoint.brands.update |
 | updateBrandLogo | const | Organizations/Brands.ts | ported: endpoint.Brands.UpdateLogoAsync (multipart part "logo" per WIRE-NOTES; native Stream+fileName+contentType; no upload-progress callback in .NET) | ported: endpoint.brands.update_logo (adapted: native file input, part name 'logo' per WIRE-NOTES; js's manual multipart Content-Type header dropped so httpx can set the boundary; onUploadProgress skipped) |
 | updateBrandThumbnail | const | Organizations/Brands.ts | ported: endpoint.Brands.UpdateThumbnailAsync (multipart part "thumbnail" per WIRE-NOTES; native Stream+fileName+contentType; no upload-progress callback in .NET) | ported: endpoint.brands.update_thumbnail (adapted: same file handling as update_logo, part name 'thumbnail'; onUploadProgress skipped) |
-| verifyBrandAppDomain | const | Organizations/Brands.ts | pending | pending |
+| verifyBrandAppDomain | const | Organizations/Brands.ts | ported: endpoint.Brands.VerifyAppDomainAsync | ported: endpoint.brands.verify_app_domain(organization_id, brand_id) |
 | verifyBrandEmailDomain | const | Organizations/Brands.ts | ported: endpoint.Brands.VerifyEmailDomainAsync | ported: endpoint.brands.verify_email_domain |
 | createOrganizationContact | const | Organizations/Contacts.ts | ported: endpoint.Contacts.CreateAsync (typed Task<Profile>; js-sdk left the response untyped) | ported: endpoint.contacts.create (returns Profile per handler; js response was untyped) |
 | deleteOrganizationContact | const | Organizations/Contacts.ts | ported: endpoint.Contacts.DeleteAsync (returns Task) | ported: endpoint.contacts.delete (returns None) |
 | getOrganizationContacts | const | Organizations/Contacts.ts | ported: endpoint.Contacts.ListAsync | ported: endpoint.contacts.list |
 | updateOrganizationContact | const | Organizations/Contacts.ts | ported: endpoint.Contacts.UpdateAsync (typed Task<Profile>; handler requires name and email on every update, only phone is optional) | ported: endpoint.contacts.update (returns Profile per handler; server requires first/last/email on every update, noted in docstring) |
-| applyDataCatalogUpdate | const | Organizations/DataCatalog.ts | pending | pending |
-| createDataCatalog | const | Organizations/DataCatalog.ts | pending | pending |
-| deleteDataCatalog | const | Organizations/DataCatalog.ts | pending | pending |
-| deleteDataCatalogEntry | const | Organizations/DataCatalog.ts | pending | pending |
-| getDataCatalog | const | Organizations/DataCatalog.ts | pending | pending |
-| getDataCatalogListing | const | Organizations/DataCatalog.ts | pending | pending |
-| getDataCatalogMarketplace | const | Organizations/DataCatalog.ts | pending | pending |
-| getDataCatalogs | const | Organizations/DataCatalog.ts | pending | pending |
-| getDataCatalogUpdate | const | Organizations/DataCatalog.ts | pending | pending |
-| getDataCatalogVersions | const | Organizations/DataCatalog.ts | pending | pending |
-| releaseDataCatalogVersion | const | Organizations/DataCatalog.ts | pending | pending |
-| saveDataCatalogEntries | const | Organizations/DataCatalog.ts | pending | pending |
-| submitDataCatalog | const | Organizations/DataCatalog.ts | pending | pending |
-| updateDataCatalog | const | Organizations/DataCatalog.ts | pending | pending |
-| updateDataCatalogEntry | const | Organizations/DataCatalog.ts | pending | pending |
-| withdrawDataCatalogSubmission | const | Organizations/DataCatalog.ts | pending | pending |
+| applyDataCatalogUpdate | const | Organizations/DataCatalog.ts | ported: endpoint.DataCatalogs.ApplyUpdateAsync (null resolutions sends {}) | ported: endpoint.data_catalogs.apply_update(organization_id, catalog_id, resolutions=None) |
+| createDataCatalog | const | Organizations/DataCatalog.ts | ported: endpoint.DataCatalogs.CreateAsync | ported: endpoint.data_catalogs.create(organization_id, DataCatalogCreateParams) |
+| deleteDataCatalog | const | Organizations/DataCatalog.ts | ported: endpoint.DataCatalogs.DeleteAsync | ported: endpoint.data_catalogs.delete(organization_id, catalog_id) |
+| deleteDataCatalogEntry | const | Organizations/DataCatalog.ts | ported: endpoint.DataCatalogs.DeleteEntryAsync | ported: endpoint.data_catalogs.delete_entry(organization_id, catalog_id, key) |
+| getDataCatalog | const | Organizations/DataCatalog.ts | ported: endpoint.DataCatalogs.GetAsync | ported: endpoint.data_catalogs.get(organization_id, catalog_id) |
+| getDataCatalogListing | const | Organizations/DataCatalog.ts | ported: endpoint.DataCatalogs.GetListingAsync | ported: endpoint.data_catalogs.get_listing(organization_id, catalog_id) |
+| getDataCatalogMarketplace | const | Organizations/DataCatalog.ts | ported: endpoint.DataCatalogs.ListMarketplaceAsync (q optional) | ported: endpoint.data_catalogs.list_marketplace(organization_id, q=None) |
+| getDataCatalogs | const | Organizations/DataCatalog.ts | ported: endpoint.DataCatalogs.ListAsync | ported: endpoint.data_catalogs.list(organization_id) |
+| getDataCatalogUpdate | const | Organizations/DataCatalog.ts | ported: endpoint.DataCatalogs.GetUpdateAsync | ported: endpoint.data_catalogs.get_update(organization_id, catalog_id) |
+| getDataCatalogVersions | const | Organizations/DataCatalog.ts | ported: endpoint.DataCatalogs.ListVersionsAsync | ported: endpoint.data_catalogs.list_versions(organization_id, catalog_id) |
+| releaseDataCatalogVersion | const | Organizations/DataCatalog.ts | ported: endpoint.DataCatalogs.ReleaseVersionAsync (null notes sends {}) | ported: endpoint.data_catalogs.release_version(organization_id, catalog_id, notes=None) |
+| saveDataCatalogEntries | const | Organizations/DataCatalog.ts | ported: endpoint.DataCatalogs.SaveEntriesAsync | ported: endpoint.data_catalogs.save_entries(organization_id, catalog_id, entries) |
+| submitDataCatalog | const | Organizations/DataCatalog.ts | ported: endpoint.DataCatalogs.SubmitAsync | ported: endpoint.data_catalogs.submit(organization_id, catalog_id, notes=None) |
+| updateDataCatalog | const | Organizations/DataCatalog.ts | ported: endpoint.DataCatalogs.UpdateAsync | ported: endpoint.data_catalogs.update(organization_id, catalog_id, DataCatalogUpdateParams) |
+| updateDataCatalogEntry | const | Organizations/DataCatalog.ts | ported: endpoint.DataCatalogs.UpdateEntryAsync | ported: endpoint.data_catalogs.update_entry(organization_id, catalog_id, key, DataCatalogEntryUpdateParams) |
+| withdrawDataCatalogSubmission | const | Organizations/DataCatalog.ts | ported: endpoint.DataCatalogs.WithdrawSubmissionAsync | ported: endpoint.data_catalogs.withdraw_submission(organization_id, catalog_id) |
 | addGroupMember | const | Organizations/Groups.ts | ported: endpoint.Groups.AddMemberAsync (returns Task; the deployed handler validates and rejects duplicates but never creates the membership row and answers an empty body, doc-commented as a no-op pending an API fix) | ported: endpoint.groups.add_member (returns GroupProfile | None; deployed handler never writes the membership row and answers with an empty body, so the call is a no-op today; server bug noted in docstring) |
 | createGroup | const | Organizations/Groups.ts | ported: endpoint.Groups.CreateAsync (typed Task<Group>; js-sdk left the response untyped) | ported: endpoint.groups.create (GroupCreateParams; permissions stay list[str], the TPermission literal belongs to the sessions slice) |
 | deleteGroup | const | Organizations/Groups.ts | ported: endpoint.Groups.DeleteAsync (returns Task) | ported: endpoint.groups.delete (returns None) |
@@ -200,7 +273,7 @@ Total public symbols: 570
 | deleteOrganizationMember | const | Organizations/Members.ts | ported: endpoint.Members.DeleteAsync (returns Task; server answers a status marker) | ported: endpoint.members.delete (returns None; wire sends only a status marker) |
 | getOrganizationMembers | const | Organizations/Members.ts | ported: endpoint.Members.ListAsync (admins also receive the joined user record per handler) | ported: endpoint.members.list |
 | lockOrganizationMember | const | Organizations/Members.ts | ported: endpoint.Members.LockAsync (reason required, 1-255 chars) | ported: endpoint.members.lock |
-| resetOrganizationMemberMFA | const | Organizations/Members.ts | pending | pending |
+| resetOrganizationMemberMFA | const | Organizations/Members.ts | ported: endpoint.Members.ResetMfaAsync | ported: endpoint.members.reset_mfa(profile_id) (PUT {action: 'reset_mfa'}) |
 | unlockOrganizationMember | const | Organizations/Members.ts | ported: endpoint.Members.UnlockAsync | ported: endpoint.members.unlock |
 | updateOrganizationMember | const | Organizations/Members.ts | ported: endpoint.Members.UpdateAsync (UpdateMemberRequest carries roles only; the deployed schema has also accepted role "member" and first/last name since api e2337e0b, and the name fields aren't exposed yet) | ported: endpoint.members.update (MemberUpdateParams carries roles only; the deployed schema has also accepted 'member' and first_name/last_name since api e2337e0b, and the name fields aren't exposed yet) |
 | createNotificationTemplate | const | Organizations/Notifications.ts | ported: endpoint.NotificationTemplates.CreateAsync (server-side warnings and html_quality_score ride in AdditionalData) | ported: endpoint.notification_templates.create (response may carry warnings/html_quality_score advisory extras, kept via extra=allow) |
@@ -221,56 +294,56 @@ Total public symbols: 570
 | updateOrganizationPipelineSettings | const | Organizations/Organizations.ts | ported: endpoint.Organizations.UpdatePipelineSettingsAsync (UpdatePipelineSettingsRequest with the four js-sdk flags; the handler also accepts redaction_v2, not exposed to match the js-sdk surface) | ported: endpoint.organizations.update_pipeline_settings (params include redaction_v2, accepted by the handler schema but missing from the js type) |
 | updateOrganizationThumbnail | const | Organizations/Organizations.ts | ported: endpoint.Organizations.UpdateThumbnailAsync (multipart part "thumbnail" per WIRE-NOTES; native Stream+fileName+contentType; no upload-progress callback in .NET) | ported: endpoint.organizations.update_thumbnail (adapted: same file handling as update_logo, part name 'thumbnail'; onUploadProgress skipped) |
 | IAcceptOrganizationInvitationRequest | interface | Organizations/Types.ts | ported: Verdocs.Models.AcceptOrganizationInvitationRequest | ported: verdocs.models.organizations.InvitationAcceptParams |
-| IAddBrandAppDomainRequest | interface | Organizations/Types.ts | pending | pending |
+| IAddBrandAppDomainRequest | interface | Organizations/Types.ts | ported: Verdocs.Models.AddBrandAppDomainRequest | ported: verdocs.models.BrandAppDomainAddParams |
 | IAddBrandEmailDomainRequest | interface | Organizations/Types.ts | ported: Verdocs.Models.AddBrandEmailDomainRequest | ported: verdocs.models.organizations.BrandEmailDomainAddParams |
 | ICreateApiKeyRequest | interface | Organizations/Types.ts | ported: Verdocs.Models.CreateApiKeyRequest (name, profile_id, optional global_admin) | ported: verdocs.models.organizations.ApiKeyCreateParams (name, profile_id, optional global_admin) |
 | ICreateBrandRequest | interface | Organizations/Types.ts | ported: Verdocs.Models.CreateBrandRequest | ported: verdocs.models.organizations.BrandCreateParams |
-| ICreateDataCatalogRequest | interface | Organizations/Types.ts | pending | pending |
+| ICreateDataCatalogRequest | interface | Organizations/Types.ts | ported: Verdocs.Models.CreateDataCatalogRequest | ported: verdocs.models.DataCatalogCreateParams (import is a Python keyword, so the field is import_ and serializes as "import") |
 | ICreateInvitationRequest | interface | Organizations/Types.ts | ported: Verdocs.Models.CreateInvitationRequest (role as string with known values doc-commented; TRole constants belong to the Sessions slice) | ported: verdocs.models.organizations.InvitationCreateParams (role typed as a local InvitationRole literal matching the handler enum; TRole belongs to the sessions slice) |
 | ICreateNotificationTemplateRequest | interface | Organizations/Types.ts | ported: Verdocs.Models.CreateNotificationTemplateRequest | ported: verdocs.models.organizations.NotificationTemplateCreateParams |
-| IDataCatalog | interface | Organizations/Types.ts | pending | pending |
-| IDataCatalogChange | interface | Organizations/Types.ts | pending | pending |
-| IDataCatalogEntry | interface | Organizations/Types.ts | pending | pending |
-| IDataCatalogEntryFields | interface | Organizations/Types.ts | pending | pending |
-| IDataCatalogImport | interface | Organizations/Types.ts | pending | pending |
-| IDataCatalogListing | interface | Organizations/Types.ts | pending | pending |
-| IDataCatalogListingPreview | interface | Organizations/Types.ts | pending | pending |
-| IDataCatalogOption | interface | Organizations/Types.ts | pending | pending |
-| IDataCatalogSubmission | interface | Organizations/Types.ts | pending | pending |
-| IDataCatalogUpdate | interface | Organizations/Types.ts | pending | pending |
-| IDataCatalogVersion | interface | Organizations/Types.ts | pending | pending |
-| IListWebhookDeliveriesParams | interface | Organizations/Types.ts | pending | pending |
-| ISaveDataCatalogEntry | interface | Organizations/Types.ts | pending | pending |
+| IDataCatalog | interface | Organizations/Types.ts | ported: Verdocs.Models.DataCatalog | ported: verdocs.models.DataCatalog |
+| IDataCatalogChange | interface | Organizations/Types.ts | ported: Verdocs.Models.DataCatalogChange (templates as Verdocs.Models.DataCatalogTemplate) | ported: verdocs.models.DataCatalogChange |
+| IDataCatalogEntry | interface | Organizations/Types.ts | ported: Verdocs.Models.DataCatalogEntry | ported: verdocs.models.DataCatalogEntry |
+| IDataCatalogEntryFields | interface | Organizations/Types.ts | ported: Verdocs.Models.DataCatalogEntryFields | ported: verdocs.models.DataCatalogEntryFields |
+| IDataCatalogImport | interface | Organizations/Types.ts | adapted: Verdocs.Models.DataCatalogImport; content is object so it takes either the CSV/JSON text or parsed JSON | ported: verdocs.models.DataCatalogImport |
+| IDataCatalogListing | interface | Organizations/Types.ts | ported: Verdocs.Models.DataCatalogListing (publisher as Verdocs.Models.DataCatalogPublisher) | ported: verdocs.models.DataCatalogListing (publisher as DataCatalogPublisher) |
+| IDataCatalogListingPreview | interface | Organizations/Types.ts | ported: Verdocs.Models.DataCatalogListingPreview | ported: verdocs.models.DataCatalogListingPreview |
+| IDataCatalogOption | interface | Organizations/Types.ts | ported: Verdocs.Models.DataCatalogOption | ported: verdocs.models.DataCatalogOption |
+| IDataCatalogSubmission | interface | Organizations/Types.ts | ported: Verdocs.Models.DataCatalogSubmission | ported: verdocs.models.DataCatalogSubmission |
+| IDataCatalogUpdate | interface | Organizations/Types.ts | ported: Verdocs.Models.DataCatalogUpdate | ported: verdocs.models.DataCatalogUpdate |
+| IDataCatalogVersion | interface | Organizations/Types.ts | ported: Verdocs.Models.DataCatalogVersion | ported: verdocs.models.DataCatalogVersion |
+| IListWebhookDeliveriesParams | interface | Organizations/Types.ts | ported: Verdocs.Models.ListWebhookDeliveriesOptions (created_after/created_before as DateTimeOffset) | ported: verdocs.models.WebhookDeliveryListParams |
+| ISaveDataCatalogEntry | interface | Organizations/Types.ts | ported: Verdocs.Models.SaveDataCatalogEntry | ported: verdocs.models.DataCatalogEntrySaveParams |
 | ISetWebhookRequest | interface | Organizations/Types.ts | ported: Verdocs.Models.SetWebhookRequest (auth_method optional per handler though the js-sdk requires it; events as IReadOnlyDictionary<string,bool> so keys bypass the snake_case property policy) | ported: verdocs.models.organizations.WebhookSetParams (auth_method optional per handler schema; the js type requires it) |
 | IUpdateApiKeyRequest | interface | Organizations/Types.ts | ported: Verdocs.Models.UpdateApiKeyRequest (optional name, profile_id, global_admin; only set fields are sent) | ported: verdocs.models.organizations.ApiKeyUpdateParams (optional name, profile_id, global_admin; unset fields stay off the wire) |
 | IUpdateBrandRequest | interface | Organizations/Types.ts | ported: Verdocs.Models.UpdateBrandRequest (js-sdk's explicit-null clears are not expressible: WhenWritingNull omits null fields per the porting convention; flagged for coordinator review) | ported: verdocs.models.organizations.BrandUpdateParams |
-| IUpdateDataCatalogEntryRequest | interface | Organizations/Types.ts | pending | pending |
-| IUpdateDataCatalogRequest | interface | Organizations/Types.ts | pending | pending |
+| IUpdateDataCatalogEntryRequest | interface | Organizations/Types.ts | ported: Verdocs.Models.UpdateDataCatalogEntryRequest | ported: verdocs.models.DataCatalogEntryUpdateParams |
+| IUpdateDataCatalogRequest | interface | Organizations/Types.ts | ported: Verdocs.Models.UpdateDataCatalogRequest | ported: verdocs.models.DataCatalogUpdateParams |
 | IUpdateNotificationTemplateRequest | interface | Organizations/Types.ts | ported: Verdocs.Models.UpdateNotificationTemplateRequest | ported: verdocs.models.organizations.NotificationTemplateUpdateParams |
-| IWebhookDeliveriesResponse | interface | Organizations/Types.ts | pending | pending |
-| IWebhookDelivery | interface | Organizations/Types.ts | pending | pending |
-| IWebhookDeliveryDetail | interface | Organizations/Types.ts | pending | pending |
-| IWebhookDeliveryStats | interface | Organizations/Types.ts | pending | pending |
-| TDataCatalogEntryType | type | Organizations/Types.ts | pending | pending |
-| TDataCatalogSubmissionStatus | type | Organizations/Types.ts | pending | pending |
-| TIdEventWebhookBody | type | Organizations/Types.ts | pending | pending |
-| TIdFailedReason | type | Organizations/Types.ts | pending | pending |
-| TWebhookDeliveryStatus | type | Organizations/Types.ts | pending | pending |
-| getWebhookDeliveries | const | Organizations/Webhooks.ts | pending | pending |
-| getWebhookDelivery | const | Organizations/Webhooks.ts | pending | pending |
-| getWebhookDeliveryStats | const | Organizations/Webhooks.ts | pending | pending |
+| IWebhookDeliveriesResponse | interface | Organizations/Types.ts | ported: Verdocs.Models.WebhookDeliveryList | ported: verdocs.models.WebhookDeliveryList |
+| IWebhookDelivery | interface | Organizations/Types.ts | ported: Verdocs.Models.WebhookDelivery | ported: verdocs.models.WebhookDelivery |
+| IWebhookDeliveryDetail | interface | Organizations/Types.ts | ported: Verdocs.Models.WebhookDeliveryDetail (body as JsonElement?) | ported: verdocs.models.WebhookDeliveryDetail (the payload is body, as the code reads it; the doc comment says data) |
+| IWebhookDeliveryStats | interface | Organizations/Types.ts | ported: Verdocs.Models.WebhookDeliveryStats | ported: verdocs.models.WebhookDeliveryStats |
+| TDataCatalogEntryType | type | Organizations/Types.ts | adapted: string + Verdocs.Models.DataCatalogEntryType constants | ported: verdocs.models.DataCatalogEntryType (Literal alias) |
+| TDataCatalogSubmissionStatus | type | Organizations/Types.ts | adapted: string + Verdocs.Models.DataCatalogSubmissionStatus constants | ported: verdocs.models.DataCatalogSubmissionStatus (Literal alias) |
+| TIdEventWebhookBody | type | Organizations/Types.ts | adapted: one record, Verdocs.Models.IdEventWebhookBody, with IdVerified/IdFailed event constants; Reason is null for id_verified | ported: verdocs.models.IdEventWebhookBody (discriminated on event: IdVerifiedWebhookBody | IdFailedWebhookBody) |
+| TIdFailedReason | type | Organizations/Types.ts | adapted: string + Verdocs.Models.IdFailedReason constants | ported: verdocs.models.IdFailedReason (Literal alias) |
+| TWebhookDeliveryStatus | type | Organizations/Types.ts | adapted: string + Verdocs.Models.WebhookDeliveryStatus constants | ported: verdocs.models.WebhookDeliveryStatus (Literal alias) |
+| getWebhookDeliveries | const | Organizations/Webhooks.ts | ported: endpoint.Webhooks.ListDeliveriesAsync | ported: endpoint.webhooks.list_deliveries(params=None) -> WebhookDeliveryList |
+| getWebhookDelivery | const | Organizations/Webhooks.ts | ported: endpoint.Webhooks.GetDeliveryAsync | ported: endpoint.webhooks.get_delivery(delivery_id) -> WebhookDeliveryDetail |
+| getWebhookDeliveryStats | const | Organizations/Webhooks.ts | ported: endpoint.Webhooks.GetDeliveryStatsAsync (days omitted when null or 0, matching js) | ported: endpoint.webhooks.get_delivery_stats(days=None) (days sent only when truthy, like the js-sdk) |
 | getWebhooks | const | Organizations/Webhooks.ts | ported: endpoint.Webhooks.GetAsync (server 404s when never configured; secret values masked to last four, doc-commented) | ported: endpoint.webhooks.get (docstring notes the 404 when unconfigured and the masked secrets, per handler) |
-| resendWebhookDelivery | const | Organizations/Webhooks.ts | pending | pending |
+| resendWebhookDelivery | const | Organizations/Webhooks.ts | ported: endpoint.Webhooks.ResendDeliveryAsync | ported: endpoint.webhooks.resend_delivery(delivery_id) -> WebhookDelivery |
 | rotateWebhookSecret | const | Organizations/Webhooks.ts | ported: endpoint.Webhooks.RotateSecretAsync (response carries the unmasked secret) | ported: endpoint.webhooks.rotate_secret |
 | setWebhooks | const | Organizations/Webhooks.ts | ported: endpoint.Webhooks.SetAsync (SetWebhookRequest; URL must be HTTPS or empty per handler) | ported: endpoint.webhooks.set |
 
-## Root (105 symbols)
+## Root (107 symbols)
 
 | Symbol | Kind | File | C# | Python |
 | --- | --- | --- | --- | --- |
 | TAccessKeyType | type | BaseTypes.ts | adapted: string + Verdocs.Models.AccessKeyType constants | ported: verdocs.models.AccessKeyType (Literal) |
 | TBasicResponse | type | BaseTypes.ts | adapted: calls whose only response is a status body return Task (SendVoidAsync discards the body after the status check) | adapted: calls whose only response is a status body return None (the status check is the transport's) |
-| TCertificateSignatureStatus | type | BaseTypes.ts | pending | pending |
+| TCertificateSignatureStatus | type | BaseTypes.ts | adapted: string + Verdocs.Models.CertificateSignatureStatus constants | ported: verdocs.models.CertificateSignatureStatus (Literal alias) |
 | TDeprecatedHistoryEvent | type | BaseTypes.ts | adapted: folded into Verdocs.Models.HistoryEvent (EnvelopeCreated, EnvelopeCompleted), deprecation noted in doc comments | ported: verdocs.models.DeprecatedHistoryEvent (Literal; deprecated upstream) |
 | TEntitlement | type | BaseTypes.ts | adapted: string + Verdocs.Models.EntitlementFeature constants (renamed to avoid clashing with the Entitlement record) | ported: verdocs.models.EntitlementFeature (Literal; renamed because Entitlement is the wire model) |
 | TEnvelopeDocumentType | type | BaseTypes.ts | adapted: string + Verdocs.Models.EnvelopeDocumentType constants | ported: verdocs.models.EnvelopeDocumentType (Literal) |
@@ -278,23 +351,25 @@ Total public symbols: 570
 | TEnvelopeUpdateResult | type | BaseTypes.ts | adapted: Verdocs.Models.Envelope; the omitted relations are nullable and omitted-when-null, so no separate type is needed | adapted: verdocs.models.EnvelopeUpdateResult (alias of Envelope; the omitted relations are optional fields) |
 | TEventDetail | type | BaseTypes.ts | adapted: string + Verdocs.Models.EventDetail constants; open union, so the property is documented as free-form | ported: verdocs.models.EventDetail (str; the js-sdk union collapses to string) |
 | TEventName | type | BaseTypes.ts | adapted: string + Verdocs.Models.EventName constants | ported: verdocs.models.EventName (Literal) |
-| TFieldDefault | type | BaseTypes.ts | pending | pending |
-| TFieldNumberStyle | type | BaseTypes.ts | pending | pending |
-| TFieldTextCase | type | BaseTypes.ts | pending | pending |
+| TFieldDateFormat | type | BaseTypes.ts | adapted: string + Verdocs.Models.FieldDateFormat constants | ported: verdocs.models.FieldDateFormat (Literal alias) |
+| TFieldDefault | type | BaseTypes.ts | adapted: string; the API stores defaults as text, so numbers go pre-formatted and booleans as "true"/"false" (existing Default properties keep their string type) | ported: verdocs.models.FieldDefault (bool | int | float | str) |
+| TFieldNumberStyle | type | BaseTypes.ts | adapted: string + Verdocs.Models.FieldNumberStyle constants | ported: verdocs.models.FieldNumberStyle (Literal alias) |
+| TFieldTextCase | type | BaseTypes.ts | adapted: string + Verdocs.Models.FieldTextCase constants | ported: verdocs.models.FieldTextCase (Literal alias) |
 | TFieldType | type | BaseTypes.ts | adapted: string + Verdocs.Models.FieldType constants | ported: verdocs.models.FieldType (Literal) |
 | THistoryEvent | type | BaseTypes.ts | adapted: string + Verdocs.Models.HistoryEvent constants | ported: verdocs.models.HistoryEvent (Literal) |
 | TNotificationType | type | BaseTypes.ts | adapted: string + Verdocs.Models.NotificationType constants | ported: verdocs.models.NotificationType (Literal) |
-| TQesErrorReason | type | BaseTypes.ts | pending | pending |
-| TQesResult | type | BaseTypes.ts | pending | pending |
-| TQesState | type | BaseTypes.ts | pending | pending |
+| TOrganizationEnvironment | type | BaseTypes.ts | adapted: string + Verdocs.Models.OrganizationEnvironment constants | ported: verdocs.models.OrganizationEnvironment (Literal alias) |
+| TQesErrorReason | type | BaseTypes.ts | adapted: string + Verdocs.Models.QesErrorReason constants | ported: verdocs.models.QesErrorReason (Literal alias) |
+| TQesResult | type | BaseTypes.ts | adapted: string + Verdocs.Models.QesResult constants | ported: verdocs.models.QesResult (Literal alias) |
+| TQesState | type | BaseTypes.ts | adapted: string + Verdocs.Models.QesState constants | ported: verdocs.models.QesState (Literal alias) |
 | TRecipientAction | type | BaseTypes.ts | adapted: string + Verdocs.Models.RecipientAction constants | ported: verdocs.models.RecipientAction (Literal) |
 | TRecipientAuthMethod | type | BaseTypes.ts | adapted: string + Verdocs.Models.RecipientAuthMethod constants | ported: verdocs.models.RecipientAuthMethod (Literal) |
 | TRecipientAuthStep | type | BaseTypes.ts | adapted: nullable string (Recipient.AuthStep); values are the RecipientAuthMethod constants | ported: verdocs.models.RecipientAuthStep (RecipientAuthMethod | None) |
 | TRecipientIdVerificationLevel | type | BaseTypes.ts | adapted: string + Verdocs.Models.RecipientIdVerificationLevel constants (Base, Plus) | ported: verdocs.models.RecipientIdVerificationLevel (Literal) |
-| TRecipientSignatureLevel | type | BaseTypes.ts | pending | pending |
+| TRecipientSignatureLevel | type | BaseTypes.ts | adapted: string + Verdocs.Models.RecipientSignatureLevel constants | ported: verdocs.models.RecipientSignatureLevel (Literal alias) |
 | TRecipientStatus | type | BaseTypes.ts | adapted: string + Verdocs.Models.RecipientStatus constants | ported: verdocs.models.RecipientStatus (Literal) |
 | TRecipientType | type | BaseTypes.ts | adapted: string + Verdocs.Models.RecipientType constants | ported: verdocs.models.RecipientType (Literal) |
-| TRequestableSignatureLevel | type | BaseTypes.ts | pending | pending |
+| TRequestableSignatureLevel | type | BaseTypes.ts | adapted: string + Verdocs.Models.RecipientSignatureLevel constants (Simple and Qualified are the requestable ones) | ported: verdocs.models.RequestableSignatureLevel (Literal alias) |
 | TRequestStatus | type | BaseTypes.ts | adapted: string + Verdocs.Models.RequestStatus constants | ported: verdocs.models.RequestStatus (Literal) |
 | TSortTemplateBy | type | BaseTypes.ts | adapted: Verdocs.Models.TemplateSortBy request-side enum (seed, unchanged) | ported: verdocs.models.TemplateSortBy (Literal; seed's established name kept) |
 | TTemplateAction | type | BaseTypes.ts | adapted: string + Verdocs.Models.TemplateAction constants | ported: verdocs.models.TemplateAction (Literal) |
@@ -309,14 +384,14 @@ Total public symbols: 570
 | DEFAULT_FIELD_WIDTHS | const | Lists.ts | ported: Verdocs.Lists.DefaultFieldWidths | ported: verdocs.models.DEFAULT_FIELD_WIDTHS |
 | FIELD_TYPES | const | Lists.ts | ported: Verdocs.Lists.FieldTypes | ported: verdocs.models.FIELD_TYPES |
 | IApiKey | interface | Models.ts | ported: Verdocs.Models.ApiKey (name, organization_id, profile_id, global_admin, client_id, client_secret on create/rotate only, created_at, last_used_at; keyed on client_id with no id field; the deployed API has no permission field and the ApiKeyPermission constants were removed) | ported: verdocs.models.ApiKey; no permission field (removed from both SDKs; global_admin is the only access control), keyed on client_id like the js-sdk and the deployed table, with created_at as datetime and last_used_at as datetime | None |
-| IAttachmentFieldConfig | interface | Models.ts | pending | pending |
+| IAttachmentFieldConfig | interface | Models.ts | ported: Verdocs.Models.AttachmentFieldConfig | ported: verdocs.models.AttachmentFieldConfig |
 | IBrand | interface | Models.ts | ported: Verdocs.Models.Brand | ported: verdocs.models.Brand |
-| ICertificateSignature | interface | Models.ts | pending | pending |
+| ICertificateSignature | interface | Models.ts | ported: Verdocs.Models.CertificateSignature | ported: verdocs.models.CertificateSignature |
 | IChannel | interface | Models.ts | ported: Verdocs.Models.Channel | ported: verdocs.models.Channel |
-| ICheckboxFieldConfig | interface | Models.ts | pending | pending |
-| IDateFieldConfig | interface | Models.ts | pending | pending |
+| ICheckboxFieldConfig | interface | Models.ts | ported: Verdocs.Models.CheckboxFieldConfig | ported: verdocs.models.CheckboxFieldConfig |
+| IDateFieldConfig | interface | Models.ts | ported: Verdocs.Models.DateFieldConfig | ported: verdocs.models.DateFieldConfig |
 | IDisabledChannel | interface | Models.ts | ported: Verdocs.Models.DisabledChannel | ported: verdocs.models.DisabledChannel |
-| IDropdownFieldConfig | interface | Models.ts | pending | pending |
+| IDropdownFieldConfig | interface | Models.ts | ported: Verdocs.Models.DropdownFieldConfig | ported: verdocs.models.DropdownFieldConfig |
 | IDropdownOption | interface | Models.ts | ported: Verdocs.Models.DropdownOption | ported: verdocs.models.DropdownOption |
 | IEmailAccessKey | interface | Models.ts | adapted: merged into Verdocs.Models.AccessKey (Type = email, RecipientName populated) | ported: verdocs.models.EmailAccessKey |
 | IEntitlement | interface | Models.ts | ported: Verdocs.Models.Entitlement | ported: verdocs.models.Entitlement |
@@ -326,9 +401,9 @@ Total public symbols: 570
 | IEnvelopeFieldOptions | interface | Models.ts | ported: Verdocs.Models.EnvelopeFieldOptions | ported: verdocs.models.EnvelopeFieldOptions |
 | IEnvelopeFieldSettings | interface | Models.ts | ported: Verdocs.Models.EnvelopeFieldSettings | ported: verdocs.models.EnvelopeFieldSettings |
 | IEnvelopeHistory | interface | Models.ts | ported: Verdocs.Models.EnvelopeHistory | ported: verdocs.models.EnvelopeHistory |
-| IFieldNumberFormat | interface | Models.ts | pending | pending |
-| IFieldTextFit | interface | Models.ts | pending | pending |
-| IFieldValidation | interface | Models.ts | pending | pending |
+| IFieldNumberFormat | interface | Models.ts | ported: Verdocs.Models.FieldNumberFormat | ported: verdocs.models.FieldNumberFormat |
+| IFieldTextFit | interface | Models.ts | ported: Verdocs.Models.FieldTextFit | ported: verdocs.models.FieldTextFit |
+| IFieldValidation | interface | Models.ts | ported: Verdocs.Models.FieldValidation | ported: verdocs.models.FieldValidation |
 | IGroup | interface | Models.ts | ported: Verdocs.Models.Group | ported: verdocs.models.Group |
 | IGroupProfile | interface | Models.ts | ported: Verdocs.Models.GroupProfile | ported: verdocs.models.GroupProfile |
 | IInAppAccessKey | interface | Models.ts | adapted: merged into Verdocs.Models.AccessKey (Type = in_app, RecipientName populated) | ported: verdocs.models.InAppAccessKey |
@@ -341,32 +416,32 @@ Total public symbols: 570
 | IOAuth2App | interface | Models.ts | ported: Verdocs.Models.OAuth2App | ported: verdocs.models.OAuth2App |
 | IOrganization | interface | Models.ts | ported: Verdocs.Models.Organization (api_key synthetic field typed as Verdocs.Models.OrganizationApiKey) | ported: verdocs.models.Organization (api_key helper model: OrganizationApiKey) |
 | IOrganizationInvitation | interface | Models.ts | ported: Verdocs.Models.OrganizationInvitation | ported: verdocs.models.OrganizationInvitation |
-| IPaymentFieldConfig | interface | Models.ts | pending | pending |
+| IPaymentFieldConfig | interface | Models.ts | ported: Verdocs.Models.PaymentFieldConfig | ported: verdocs.models.PaymentFieldConfig |
 | IPendingWebhook | interface | Models.ts | ported: Verdocs.Models.PendingWebhook | ported: verdocs.models.PendingWebhook |
 | IPipelineSettings | interface | Models.ts | ported: Verdocs.Models.PipelineSettings | ported: verdocs.models.PipelineSettings (flags default False; the wire sends a partial object) |
 | IProfile | interface | Models.ts | ported: Verdocs.Models.Profile | ported: verdocs.models.Profile |
-| IRadioFieldConfig | interface | Models.ts | pending | pending |
+| IRadioFieldConfig | interface | Models.ts | ported: Verdocs.Models.RadioFieldConfig | ported: verdocs.models.RadioFieldConfig |
 | IRecipient | interface | Models.ts | ported: Verdocs.Models.Recipient | ported: verdocs.models.Recipient |
 | IRole | interface | Models.ts | ported: Verdocs.Models.Role | ported: verdocs.models.Role |
 | ISignature | interface | Models.ts | ported: Verdocs.Models.Signature | ported: verdocs.models.Signature |
-| ISignatureFieldConfig | interface | Models.ts | pending | pending |
-| ISignatureStamp | interface | Models.ts | pending | pending |
+| ISignatureFieldConfig | interface | Models.ts | ported: Verdocs.Models.SignatureFieldConfig (covers signature and initial) | ported: verdocs.models.SignatureFieldConfig (stamp as SignatureStamp) |
+| ISignatureStamp | interface | Models.ts | ported: Verdocs.Models.SignatureStamp | ported: verdocs.models.SignatureStamp |
 | ISMSAccessKey | interface | Models.ts | adapted: merged into Verdocs.Models.AccessKey (Type = sms, RecipientName populated) | ported: verdocs.models.SMSAccessKey |
 | ITemplate | interface | Models.ts | ported: Verdocs.Models.Template | ported: verdocs.models.Template |
 | ITemplateDocument | interface | Models.ts | ported: Verdocs.Models.TemplateDocument (page_sizes kept loose per weekend finding 4) | ported: verdocs.models.TemplateDocument (page_sizes raw per weekend finding 4) |
 | ITemplateField | interface | Models.ts | ported: Verdocs.Models.TemplateField | ported: verdocs.models.TemplateField |
 | ITemplateFieldSetting | interface | Models.ts | ported: Verdocs.Models.TemplateFieldSetting (index signature covered by JsonExtensionData) | ported: verdocs.models.TemplateFieldSetting (open index signature covered by extra=allow) |
-| ITextFieldConfig | interface | Models.ts | pending | pending |
+| ITextFieldConfig | interface | Models.ts | ported: Verdocs.Models.TextFieldConfig (covers textbox and textarea) | ported: verdocs.models.TextFieldConfig |
 | ITextFieldSetting | interface | Models.ts | ported: Verdocs.Models.TextFieldSetting | ported: verdocs.models.TextFieldSetting |
-| ITimestampFieldConfig | interface | Models.ts | pending | pending |
+| ITimestampFieldConfig | interface | Models.ts | ported: Verdocs.Models.TimestampFieldConfig | ported: verdocs.models.TimestampFieldConfig |
 | IUser | interface | Models.ts | ported: Verdocs.Models.User (HasPassword, PasswordChangedAt, SignInProviders, and Mfa typed as Verdocs.Models.UserMfa; all four nullable and omitted when null because only GET /v2/users/me sends them, embedded user records in the members list do not) | ported: verdocs.models.User; has_password, password_changed_at, sign_in_providers, and mfa (verdocs.models.UserMFA) are optional with None defaults so user records joined onto other payloads still parse if they omit them |
-| IUserPreferences | interface | Models.ts | pending | pending |
+| IUserPreferences | interface | Models.ts | ported: Verdocs.Models.UserPreferences (unknown keys in AdditionalData) | ported: verdocs.models.UserPreferences (unknown keys kept in model_extra) |
 | IWebhook | interface | Models.ts | ported: Verdocs.Models.Webhook | ported: verdocs.models.Webhook |
 | IWebhookEvents | type | Models.ts | adapted: IReadOnlyDictionary<string, bool> (Verdocs.Models.Webhook.Events); key constants in Verdocs.Models.WebhookEvent | adapted: verdocs.models.WebhookEvents (dict[str, bool]; keys stay open so new events parse) |
 | TAccessKey | type | Models.ts | adapted: Verdocs.Models.AccessKey, one record for all four variants with Type discriminating; type constants in Verdocs.Models.AccessKeyType | ported: verdocs.models.AccessKey (discriminated union on type) |
 | TDomainStatus | type | Models.ts | adapted: string + Verdocs.Models.DomainStatus constants | ported: verdocs.models.DomainStatus (Literal) |
 | TEmailDomainStatus | type | Models.ts | adapted: string + Verdocs.Models.EmailDomainStatus constants | ported: verdocs.models.EmailDomainStatus (Literal) |
-| TFieldConfig | type | Models.ts | pending | pending |
+| TFieldConfig | type | Models.ts | adapted: open base record Verdocs.Models.FieldConfig with a converter that reads each type into its sealed subtype record; unknown types fall back to the base record with AdditionalData | ported: verdocs.models.FieldConfig (discriminated on type; field models accept FieldConfig | dict so a config type the SDK doesn't know yet stays a dict) |
 | TOrganizationUsage | type | Models.ts | adapted: IReadOnlyDictionary<string, IReadOnlyDictionary<string, long>> at call sites; usage-type constants in Verdocs.Models.UsageType | ported: verdocs.models.OrganizationUsage (dict[str, dict[str, int]]) |
 | TSignInProvider | type | Models.ts | adapted: string + Verdocs.Models.SignInProvider constants (Google, Apple, Github, Microsoft) | ported: verdocs.models.SignInProvider (Literal); User.sign_in_providers is typed list[str] per the response-model convention, with the Literal named as the known values |
 | TEnvironment | type | VerdocsEndpoint.ts | skipped: the C# endpoint takes BaseUrl directly instead of an environment name (docs/standards/csharp.md, VerdocsEndpoint section) | skipped: browser-origin beta autodetection; base_url covers environment targeting, see _endpoint.py docstring |
@@ -445,10 +520,10 @@ Total public symbols: 570
 | userCanUpdateTemplate | const | Templates/Permissions.ts | ported: Verdocs.Helpers.TemplatePermissions.UserCanUpdateTemplate | ported: verdocs.permissions.user_can_update_template |
 | userHasSharedTemplate | const | Templates/Permissions.ts | ported: Verdocs.Helpers.TemplatePermissions.UserHasSharedTemplate | ported: verdocs.permissions.user_has_shared_template |
 | userIsTemplateCreator | const | Templates/Permissions.ts | ported: Verdocs.Helpers.TemplatePermissions.UserIsTemplateCreator | ported: verdocs.permissions.user_is_template_creator |
-| arrangeTemplateRoles | const | Templates/Roles.ts | pending | pending |
+| arrangeTemplateRoles | const | Templates/Roles.ts | ported: endpoint.TemplateRoles.ArrangeAsync | ported: endpoint.template_roles.arrange(template_id, roles: list[RolePosition]) -> list[Role] |
 | createTemplateRole | const | Templates/Roles.ts | adapted: endpoint.TemplateRoles.CreateAsync (dedicated CreateRoleRequest instead of the IRole wire model so unset fields stay off the wire; template_id rides the path only; message kept for js-sdk parity but the server schema strips it) | ported: endpoint.template_roles.create (params typed RoleCreateParams mirroring the server CreateRoleSchema instead of the full IRole; message is stripped server-side and left untyped) |
 | deleteTemplateRole | const | Templates/Roles.ts | ported: endpoint.TemplateRoles.DeleteAsync (returns void; the response has no consumer) | ported: endpoint.template_roles.delete (returns None; server sends {status: "OK"}) |
-| renumberRoles | const | Templates/Roles.ts | pending | pending |
+| renumberRoles | const | Templates/Roles.ts | ported: static Verdocs.Resources.TemplateRoles.Renumber (returns copies via with; input untouched) | ported: verdocs.renumber_roles(roles, first=()) (returns renumbered model copies) |
 | updateTemplateRole | const | Templates/Roles.ts | adapted: endpoint.TemplateRoles.UpdateAsync (dedicated UpdateRoleRequest; role name URL-encoded into the path) | ported: endpoint.template_roles.update (RoleUpdateParams; the kba_method the js-sdk doc comment advertises is not consumed by the deployed update schema) |
 | createTemplateDocument | const | Templates/TemplateDocuments.ts | ported: endpoint.TemplateDocuments.CreateAsync (multipart per WIRE-NOTES: one file part named file plus template_id text part; the js-sdk @api doc tag claims another path but the code path is right; onUploadProgress callback dropped) | ported: endpoint.template_documents.create (POST /v2/template-documents per the code; the @api doc tag path is wrong; onUploadProgress skipped as in templates.create) |
 | deleteTemplateDocument | const | Templates/TemplateDocuments.ts | ported: endpoint.TemplateDocuments.DeleteAsync (returns the remaining deep Template as the js-sdk code and the server do; the js-sdk doc tag claiming a string is wrong) | ported: endpoint.template_documents.delete (returns the remaining deep Template; the js-sdk doc tag's string claim is wrong) |
@@ -459,16 +534,16 @@ Total public symbols: 570
 | getTemplateDocumentPageDisplayUri | const | Templates/TemplateDocuments.ts | ported: endpoint.TemplateDocuments.GetPageDisplayUriAsync (variant stays a string parameter, original or tagged; returns the bare URL string) | ported: endpoint.template_documents.get_page_display_uri (page also accepts the literal "thumb" per the server schema; per-call 20s timeout skipped) |
 | getTemplateDocumentPreviewLink | const | Templates/TemplateDocuments.ts | adapted: endpoint.TemplateDocuments.GetPreviewLinkAsync (unused envelopeId parameter dropped; still fetches /v2/envelope-documents as the js-sdk code does, wrong route family for a template document, anomaly doc-commented and reported) | ported: endpoint.template_documents.get_preview_link (mirrors the js-sdk's envelope-documents path for a template document, wire truth is code; anomaly doc-commented; unused envelope_id parameter dropped) |
 | getTemplateDocumentThumbnail | const | Templates/TemplateDocuments.ts | ported: endpoint.TemplateDocuments.GetThumbnailAsync (dead on deployed API, the legacy route does not exist and 404s, doc-commented; the page-image route with page thumb is the working equivalent, not wrapped yet to keep js-sdk parity) | ported: endpoint.template_documents.get_thumbnail (dead on deployed API, no such route, doc-commented; get_page_display_uri(id, "thumb") is the working call) |
-| updateTemplateDocument | const | Templates/TemplateDocuments.ts | pending | pending |
+| updateTemplateDocument | const | Templates/TemplateDocuments.ts | ported: endpoint.TemplateDocuments.UpdateAsync | ported: endpoint.template_documents.update(document_id, TemplateDocumentUpdateParams) -> Template |
 | createTemplate | const | Templates/Templates.ts | ported: endpoint.Templates.CreateAsync (JSON overload plus a multipart overload taking TemplateFileUpload parts, all file parts named documents with string text parts name/description/visibility/sender per WIRE-NOTES; the js-sdk multipart encoding of roles/fields is broken on the wire and was not mirrored, the multipart overload rejects requests carrying roles/documents/reminders; onUploadProgress callback dropped, HttpClient exposes no equivalent) | ported: endpoint.templates.create (multipart rebuilt per WIRE-NOTES: repeatable file parts named documents, string text parts only (name/description/visibility/sender), ValueError on fields that cannot ride; the js-sdk's broken roles/fields form encoding is not mirrored; onUploadProgress and the per-call 120s timeout skipped: httpx has no sync upload-progress hook and timeouts are endpoint-level) |
-| createTemplateAnalysis | const | Templates/Templates.ts | pending | pending |
+| createTemplateAnalysis | const | Templates/Templates.ts | ported: endpoint.Templates.CreateAnalysisAsync | ported: endpoint.templates.create_analysis(template_id) -> TemplateAnalysis |
 | createTemplateFromSharepoint | const | Templates/Templates.ts | ported: endpoint.Templates.CreateFromSharepointAsync (dead on deployed API, no handler exists, doc-commented) | ported: endpoint.templates.create_from_sharepoint (dead on deployed API, no handler, doc-commented; kept out of examples) |
 | deleteTemplate | const | Templates/Templates.ts | ported: endpoint.Templates.DeleteAsync (returns void; the bare success string has no consumer) | ported: endpoint.templates.delete (returns None; the server sends a success string nothing consumes) |
 | duplicateTemplate | const | Templates/Templates.ts | ported: endpoint.Templates.DuplicateAsync | ported: endpoint.templates.duplicate |
 | getTemplate | const | Templates/Templates.ts | ported: endpoint.Templates.GetAsync | ported: endpoint.templates.get (adapted: the js-sdk's client-side legacy upgrade shims are dropped; responses are returned exactly as the API sends them) |
-| getTemplateAnalyses | const | Templates/Templates.ts | pending | pending |
-| getTemplateAnalysis | const | Templates/Templates.ts | pending | pending |
-| getTemplateDataContract | const | Templates/Templates.ts | pending | pending |
+| getTemplateAnalyses | const | Templates/Templates.ts | ported: endpoint.Templates.ListAnalysesAsync | ported: endpoint.templates.list_analyses(template_id) -> list[TemplateAnalysis] |
+| getTemplateAnalysis | const | Templates/Templates.ts | ported: endpoint.Templates.GetAnalysisAsync | ported: endpoint.templates.get_analysis(template_id, analysis_id) -> TemplateAnalysis |
+| getTemplateDataContract | const | Templates/Templates.ts | ported: endpoint.Templates.GetDataContractAsync (json_schema as JsonElement) | ported: endpoint.templates.get_data_contract(template_id) -> DataContract |
 | getTemplates | const | Templates/Templates.ts | ported: endpoint.Templates.ListAsync | ported: endpoint.templates.list |
 | IDocumentFromData | interface | Templates/Templates.ts | adapted: Verdocs.Models.TemplateDocumentSource (merged with IDocumentFromUri; see that row) | ported: verdocs.models.templates.DocumentFromData (adds optional mime, which the server schema accepts) |
 | IDocumentFromUri | interface | Templates/Templates.ts | adapted: Verdocs.Models.TemplateDocumentSource (merged with IDocumentFromData because C# has no union types; set exactly one of Uri or Data; optional Mime added per WIRE-NOTES) | ported: verdocs.models.templates.DocumentFromUri (adds optional mime, which the server schema accepts) |
@@ -476,28 +551,28 @@ Total public symbols: 570
 | ITemplateCreateFromSharepointParams | interface | Templates/Templates.ts | ported: Verdocs.Models.CreateTemplateFromSharepointRequest (camelCase wire names siteId/itemId/oboToken preserved via JsonPropertyName) | ported: verdocs.models.templates.TemplateCreateFromSharepointParams (camelCase wire keys kept; feeds a dead endpoint, doc-commented) |
 | ITemplateCreateParams | interface | Templates/Templates.ts | adapted: Verdocs.Models.CreateTemplateRequest (fields omitted: the server validates a create-time fields array but discards it; is_personal/is_public omitted: stripped by the server schema; browser File documents become the TemplateFileUpload multipart overload; reminders always serialized because explicit null disables them, and are milliseconds despite js-sdk doc comments) | ported: verdocs.models.TemplateCreateParams (adapted: File-object documents become the files argument to create(); is_personal/is_public dropped, deprecated and stripped by the server schema; fields omitted, dead server-side, use endpoint.template_fields; roles typed as RoleCreateParams; reminders documented in milliseconds per the deployed validator) |
 | ITemplateSortBy | type | Templates/Templates.ts | adapted: Verdocs.Models.TemplateSortBy request-side enum (seed, unchanged; same value set as BaseTypes.ts#TSortTemplateBy) | ported: verdocs.models.TemplateSortBy (one alias covers this and BaseTypes.TSortTemplateBy; identical value sets) |
-| sendTemplateFeedback | const | Templates/Templates.ts | pending | pending |
+| sendTemplateFeedback | const | Templates/Templates.ts | ported: endpoint.Templates.SendFeedbackAsync | ported: endpoint.templates.send_feedback(template_id, TemplateFeedbackParams) -> None |
 | toggleTemplateStar | const | Templates/Templates.ts | ported: endpoint.Templates.ToggleStarAsync (dead on deployed API, doc-commented: js-sdk POSTs a nonexistent path and the server's own star route is a GET whose handler cannot be satisfied; retirement pending) | ported: endpoint.templates.toggle_star (dead on deployed API: js-sdk posts a nonexistent path and the server's own star route is an unsatisfiable GET; doc-commented, excluded from conformance) |
 | TTemplateVisibilityFilter | type | Templates/Templates.ts | ported: Verdocs.Models.TemplateVisibilityFilter request-side enum (seed, unchanged) | ported: verdocs.models.TemplateVisibilityFilter |
 | updateTemplate | const | Templates/Templates.ts | adapted: endpoint.Templates.UpdateAsync (dedicated UpdateTemplateRequest limited to what the server update schema accepts; the roles/fields/documents members of the js-sdk Partial type are stripped server-side; reminders always serialized, milliseconds, and the server rewrites reminder settings on every update) | ported: endpoint.templates.update (params typed as TemplateUpdateParams, the server-consumed subset, rather than Partial<ITemplateCreateParams>) |
-| IDataContract | interface | Templates/Types.ts | pending | pending |
-| IDataContractKey | interface | Templates/Types.ts | pending | pending |
-| IDataContractOption | interface | Templates/Types.ts | pending | pending |
-| IRolePosition | interface | Templates/Types.ts | pending | pending |
+| IDataContract | interface | Templates/Types.ts | ported: Verdocs.Models.DataContract | ported: verdocs.models.DataContract |
+| IDataContractKey | interface | Templates/Types.ts | ported: Verdocs.Models.DataContractKey | ported: verdocs.models.DataContractKey |
+| IDataContractOption | interface | Templates/Types.ts | ported: Verdocs.Models.DataContractOption | ported: verdocs.models.DataContractOption |
+| IRolePosition | interface | Templates/Types.ts | ported: Verdocs.Models.RolePosition | ported: verdocs.models.RolePosition |
 | IStar | interface | Templates/Types.ts | ported: Verdocs.Models.Star | ported: verdocs.models.templates.Star |
 | ITag | interface | Templates/Types.ts | ported: Verdocs.Models.Tag | ported: verdocs.models.templates.Tag |
-| ITemplateAnalysis | interface | Templates/Types.ts | pending | pending |
-| ITemplateAnalysisField | interface | Templates/Types.ts | pending | pending |
-| ITemplateAnalysisGroup | interface | Templates/Types.ts | pending | pending |
-| ITemplateAnalysisPage | interface | Templates/Types.ts | pending | pending |
-| ITemplateAnalysisPlacement | interface | Templates/Types.ts | pending | pending |
-| ITemplateAnalysisRule | interface | Templates/Types.ts | pending | pending |
-| ITemplateFeedbackRequest | interface | Templates/Types.ts | pending | pending |
-| ITemplateFieldRequest | interface | Templates/Types.ts | pending | pending |
+| ITemplateAnalysis | interface | Templates/Types.ts | ported: Verdocs.Models.TemplateAnalysis (result as Verdocs.Models.TemplateAnalysisResult, usage as Verdocs.Models.TemplateAnalysisUsage) | ported: verdocs.models.TemplateAnalysis (result as TemplateAnalysisResult, usage as TemplateAnalysisUsage) |
+| ITemplateAnalysisField | interface | Templates/Types.ts | ported: Verdocs.Models.TemplateAnalysisField | ported: verdocs.models.TemplateAnalysisField |
+| ITemplateAnalysisGroup | interface | Templates/Types.ts | ported: Verdocs.Models.TemplateAnalysisGroup (members as Verdocs.Models.TemplateAnalysisGroupMember) | ported: verdocs.models.TemplateAnalysisGroup (members as TemplateAnalysisGroupMember) |
+| ITemplateAnalysisPage | interface | Templates/Types.ts | ported: Verdocs.Models.TemplateAnalysisPage | ported: verdocs.models.TemplateAnalysisPage |
+| ITemplateAnalysisPlacement | interface | Templates/Types.ts | ported: Verdocs.Models.TemplateAnalysisPlacement | ported: verdocs.models.TemplateAnalysisPlacement |
+| ITemplateAnalysisRule | interface | Templates/Types.ts | ported: Verdocs.Models.TemplateAnalysisRule | ported: verdocs.models.TemplateAnalysisRule |
+| ITemplateFeedbackRequest | interface | Templates/Types.ts | ported: Verdocs.Models.TemplateFeedbackRequest | ported: verdocs.models.TemplateFeedbackParams |
+| ITemplateFieldRequest | interface | Templates/Types.ts | adapted: merged into Verdocs.Models.CreateFieldRequest and Verdocs.Models.UpdateFieldRequest (DataKey and Config added; Default stays string) | ported: verdocs.models.FieldCreateParams and FieldUpdateParams (gained data_key, config, and the FieldDefault default) |
 | ITemplateSearchResult | interface | Templates/Types.ts | ported: Verdocs.Models.TemplateSearchResult | ported: verdocs.models.templates.TemplateSearchResult |
 | ITemplateTag | interface | Templates/Types.ts | ported: Verdocs.Models.TemplateTag | ported: verdocs.models.templates.TemplateTag |
-| TDataKeyType | type | Templates/Types.ts | pending | pending |
-| TTemplateAnalysisStatus | type | Templates/Types.ts | pending | pending |
+| TDataKeyType | type | Templates/Types.ts | adapted: string + Verdocs.Models.DataKeyType constants | ported: verdocs.models.DataKeyType (Literal alias) |
+| TTemplateAnalysisStatus | type | Templates/Types.ts | adapted: string + Verdocs.Models.TemplateAnalysisStatus constants | ported: verdocs.models.TemplateAnalysisStatus (Literal alias) |
 | getValidators | const | Templates/Validators.ts | ported: Verdocs.Helpers.Validators.GetValidators | ported: verdocs.validators.get_validators |
 | isValidEmail | const | Templates/Validators.ts | ported: Verdocs.Helpers.Validators.IsValidEmail | ported: verdocs.validators.is_valid_email |
 | isValidInput | const | Templates/Validators.ts | ported: Verdocs.Helpers.Validators.IsValidInput (patterns ported verbatim, compiled with RegexOptions.ECMAScript so \d and \b keep their ASCII JavaScript semantics) | ported: verdocs.validators.is_valid_input |
@@ -534,7 +609,7 @@ Total public symbols: 570
 | resendVerification | const | Users/Auth.ts | adapted: endpoint.Auth.ResendVerificationAsync (returns Task: the deployed handler answers {status: "OK"}, not the js-sdk's claimed {result: "done"}, and it carries nothing actionable; the js-sdk's per-call accessToken override is dropped because our transport applies the endpoint token, so callers SetToken the partial-session token first, doc-commented) | adapted: endpoint.auth.resend_verification(access_token=None) -> None; the optional per-call bearer override is kept from the js-sdk; the deployed body is a constant {status:'OK'} (js-sdk's {result:'done'} claim is stale) so we return None like other constant-body calls |
 | resetPassword | const | Users/Auth.ts | ported: endpoint.Auth.ResetPasswordAsync (response typed Status/Message per the deployed handler and Types.ts IResetPasswordResponse; the js-sdk function's inline {success: boolean} annotation does not match the deployed API) | ported: endpoint.auth.reset_password(email=, code=None, new_password=None) -> ResetPasswordResponse; the deployed body is {status:'OK'} plus an optional message, not the {success} the js-sdk code generic claims (verified against the API handler 2026-07-13) |
 | TAuthenticationRequest | type | Users/Auth.ts | adapted: C# has no union types; Verdocs.Models.AuthenticateRequest is the polymorphic base (grant_type discriminator) with one sealed record per grant: PasswordGrantRequest, ClientCredentialsRequest, RefreshTokenGrantRequest, AuthorizationCodeRequest, MfaOtpGrantRequest, MfaRecoveryCodeGrantRequest, LoginCodeGrantRequest | ported: verdocs.models.AuthenticationRequest, a union of the seven grant request models |
-| updateMyPreferences | const | Users/Auth.ts | pending | pending |
+| updateMyPreferences | const | Users/Auth.ts | ported: endpoint.Users.UpdateMyPreferencesAsync | ported: endpoint.users.update_preferences(UserPreferencesUpdateParams) -> UserPreferences (an explicit None removes a key) |
 | verifyEmail | const | Users/Auth.ts | ported: endpoint.Auth.VerifyEmailAsync (weekend finding 1: the deployed route is behind requireAuth and needs the partial-session bearer from signup; the js-sdk doc comment claiming unauthenticated use is wrong; the real requirement is doc-commented) | ported: endpoint.auth.verify_email(email=, token=) -> AuthenticateResponse; weekend finding 1 honored: the docstring requires the signup partial-session bearer via set_token (the js-sdk doc comment claiming unauthenticated verification is wrong as deployed) |
 | disableMFA | const | Users/MFA.ts | ported: endpoint.Mfa.DisableMfaAsync(code) (returns Task; DELETE /v2/users/mfa with a JSON body {code}, matching the js-sdk's axios delete with data) | ported: endpoint.mfa.disable(code) -> None; sends {code} as the JSON body of the DELETE, matching the js-sdk's axios data option; the constant status body is not surfaced |
 | enrollMFA | const | Users/MFA.ts | ported: endpoint.Mfa.EnrollMfaAsync -> Verdocs.Models.MfaEnrollment | ported: endpoint.mfa.enroll() -> MFAEnrollment |
@@ -549,7 +624,7 @@ Total public symbols: 570
 | switchProfile | const | Users/Profiles.ts | ported: endpoint.Profiles.SwitchAsync (returns tokens; the caller applies them via SetToken; the js-sdk does not auto-apply either) | ported: endpoint.profiles.switch -> AuthenticateResponse; the js-sdk does not auto-apply the returned tokens and neither do we: the caller calls set_token, matching the authenticate pattern |
 | updateProfile | const | Users/Profiles.ts | ported: endpoint.Profiles.UpdateAsync (the deployed API parses two strict schemas by target: own profile takes first_name/last_name/phone/timezone/locale, admin-on-member takes first_name/last_name/email/phone/roles/permissions; unset properties stay off the wire so each path validates; doc-commented on UpdateProfileRequest) | ported: endpoint.profiles.update(profile_id, UpdateProfileRequest) -> Profile; the body dumps exclude_unset+exclude_none because both deployed schemas are strict and reject nulls |
 | updateProfilePhoto | const | Users/Profiles.ts | adapted: endpoint.Profiles.UpdatePhotoAsync (native Stream plus fileName and contentType; multipart file part named picture per WIRE-NOTES; onUploadProgress and the js-sdk per-call 120s timeout skipped: no progress hook in HttpClient and timeouts are endpoint-level) | adapted: endpoint.profiles.update_photo(profile_id, picture) -> Profile; multipart part name 'picture' per WIRE-NOTES; picture accepts a path, bytes, a binary file-like, or an httpx (filename, content[, content_type]) tuple; the js-sdk onUploadProgress callback is axios/browser-only and is dropped; the js-sdk's 120s upload timeout is mirrored |
-| endCurrentSession | const | Users/Sessions.ts | pending | pending |
+| endCurrentSession | const | Users/Sessions.ts | ported: endpoint.Sessions.EndCurrentSessionAsync | ported: endpoint.sessions.end_current() -> EndSessionResponse |
 | getSessions | const | Users/Sessions.ts | ported: endpoint.Sessions.GetSessionsAsync -> IReadOnlyList<Verdocs.Models.UserLoginSession> | ported: endpoint.sessions.list() -> list[UserLoginSession] |
 | revokeOtherSessions | const | Users/Sessions.ts | ported: endpoint.Sessions.RevokeOtherSessionsAsync -> Verdocs.Models.RevokeSessionsResponse | ported: endpoint.sessions.revoke_others() -> RevokeSessionsResponse |
 | revokeSession | const | Users/Sessions.ts | ported: endpoint.Sessions.RevokeSessionAsync(sessionId) (returns Task) | ported: endpoint.sessions.revoke(session_id) -> None; the constant status body is not surfaced |
@@ -557,7 +632,7 @@ Total public symbols: 570
 | IChangePasswordRequest | interface | Users/Types.ts | ported: Verdocs.Models.ChangePasswordRequest | ported: models.users.ChangePasswordRequest; auth.change_password builds its body through it |
 | IChangePasswordResponse | interface | Users/Types.ts | ported: Verdocs.Models.ChangePasswordResponse (Status typed string with the RequestStatus constants; Message nullable because the deployed handler omits it on success) | ported: models.users.ChangePasswordResponse; message is optional because the deployed success response carries none |
 | ICreateProfileRequest | interface | Users/Types.ts | ported: Verdocs.Models.CreateProfileRequest (Phone optional per the deployed CreateProfileSchema; the js-sdk type marks it required) | ported: models.users.CreateProfileRequest; phone is optional here because the deployed schema makes it optional (the js-sdk requires it; drift noted in a comment) |
-| IEndSessionResponse | interface | Users/Types.ts | pending | pending |
+| IEndSessionResponse | interface | Users/Types.ts | ported: Verdocs.Models.EndSessionResponse | ported: verdocs.models.EndSessionResponse |
 | IMFABackupCodes | interface | Users/Types.ts | ported: Verdocs.Models.MfaBackupCodes | ported: verdocs.models.MFABackupCodes |
 | IMFAEnrollment | interface | Users/Types.ts | ported: Verdocs.Models.MfaEnrollment | ported: verdocs.models.MFAEnrollment (expires_at as datetime) |
 | IMFAStatus | interface | Users/Types.ts | ported: Verdocs.Models.MfaStatus | ported: verdocs.models.MFAStatus (enrolled_at as datetime | None) |
@@ -566,7 +641,7 @@ Total public symbols: 570
 | IRevokeSessionsResponse | interface | Users/Types.ts | ported: Verdocs.Models.RevokeSessionsResponse | ported: verdocs.models.RevokeSessionsResponse |
 | ISocialProviders | interface | Users/Types.ts | ported: Verdocs.Models.SocialProviders | ported: verdocs.models.SocialProviders |
 | IUpdateProfileRequest | interface | Users/Types.ts | ported: Verdocs.Models.UpdateProfileRequest (permissions and roles typed as string lists; their vocabularies belong to the Sessions/Permissions.ts helpers slice; per-path field acceptance doc-commented) | ported: models.users.UpdateProfileRequest; permissions/roles are typed with the sessions Permission/ProfileRole literals; the docstring documents the deployed self-vs-admin strict-schema split (self updates reject permissions/roles, admin updates of others reject timezone/locale) |
-| IUpdateUserPreferencesRequest | interface | Users/Types.ts | pending | pending |
+| IUpdateUserPreferencesRequest | interface | Users/Types.ts | adapted: Verdocs.Models.UpdateUserPreferencesRequest; keys beyond template_builder and high_contrast go in the Other dictionary, where a null value removes the key | ported: verdocs.models.UserPreferencesUpdateParams (extra keys allowed) |
 | IUserLoginSession | interface | Users/Types.ts | ported: Verdocs.Models.UserLoginSession (the masked-IP and no-full-User-Agent notes carried into the XML docs) | ported: verdocs.models.UserLoginSession (created_at/last_seen_at as datetime; source stays an open string; the User-Agent, location, and masked-IP notes are carried as field comments) |
 | IVerifyEmailRequest | interface | Users/Types.ts | ported: Verdocs.Models.VerifyEmailRequest | ported: models.users.VerifyEmailRequest |
 | TMFAType | type | Users/Types.ts | adapted: string + Verdocs.Models.MfaType constants (Totp) | ported: verdocs.models.MFAType (Literal); MFAStatus.type is typed str per the response-model convention, with the Literal named as the known values |

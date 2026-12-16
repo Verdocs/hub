@@ -367,6 +367,195 @@ public sealed class Recipients
     }
 
     /// <summary>
+    /// Asks for a fresh signing link when the one a signer followed has expired. An expired
+    /// link makes <see cref="StartSigningSessionAsync"/> fail with a 410 whose error is
+    /// invite_expired; this call then sends the recipient a new link, provided they're still
+    /// eligible (not declined, the envelope still active, and so on). It's rate-limited to once
+    /// a minute: a 429 carries retry_after in seconds, and an ineligible caller gets a 400. Both
+    /// surface as <see cref="VerdocsApiException"/> with the body in ResponseBody.
+    ///
+    /// <example>
+    /// <code>
+    /// await endpoint.Recipients.RequestFreshSigningLinkAsync(envelopeId, roleName, key);
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="envelopeId">The envelope to operate on.</param>
+    /// <param name="roleName">The role requesting the link.</param>
+    /// <param name="key">The access key from the link the signer followed. It may be expired.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>A task that completes when the new link is on its way.</returns>
+    /// <exception cref="VerdocsApiException">The call failed, for example because of the rate limit (429) or an ineligible recipient (400).</exception>
+    /// <sdkOperation>recipient.requestFreshSigningLink</sdkOperation>
+    /// <sdkGroup>Recipient</sdkGroup>
+    /// <sdkPage>Endpoints</sdkPage>
+    public Task RequestFreshSigningLinkAsync(string envelopeId, string roleName, string key, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(envelopeId);
+        ArgumentException.ThrowIfNullOrEmpty(roleName);
+        ArgumentException.ThrowIfNullOrEmpty(key);
+        return _endpoint.SendVoidAsync(
+            HttpMethod.Post,
+            "/v2/sign/unauth/" + Uri.EscapeDataString(envelopeId)
+                + "/" + Uri.EscapeDataString(roleName)
+                + "/" + Uri.EscapeDataString(key)
+                + "/fresh-link",
+            null,
+            cancellationToken);
+    }
+
+    /// <summary>
+    /// Starts a QES signing session for a qualified recipient (a signing session). It belongs
+    /// after the fill phase: a QES is only valid once every recipient has signed and submitted
+    /// their Verdocs fields, so check <see cref="GetQesStateAsync"/> first. This is rejected
+    /// unless the signer's state is ready or in_progress. eID Easy sends the signer back to the
+    /// return URL (or their signing link) with qes_result set; a signed result still needs
+    /// <see cref="GetQesStateAsync"/> to confirm the signature.
+    ///
+    /// <example>
+    /// <code>
+    /// var session = await signingEndpoint.Recipients.StartQesSessionAsync(new StartQesSessionRequest
+    /// {
+    ///     ReturnUrl = Recipients.GetQesReturnUrl(new Uri(currentPageUrl)).ToString(),
+    /// });
+    /// // Send the signer's whole window to session.SigningPageUrl.
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="request">Where to send the signer back to, or null for their signing link.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The eID Easy page to send the signer to.</returns>
+    /// <exception cref="VerdocsApiException">The call failed, for example because the signer isn't ready to sign yet.</exception>
+    /// <sdkOperation>recipient.startQesSession</sdkOperation>
+    /// <sdkGroup>Recipient</sdkGroup>
+    /// <sdkPage>Endpoints</sdkPage>
+    public Task<StartQesSessionResponse> StartQesSessionAsync(StartQesSessionRequest? request = null, CancellationToken cancellationToken = default)
+    {
+        return _endpoint.SendAsync<StartQesSessionResponse>(
+            HttpMethod.Post, "/v2/sign/qes/start", request ?? new StartQesSessionRequest(), cancellationToken);
+    }
+
+    /// <summary>
+    /// Gets where the signer (a signing session) stands in the envelope's QES phase. Poll this
+    /// after the signer submits, to see waiting become ready, and after they come back from eID
+    /// Easy, to see in_progress become signed once the signature is processed.
+    ///
+    /// <example>
+    /// <code>
+    /// var state = await signingEndpoint.Recipients.GetQesStateAsync();
+    /// if (state.QesState == QesState.Ready)
+    /// {
+    ///     // Offer the eID signing step.
+    /// }
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The signer's QES state, which is null for recipients who aren't qualified.</returns>
+    /// <exception cref="VerdocsApiException">The call failed.</exception>
+    /// <sdkOperation>recipient.getQesState</sdkOperation>
+    /// <sdkGroup>Recipient</sdkGroup>
+    /// <sdkPage>Endpoints</sdkPage>
+    public Task<QesStateResponse> GetQesStateAsync(CancellationToken cancellationToken = default)
+    {
+        return _endpoint.SendAsync<QesStateResponse>(HttpMethod.Get, "/v2/sign/qes/state", null, cancellationToken);
+    }
+
+    /// <summary>
+    /// The return URL to pass to <see cref="StartQesSessionAsync"/>: the given page without the
+    /// qes_result from an earlier attempt, so the signer lands back in the same session. The
+    /// js-sdk reads the browser's current address; here the caller passes the page's URL.
+    ///
+    /// <example>
+    /// <code>
+    /// var returnUrl = Recipients.GetQesReturnUrl(new Uri("https://example.com/sign?id=1&amp;qes_result=fail"));
+    /// // https://example.com/sign?id=1
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="pageUrl">The absolute URL of the signing page.</param>
+    /// <returns>The same URL with every qes_result query parameter removed.</returns>
+    /// <sdkOperation>recipient.getQesReturnUrl</sdkOperation>
+    /// <sdkGroup>Recipient</sdkGroup>
+    /// <sdkPage>Helpers</sdkPage>
+    public static Uri GetQesReturnUrl(Uri pageUrl)
+    {
+        ArgumentNullException.ThrowIfNull(pageUrl);
+        if (!pageUrl.IsAbsoluteUri)
+        {
+            throw new ArgumentException("The page URL must be absolute.", nameof(pageUrl));
+        }
+
+        var query = pageUrl.Query.TrimStart('?');
+        if (query.Length == 0)
+        {
+            return pageUrl;
+        }
+
+        // We drop only the qes_result pairs and keep every other pair exactly as written, so the
+        // rest of the page's query survives byte for byte.
+        var kept = query.Split('&').Where(pair => QueryKey(pair) != QesResultParameter).ToList();
+        return new UriBuilder(pageUrl) { Query = string.Join("&", kept) }.Uri;
+    }
+
+    /// <summary>
+    /// Reads the qes_result a signer came back from eID Easy with, and hands back the URL
+    /// without it so a reload doesn't act on it again (redirect the browser there). The js-sdk
+    /// reads and rewrites the browser's address bar; here the caller passes the URL the signer
+    /// arrived at. A signed result still needs <see cref="GetQesStateAsync"/> to confirm the
+    /// signature.
+    ///
+    /// <example>
+    /// <code>
+    /// var result = Recipients.ConsumeQesResult(requestUrl, out var cleanUrl);
+    /// if (result == QesResult.Signed)
+    /// {
+    ///     var state = await signingEndpoint.Recipients.GetQesStateAsync();
+    /// }
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="url">The absolute URL the signer arrived at.</param>
+    /// <param name="cleanUrl">The URL without qes_result, or the URL unchanged when it had none.</param>
+    /// <returns>The result (see <see cref="QesResult"/>), or null when there isn't one or it isn't a value we know.</returns>
+    /// <sdkOperation>recipient.consumeQesResult</sdkOperation>
+    /// <sdkGroup>Recipient</sdkGroup>
+    /// <sdkPage>Helpers</sdkPage>
+    public static string? ConsumeQesResult(Uri url, out Uri cleanUrl)
+    {
+        ArgumentNullException.ThrowIfNull(url);
+        cleanUrl = url;
+        var pair = url.IsAbsoluteUri
+            ? url.Query.TrimStart('?').Split('&').FirstOrDefault(candidate => QueryKey(candidate) == QesResultParameter)
+            : null;
+        if (pair is null)
+        {
+            return null;
+        }
+
+        var separator = pair.IndexOf('=', StringComparison.Ordinal);
+        var result = separator < 0 ? string.Empty : DecodeQueryPart(pair[(separator + 1)..]);
+        if (result.Length == 0)
+        {
+            return null;
+        }
+
+        cleanUrl = GetQesReturnUrl(url);
+        return result is QesResult.Signed or QesResult.Fail or QesResult.Cancel ? result : null;
+    }
+
+    private const string QesResultParameter = "qes_result";
+
+    private static string QueryKey(string pair)
+    {
+        var separator = pair.IndexOf('=', StringComparison.Ordinal);
+        return DecodeQueryPart(separator < 0 ? pair : pair[..separator]);
+    }
+
+    // Form encoding, as URLSearchParams reads it: "+" is a space.
+    private static string DecodeQueryPart(string part) => Uri.UnescapeDataString(part.Replace('+', ' '));
+
+    /// <summary>
     /// Delegates the recipient's signing responsibility to someone else. The envelope sender
     /// must have enabled delegation, and only the recipient may call this (a signing session).
     /// The original role is renamed to record the delegation and a new recipient with the same

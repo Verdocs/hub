@@ -11,7 +11,12 @@ from typing import Any
 import pytest
 
 from verdocs import Brand, NotFoundError
-from verdocs.models.organizations import BrandCreateParams, BrandEmailDomainAddParams, BrandUpdateParams
+from verdocs.models.organizations import (
+    BrandAppDomainAddParams,
+    BrandCreateParams,
+    BrandEmailDomainAddParams,
+    BrandUpdateParams,
+)
 from verdocs.resources.brands import AsyncBrands, Brands
 
 BRANDS_URL = "/v2/organizations/org-1234/brands"
@@ -249,3 +254,29 @@ async def test_async_email_domain_round_trip(async_endpoint, payloads, respx_moc
     assert removed.email_domain is None
     assert verify_route.called
     assert remove_route.called
+
+
+def test_app_domain_calls(endpoint, payloads, respx_mock, base_url):
+    add = respx_mock.post(f"{base_url}{BRANDS_URL}/brand-1234/app-domain").respond(200, json=brand_payload())
+    remove = respx_mock.delete(f"{base_url}{BRANDS_URL}/brand-1234/app-domain").respond(200, json=brand_payload())
+    verify = respx_mock.post(f"{base_url}{BRANDS_URL}/brand-1234/app-domain/verify").respond(200, json=brand_payload())
+
+    brands = Brands(endpoint)
+    assert isinstance(brands.add_app_domain("org-1234", "brand-1234", BrandAppDomainAddParams(subdomain="sign")), Brand)
+    brands.verify_app_domain("org-1234", "brand-1234")
+    brands.remove_app_domain("org-1234", "brand-1234")
+
+    assert payloads.request_json(add) == {"subdomain": "sign"}
+    assert verify.called
+    assert remove.called
+
+
+async def test_async_app_domain_calls(async_endpoint, payloads, respx_mock, base_url):
+    add = respx_mock.post(f"{base_url}{BRANDS_URL}/brand-1234/app-domain").respond(200, json=brand_payload())
+    respx_mock.post(f"{base_url}{BRANDS_URL}/brand-1234/app-domain/verify").respond(200, json=brand_payload())
+
+    brands = AsyncBrands(async_endpoint)
+    await brands.add_app_domain("org-1234", "brand-1234", BrandAppDomainAddParams(subdomain="sign"))
+    await brands.verify_app_domain("org-1234", "brand-1234")
+
+    assert payloads.request_json(add) == {"subdomain": "sign"}

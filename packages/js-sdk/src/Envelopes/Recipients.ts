@@ -290,6 +290,10 @@ const QES_RESULTS: TQesResult[] = ['signed', 'fail', 'cancel'];
  * attempt, so the signer lands back in the same session. Returns undefined outside a browser.
  *
  * @group Recipients
+ *
+ * @sdkOperation recipient.getQesReturnUrl
+ * @sdkGroup Recipient
+ * @sdkPage Helpers
  */
 export const getQesReturnUrl = () => {
   if (typeof globalThis.window === 'undefined') {
@@ -307,6 +311,10 @@ export const getQesReturnUrl = () => {
  * getQesState to confirm the signature.
  *
  * @group Recipients
+ *
+ * @sdkOperation recipient.consumeQesResult
+ * @sdkGroup Recipient
+ * @sdkPage Helpers
  */
 export const consumeQesResult = (): TQesResult | null => {
   if (typeof globalThis.window === 'undefined') {

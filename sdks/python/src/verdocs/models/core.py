@@ -240,6 +240,12 @@ class Organization(VerdocsModel):
     # Document-pipeline automation flags. The server sends a partial object, so this stays a plain dict.
     pipeline_settings: dict[str, Any] | None = None
     default_brand_id: str | None = None
+    # The data catalog new templates start with.
+    default_data_catalog_id: str | None = None
+    # None if the organization has never had one. An owner sets it with
+    # organizations.update(); clearing it takes support. Known values:
+    # OrganizationEnvironment in base.py.
+    environment: str | None = None
     locale: str | None = None
     timezone: str | None = None
     # If true, the organization may not be deleted; set it false before calling DELETE.
@@ -420,8 +426,22 @@ class User(VerdocsModel):
     password_changed_at: datetime | None = None
     sign_in_providers: list[str] | None = None  # Known values: SignInProvider above.
     mfa: UserMFA | None = None
+    # Present only on the caller's own record from users.me(), and None until something is set.
+    preferences: UserPreferences | None = None
     created_at: datetime
     updated_at: datetime
+
+
+class UserPreferences(VerdocsModel):
+    """A user's saved preferences. Verdocs apps read the keys typed here; your own apps may store others.
+
+    Extra keys are kept, so preferences your app saved come back on the model.
+    """
+
+    # The template builder to show: "build" for verdocs-build (the default) or "builder" for verdocs-builder.
+    template_builder: str | None = None
+    # Draw Builder fields in high contrast. Unset follows the browser's own contrast setting.
+    high_contrast: bool | None = None
 
 
 # Keys are WebhookEvent values (base.py), kept open so a webhook configured
@@ -566,6 +586,11 @@ class Envelope(VerdocsModel):
     signed: bool
     # Arbitrary caller data, e.g. source-system record IDs.
     data: dict[str, Any] | None = None
+    # The data catalog in effect when the envelope was created.
+    data_catalog_id: str | None = None
+    # The organization's environment when the envelope was created, kept if
+    # the organization switches later. Known values: OrganizationEnvironment in base.py.
+    environment: str | None = None
     profile: Profile | None = None
     template: Template | None = None
     organization: Organization | None = None
@@ -609,6 +634,171 @@ class DropdownOption(VerdocsModel):
     label: str
 
 
+# Field settings (js-sdk: TFieldConfig and its members). Each field type has
+# its own config shape, told apart by type, which always matches the field's.
+
+
+class FieldNumberFormat(VerdocsModel):
+    """How a number field shows its value. The stored value is always a plain number like 12450.5."""
+
+    # Show the value as a number, currency, or percent. Known values: FieldNumberStyle in base.py.
+    style: str
+    # The locale to format with, like "de-DE". Defaults to en-US.
+    locale: str | None = None
+    # The ISO 4217 code for currency, like "USD". Defaults to USD.
+    currency: str | None = None
+    # Decimal places to show.
+    decimals: int | None = None
+    # The smallest number the signer may enter.
+    min: Number | None = None
+    # The largest number the signer may enter.
+    max: Number | None = None
+
+
+class FieldValidation(VerdocsModel):
+    """A regular expression a text field's whole value has to match."""
+
+    # A JavaScript regular expression. Signers' browsers run it, so JS syntax is what counts.
+    pattern: str
+    # What the signer sees when the value doesn't match.
+    message: str | None = None
+
+
+class FieldTextFit(VerdocsModel):
+    """How a text field's value fits its box when stamped. Without it, text prints at 11 points and runs over."""
+
+    # The size stamping starts at, in points.
+    max_font_size: Number | None = None
+    # The smallest size stamping shrinks to, in points.
+    min_font_size: Number | None = None
+    # What happens to text that still doesn't fit: truncate, ellipsize, or overflow.
+    overflow: str | None = None
+
+
+class TextFieldConfig(VerdocsModel):
+    """Settings for text fields (textbox and textarea)."""
+
+    type: Literal["textbox", "textarea"]
+    # The most characters a signer may enter. Leave it out to fit the box.
+    max_length: int | None = None
+    # Converts what the signer types to upper or lower case. Known values: FieldTextCase in base.py.
+    text_case: str | None = None
+    # A pattern the value has to match.
+    validation: FieldValidation | None = None
+    # An input mask where each "_" is a character the signer types, like "(___) ___-____".
+    input_mask: str | None = None
+    # Shows the value as a number, currency, or percent.
+    number: FieldNumberFormat | None = None
+    # How the value fits its box when stamped.
+    fit: FieldTextFit | None = None
+    # left, center, or right. Without it, values line up on the left.
+    align: str | None = None
+
+
+class SignatureStamp(VerdocsModel):
+    """What prints under a signature or initials. Both default to true."""
+
+    # Print the start of the signature's verification hash.
+    hash: bool | None = None
+    # Print the date and time it was signed.
+    date: bool | None = None
+
+
+class SignatureFieldConfig(VerdocsModel):
+    """Settings for signature and initial fields."""
+
+    type: Literal["signature", "initial"]
+    stamp: SignatureStamp | None = None
+
+
+class DateFieldConfig(VerdocsModel):
+    """Settings for date fields."""
+
+    type: Literal["date"]
+    # Which dates the signer may choose, relative to today: any, past, or future.
+    allowed: str | None = None
+    # The earliest date the signer may choose: a date like "2026-01-01", or
+    # "today" moved by days, weeks, months, or years, like "today-30d".
+    min: str | None = None
+    # The latest date, in the same form as min, like "today-18y" for someone 18 or older.
+    max: str | None = None
+    # Fill in today's date when the signer opens the envelope.
+    starts_today: bool | None = None
+    # How the date is shown and printed. Defaults to MM/dd/yyyy. Known values: FieldDateFormat in base.py.
+    format: str | None = None
+
+
+class TimestampFieldConfig(VerdocsModel):
+    """Settings for timestamp fields."""
+
+    type: Literal["timestamp"]
+    # Print the time along with the date. Defaults to true.
+    include_time: bool | None = None
+    # How the date is printed. Defaults to yyyy-MM-dd. Known values: FieldDateFormat in base.py.
+    format: str | None = None
+
+
+class CheckboxFieldConfig(VerdocsModel):
+    """Settings for checkbox fields."""
+
+    type: Literal["checkbox"]
+    # The mark for a checked box: check (the default) or x.
+    image: str | None = None
+    # Print an empty box when unchecked. Defaults to true.
+    stamp_unchecked: bool | None = None
+
+
+class RadioFieldConfig(VerdocsModel):
+    """Settings for radio button fields."""
+
+    type: Literal["radio"]
+    # Print an empty circle for options that weren't chosen. Defaults to false.
+    stamp_unselected: bool | None = None
+
+
+class DropdownFieldConfig(VerdocsModel):
+    """Settings for dropdown fields."""
+
+    type: Literal["dropdown"]
+    # Print the chosen option's id (the default) or its label.
+    stamp: str | None = None
+
+
+class AttachmentFieldConfig(VerdocsModel):
+    """Settings for attachment fields."""
+
+    type: Literal["attachment"]
+    # File extensions like ".pdf" or types like "image/*" the signer may upload.
+    accept: list[str] | None = None
+    # The largest file the signer may upload, in megabytes.
+    max_size_mb: Number | None = None
+    # Print the attachment's name and size on the document. Defaults to true.
+    stamp_card: bool | None = None
+
+
+class PaymentFieldConfig(VerdocsModel):
+    """Settings for payment fields. There are none yet beyond the type."""
+
+    type: Literal["payment"]
+
+
+# A field's settings, one shape per field type, told apart by type. Response
+# models accept a plain dict too, so a config for a field type this SDK doesn't
+# know yet still parses.
+FieldConfig = Annotated[
+    TextFieldConfig
+    | SignatureFieldConfig
+    | DateFieldConfig
+    | TimestampFieldConfig
+    | CheckboxFieldConfig
+    | RadioFieldConfig
+    | DropdownFieldConfig
+    | AttachmentFieldConfig
+    | PaymentFieldConfig,
+    Field(discriminator="type"),
+]
+
+
 class EnvelopeField(VerdocsModel):
     """A signing field placed on an envelope document."""
 
@@ -641,6 +831,10 @@ class EnvelopeField(VerdocsModel):
     # Radio buttons and check boxes store their selected value under this name.
     group: str | None = None
     options: list[DropdownOption] | None = None
+    # Your key for this field's value, copied from the template field.
+    data_key: str | None = None
+    # Settings for this field's type; config.type always matches the field's type.
+    config: FieldConfig | dict[str, Any] | None = None
     value: str | None = None
     is_valid: bool
 
@@ -769,6 +963,10 @@ class Recipient(VerdocsModel):
     # Display order within a single sequence level.
     order: int
     type: str  # Known values: RecipientType in base.py.
+    # 'qualified' recipients finish by signing every document with their eID (a
+    # QES) once all recipients have submitted. Missing from API versions before
+    # QES support. Known values: RecipientSignatureLevel in base.py.
+    signature_level: str | None = None
     # The ID Verification tier the sender chose, when auth_methods includes
     # "id". Known values: RecipientIdVerificationLevel in base.py.
     id_verification_level: str | None = None
@@ -806,6 +1004,36 @@ class Recipient(VerdocsModel):
     profile: Profile | None = None
 
 
+class CertificateSignature(VerdocsModel):
+    """One QES attempt by a 'qualified' recipient on one envelope document.
+
+    Every document in the same eID Easy session shares a provider_doc_id.
+    """
+
+    id: str
+    envelope_id: str
+    role_name: str
+    document_id: str
+    file_name: str
+    provider: str
+    provider_doc_id: str
+    status: str  # Known values: CertificateSignatureStatus in base.py.
+    input_sha256: str
+    output_sha256: str | None = None
+    # e.g. 'mid-signature' (Mobile-ID) or 'smart-id-signature'.
+    signing_method: str | None = None
+    # The level eID Easy reports for the signature it produced: 'qualified' for every QES.
+    signature_level: str | None = None
+    baseline_verified: str | None = None
+    signer_country: str | None = None
+    signer_name: str | None = None
+    error: str | None = None
+    expires_at: datetime
+    signed_at: datetime | None = None
+    created_at: datetime
+    updated_at: datetime
+
+
 class Role(VerdocsModel):
     """A placeholder for a party in a signing flow. Roles become recipients when an envelope is created."""
 
@@ -824,6 +1052,12 @@ class Role(VerdocsModel):
     order: int
     delegator: bool | None = None
     name_locked: bool
+    # The default signature level for recipients made from this role. Missing
+    # from API versions before QES support. Known values: RecipientSignatureLevel in base.py.
+    signature_level: str | None = None
+    # False makes the role optional: a send that leaves it out drops the role
+    # and its fields. Defaults to true.
+    required: bool | None = None
 
 
 class Signature(VerdocsModel):
@@ -916,6 +1150,10 @@ class TemplateField(VerdocsModel):
     multiline: bool
     group: str | None = None
     options: list[DropdownOption] | None = None
+    # Your key for this field's value, such as "applicant.full_name". Fields that show the same value can share a key.
+    data_key: str | None = None
+    # Settings for this field's type; config.type always matches the field's type.
+    config: FieldConfig | dict[str, Any] | None = None
     value: str | None = None
     is_valid: bool | None = None
 

@@ -7,7 +7,16 @@ from typing import Any
 
 import pytest
 
-from verdocs import IdRetakeResponse, InPersonAccessKey, NotFoundError, Recipient, is_id_retake_required
+from verdocs import (
+    IdRetakeResponse,
+    InPersonAccessKey,
+    NotFoundError,
+    QesSessionStartParams,
+    Recipient,
+    consume_qes_result,
+    get_qes_return_url,
+    is_id_retake_required,
+)
 from verdocs.errors import VerdocsAPIError
 from verdocs.models.envelopes import (
     InPersonLinkResponse,
@@ -432,3 +441,60 @@ def test_recipient_parses_id_verification_level():
 
     assert recipient.id_verification_level == "plus"
     assert recipient.auth_method_states == {"id": "pending"}
+
+
+def test_request_fresh_signing_link_quotes_the_role(endpoint, respx_mock, base_url):
+    route = respx_mock.post(f"{base_url}{SIGN_URL}/unauth/envelope-1234/Recipient%201/key-1/fresh-link").respond(
+        200, json={"status": "OK"}
+    )
+
+    assert Recipients(endpoint).request_fresh_signing_link("envelope-1234", "Recipient 1", "key-1") is None
+    assert route.called
+
+
+def test_start_qes_session_sends_the_return_url(endpoint, respx_mock, base_url):
+    route = respx_mock.post(f"{base_url}{SIGN_URL}/qes/start").respond(
+        200, json={"signing_page_url": "https://eideasy.test/sign/1"}
+    )
+
+    started = Recipients(endpoint).start_qes_session(QesSessionStartParams(return_url="https://app.test/sign?x=1"))
+    assert json.loads(route.calls.last.request.content) == {"return_url": "https://app.test/sign?x=1"}
+    assert started.signing_page_url == "https://eideasy.test/sign/1"
+
+    Recipients(endpoint).start_qes_session()
+    assert json.loads(route.calls.last.request.content) == {}
+
+
+def test_get_qes_state(endpoint, respx_mock, base_url):
+    respx_mock.get(f"{base_url}{SIGN_URL}/qes/state").respond(200, json={"qes_state": "signed"})
+
+    assert Recipients(endpoint).get_qes_state().qes_state == "signed"
+
+
+async def test_async_qes_calls(async_endpoint, respx_mock, base_url):
+    respx_mock.post(f"{base_url}{SIGN_URL}/qes/start").respond(200, json={"signing_page_url": "https://e.test/1"})
+    respx_mock.get(f"{base_url}{SIGN_URL}/qes/state").respond(200, json={"qes_state": None})
+    fresh = respx_mock.post(f"{base_url}{SIGN_URL}/unauth/envelope-1234/Seller/key-1/fresh-link").respond(200, json={})
+
+    recipients = AsyncRecipients(async_endpoint)
+    assert (await recipients.start_qes_session()).signing_page_url == "https://e.test/1"
+    assert (await recipients.get_qes_state()).qes_state is None
+    await recipients.request_fresh_signing_link("envelope-1234", "Seller", "key-1")
+    assert fresh.called
+
+
+def test_get_qes_return_url_drops_an_old_result():
+    url = "https://app.test/sign/envelope-1234?role=Seller&qes_result=error#top"
+
+    assert get_qes_return_url(url) == "https://app.test/sign/envelope-1234?role=Seller#top"
+    # Like URLSearchParams.delete, the query is reserialized and an emptied one loses its "?".
+    assert get_qes_return_url("https://app.test/sign?qes_result=signed") == "https://app.test/sign"
+    assert get_qes_return_url("https://app.test/sign?a=b%20c") == "https://app.test/sign?a=b+c"
+
+
+def test_consume_qes_result():
+    assert consume_qes_result("https://app.test/sign?qes_result=signed&x=1") == ("signed", "https://app.test/sign?x=1")
+    # An unknown result is consumed but not reported.
+    assert consume_qes_result("https://app.test/sign?qes_result=bogus") == (None, "https://app.test/sign")
+    # With no qes_result the URL comes back untouched.
+    assert consume_qes_result("https://app.test/sign?a=b%20c") == (None, "https://app.test/sign?a=b%20c")

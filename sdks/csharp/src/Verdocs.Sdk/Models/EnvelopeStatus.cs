@@ -21,4 +21,10 @@ public static class EnvelopeStatus
 
     /// <summary>The envelope was canceled by its owner.</summary>
     public const string Canceled = "canceled";
+
+    /// <summary>
+    /// The envelope passed its expiration date. Unlike the other end states, the owner can
+    /// revive it with <see cref="Resources.Envelopes.ResetAsync"/>.
+    /// </summary>
+    public const string Expired = "expired";
 }

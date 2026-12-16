@@ -282,6 +282,147 @@ public sealed class Templates
             HttpMethod.Post, "/v2/templates/" + Uri.EscapeDataString(templateId) + "/stars/toggle", null, cancellationToken);
     }
 
+    /// <summary>
+    /// Gets the data a template's fields can be filled with: each data key, its type, how many
+    /// fields use it, whether it's needed, and its options. The JSON Schema describes the
+    /// prefill data <see cref="Envelopes.CreateAsync"/> accepts for this template, and the
+    /// contract hash changes only when the contract does, so a CI check can store it and fail
+    /// when it changes.
+    ///
+    /// <example>
+    /// <code>
+    /// var contract = await endpoint.Templates.GetDataContractAsync(templateId);
+    /// Console.WriteLine($"{contract.Keys.Count} keys, hash {contract.ContractHash}");
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="templateId">The template's unique ID.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The data keys the template reads.</returns>
+    /// <exception cref="VerdocsApiException">The call failed, for example because the template was not found.</exception>
+    /// <sdkOperation>template.getTemplateDataContract</sdkOperation>
+    /// <sdkGroup>Template</sdkGroup>
+    /// <sdkPage>Endpoints</sdkPage>
+    public Task<DataContract> GetDataContractAsync(string templateId, CancellationToken cancellationToken = default)
+    {
+        return _endpoint.SendAsync<DataContract>(HttpMethod.Get, TemplatePath(templateId) + "/data-contract", null, cancellationToken);
+    }
+
+    /// <summary>
+    /// Asks a model to suggest cleaner field names, labels, types, and formats, radio groups,
+    /// conditional rules, and each page's signer. On a template with no fields yet, it suggests
+    /// fields to place on each page instead. It runs in the background, about a minute for every
+    /// five pages, and changes nothing on the template; poll <see cref="GetAnalysisAsync"/>
+    /// until its status is complete or failed. The organization needs an active envelope plan
+    /// and its ai_field_suggestions pipeline setting turned on, and only people who can edit the
+    /// template can ask. While one analysis is running, asking again returns it.
+    ///
+    /// <example>
+    /// <code>
+    /// var analysis = await endpoint.Templates.CreateAnalysisAsync(templateId);
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="templateId">The template to analyze.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The new analysis, queued, or the one already running.</returns>
+    /// <exception cref="VerdocsApiException">The call failed, for example because the pipeline setting is off.</exception>
+    /// <sdkOperation>template.createTemplateAnalysis</sdkOperation>
+    /// <sdkGroup>Template</sdkGroup>
+    /// <sdkPage>Endpoints</sdkPage>
+    public Task<TemplateAnalysis> CreateAnalysisAsync(string templateId, CancellationToken cancellationToken = default)
+    {
+        return _endpoint.SendAsync<TemplateAnalysis>(HttpMethod.Post, TemplatePath(templateId) + "/analyses", null, cancellationToken);
+    }
+
+    /// <summary>
+    /// Lists a template's ten newest analyses, newest first, without their suggestions.
+    ///
+    /// <example>
+    /// <code>
+    /// var analyses = await endpoint.Templates.ListAnalysesAsync(templateId);
+    /// var latest = analyses.FirstOrDefault();
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="templateId">The template's unique ID.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The newest analyses first.</returns>
+    /// <exception cref="VerdocsApiException">The call failed.</exception>
+    /// <sdkOperation>template.getTemplateAnalyses</sdkOperation>
+    /// <sdkGroup>Template</sdkGroup>
+    /// <sdkPage>Endpoints</sdkPage>
+    public Task<IReadOnlyList<TemplateAnalysis>> ListAnalysesAsync(string templateId, CancellationToken cancellationToken = default)
+    {
+        return _endpoint.SendAsync<IReadOnlyList<TemplateAnalysis>>(HttpMethod.Get, TemplatePath(templateId) + "/analyses", null, cancellationToken);
+    }
+
+    /// <summary>
+    /// Gets one analysis, with its suggestions per page once it's complete.
+    ///
+    /// <example>
+    /// <code>
+    /// var analysis = await endpoint.Templates.GetAnalysisAsync(templateId, analysisId);
+    /// if (analysis.Status == TemplateAnalysisStatus.Complete)
+    /// {
+    ///     foreach (var page in analysis.Result?.Pages ?? [])
+    ///     {
+    ///         // ...
+    ///     }
+    /// }
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="templateId">The template's unique ID.</param>
+    /// <param name="analysisId">The analysis to get.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The analysis and its suggestions.</returns>
+    /// <exception cref="VerdocsApiException">The call failed, for example because the analysis was not found.</exception>
+    /// <sdkOperation>template.getTemplateAnalysis</sdkOperation>
+    /// <sdkGroup>Template</sdkGroup>
+    /// <sdkPage>Endpoints</sdkPage>
+    public Task<TemplateAnalysis> GetAnalysisAsync(string templateId, string analysisId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(analysisId);
+        return _endpoint.SendAsync<TemplateAnalysis>(
+            HttpMethod.Get, TemplatePath(templateId) + "/analyses/" + Uri.EscapeDataString(analysisId), null, cancellationToken);
+    }
+
+    /// <summary>
+    /// Sends feedback about a template to the Verdocs team. It's meant for template
+    /// maintainers reporting field auto-detection and formatting issues, not for signers.
+    /// Verdocs makes no response or handling commitment for these submissions.
+    ///
+    /// <example>
+    /// <code>
+    /// await endpoint.Templates.SendFeedbackAsync(templateId, new TemplateFeedbackRequest
+    /// {
+    ///     Comments = "The date fields on page 2 were missed.",
+    ///     Page = 2,
+    /// });
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="templateId">The template the feedback is about.</param>
+    /// <param name="request">The feedback and where the sender was.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>A task that completes when the feedback is sent.</returns>
+    /// <exception cref="VerdocsApiException">The call failed, for example because the comments are too long.</exception>
+    /// <sdkOperation>template.sendTemplateFeedback</sdkOperation>
+    /// <sdkGroup>Template</sdkGroup>
+    /// <sdkPage>Endpoints</sdkPage>
+    public Task SendFeedbackAsync(string templateId, TemplateFeedbackRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return _endpoint.SendVoidAsync(HttpMethod.Post, TemplatePath(templateId) + "/feedback", request, cancellationToken);
+    }
+
+    private static string TemplatePath(string templateId)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(templateId);
+        return "/v2/templates/" + Uri.EscapeDataString(templateId);
+    }
+
     private static void AddTextPart(MultipartFormDataContent content, string name, string? value)
     {
         if (value is null)

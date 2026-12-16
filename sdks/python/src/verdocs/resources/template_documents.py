@@ -12,6 +12,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Literal
 
 from ..models import Template, TemplateDocument
+from ..models.templates import TemplateDocumentUpdateParams
 from .templates import TemplateFile, _file_part, _multipart_request, _multipart_request_async
 
 if TYPE_CHECKING:
@@ -289,6 +290,36 @@ class TemplateDocuments:
         response = self._endpoint._request("GET", f"{_DOCUMENTS_PATH}/page-image/{document_id}/{variant}/{page}")
         return response.text
 
+    def update(self, document_id: str, params: TemplateDocumentUpdateParams) -> Template:
+        """Rename a template document, move it, or both, via PATCH /v2/template-documents/{document_id}.
+
+        Signers see a template's documents in this order, and moving one
+        renumbers the rest. Mirrors js-sdk updateTemplateDocument.
+
+        Example:
+            template = endpoint.template_documents.update(document_id, TemplateDocumentUpdateParams(order=1))
+
+        Args:
+            document_id: The document to change.
+            params: The new name, the new 1-based position, or both.
+
+        Returns:
+            The template, with its documents in their new order.
+
+        Raises:
+            NotFoundError: No visible document has that ID.
+            VerdocsAPIError: The API returned another non-2xx status.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation templateDocument.updateTemplateDocument
+        @sdkGroup TemplateDocument
+        @sdkPage Endpoints
+        """
+        response = self._endpoint._request(
+            "PATCH", f"{_DOCUMENTS_PATH}/{document_id}", json=params.model_dump(mode="json", exclude_none=True)
+        )
+        return Template.model_validate(response.json())
+
 
 class AsyncTemplateDocuments:
     """Template document calls for an async endpoint."""
@@ -524,3 +555,33 @@ class AsyncTemplateDocuments:
         """
         response = await self._endpoint._request("GET", f"{_DOCUMENTS_PATH}/page-image/{document_id}/{variant}/{page}")
         return response.text
+
+    async def update(self, document_id: str, params: TemplateDocumentUpdateParams) -> Template:
+        """Rename a template document, move it, or both, via PATCH /v2/template-documents/{document_id}.
+
+        Signers see a template's documents in this order, and moving one
+        renumbers the rest. Mirrors js-sdk updateTemplateDocument.
+
+        Example:
+            template = await endpoint.template_documents.update(document_id, TemplateDocumentUpdateParams(order=1))
+
+        Args:
+            document_id: The document to change.
+            params: The new name, the new 1-based position, or both.
+
+        Returns:
+            The template, with its documents in their new order.
+
+        Raises:
+            NotFoundError: No visible document has that ID.
+            VerdocsAPIError: The API returned another non-2xx status.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation templateDocument.updateTemplateDocument
+        @sdkGroup TemplateDocument
+        @sdkPage Endpoints
+        """
+        response = await self._endpoint._request(
+            "PATCH", f"{_DOCUMENTS_PATH}/{document_id}", json=params.model_dump(mode="json", exclude_none=True)
+        )
+        return Template.model_validate(response.json())

@@ -22,13 +22,25 @@ from pydantic import ConfigDict, Field, SkipValidation
 
 from .base import (
     EnvelopeStatus,
+    FieldDefault,
     FieldType,
     RecipientAuthMethod,
     RecipientIdVerificationLevel,
     RecipientStatus,
     RecipientType,
+    RequestableSignatureLevel,
 )
-from .core import AccessKey, DropdownOption, Envelope, Initial, Number, Recipient, Signature, VerdocsModel
+from .core import (
+    AccessKey,
+    DropdownOption,
+    Envelope,
+    FieldConfig,
+    Initial,
+    Number,
+    Recipient,
+    Signature,
+    VerdocsModel,
+)
 
 # What the upload methods accept for a file: a filesystem path (str or
 # PathLike), raw bytes, a binary file-like object, or an httpx-style
@@ -127,6 +139,10 @@ class EnvelopeCreateRecipientFromTemplate(VerdocsModel):
     phone: str | None = None
     # Whether the recipient may delegate their tasks to others.
     delegator: bool | None = None
+    # 'qualified' recipients finish by signing every document with their eID
+    # (a QES) once all recipients have submitted. Needs the organization's qes
+    # or qes_sandbox entitlement, and can't change after the envelope is created.
+    signature_level: RequestableSignatureLevel | None = None
     # A custom message for the email or SMS invitation.
     message: str | None = None
     # Verification methods the recipient must complete before signing.
@@ -171,6 +187,10 @@ class EnvelopeCreateRecipientDirect(VerdocsModel):
     # 1-based display order within a sequence level.
     order: int | None = None
     delegator: bool | None = None
+    # 'qualified' recipients finish by signing every document with their eID
+    # (a QES) once all recipients have submitted. Needs the organization's qes
+    # or qes_sandbox entitlement, and can't change after the envelope is created.
+    signature_level: RequestableSignatureLevel | None = None
     message: str | None = None
     auth_methods: list[RecipientAuthMethod] | None = None
     # For passcode auth, the code to challenge the signer with (4+ characters).
@@ -244,8 +264,9 @@ class EnvelopeCreateFieldFromTemplate(VerdocsModel):
     # Fields may not be both required and readonly.
     readonly: bool | None = None
     label: str | None = None
-    # If a default is provided, the field is marked prepared.
-    default: str | None = None
+    # If a default is provided, the field is marked prepared. The API stores it
+    # as text: booleans become "true" or "false" and numbers get separators.
+    default: FieldDefault | None = None
     placeholder: str | None = None
     multiline: bool | None = None
     # Radio buttons and check boxes store their selected value under this name.
@@ -274,13 +295,62 @@ class EnvelopeCreateFieldDirect(VerdocsModel):
     # Fields may not be both required and readonly.
     readonly: bool | None = None
     label: str | None = None
-    default: str | None = None
+    default: FieldDefault | None = None
     placeholder: str | None = None
     # For text boxes, allows more than one line of text.
     multiline: bool | None = None
     # Radio buttons and check boxes store their selected value under this name.
     group: str | None = None
     options: list[DropdownOption] | None = None
+    # Your key for this field's value, such as "applicant.full_name". Text,
+    # date, checkbox, radio, and dropdown fields only.
+    data_key: str | None = None
+
+
+class FieldFromTextTag(VerdocsModel):
+    """Settings for a text tag in the documents (js-sdk: ICreateFieldFromTextTag).
+
+    For things a tag can't hold, like config. With alias, the entry fills every
+    placeholder with that name, such as {{F3}}, and the fields are named F3-1,
+    F3-2, and so on. With name, it applies to the typed tag with the same role
+    and n: value, and the field is named like Buyer-F3-1. Entries that match no
+    tag are skipped. Envelope creates without a template and template creates
+    both accept these in their fields list.
+    """
+
+    # The placeholder to fill, such as "F3" for {{F3}}. Set either alias or name.
+    alias: str | None = None
+    # The n: value of the typed tag these settings apply to. Set either alias or name.
+    name: str | None = None
+    # The role that fills the field. For a typed tag, the role the tag names.
+    role_name: str
+    # Required with alias, since placeholders have no type, and with config.
+    type: FieldType | None = None
+    required: bool | None = None
+    # A read-only field can't be edited by the participant and isn't required.
+    readonly: bool | None = None
+    label: str | None = None
+    default: FieldDefault | None = None
+    placeholder: str | None = None
+    multiline: bool | None = None
+    group: str | None = None
+    options: list[DropdownOption] | None = None
+    # Text, date, checkbox, radio, and dropdown fields only.
+    data_key: str | None = None
+    # Settings for this field's type, such as TimestampFieldConfig(type="timestamp", include_time=False).
+    config: FieldConfig | None = None
+
+
+class PrefillOptions(VerdocsModel):
+    """How strictly an envelope create treats prefill_data (js-sdk: IPrefillOptions)."""
+
+    # Reject the request, creating nothing, when a key goes unused, a value
+    # doesn't fit its field or its format, or a read-only field's key is missing.
+    strict: bool | None = None
+    # With strict, unused keys are still listed in unused_keys but don't
+    # reject the request. Useful when prefill_data is a larger record than the
+    # template needs.
+    ignore_unused: bool | None = None
 
 
 class EnvelopeCreateFromTemplateParams(VerdocsModel):
@@ -327,6 +397,15 @@ class EnvelopeCreateFromTemplateParams(VerdocsModel):
     locale: str | None = None
     # Long-form timezone, e.g. America/New_York.
     timezone: str | None = None
+    # The data catalog the field data_keys come from. Defaults to the
+    # template's catalog, then the organization default.
+    data_catalog_id: str | None = None
+    # Values for fields that have a data_key, keyed by data_key. Nested objects
+    # and dotted keys mean the same key, so {"applicant": {"full_name": "Jordan"}}
+    # and {"applicant.full_name": "Jordan"} both fill "applicant.full_name". A
+    # fields entry for the same field wins.
+    prefill_data: dict[str, Any] | None = None
+    prefill_options: PrefillOptions | None = None
 
 
 class EnvelopeCreateDirectParams(VerdocsModel):
@@ -363,17 +442,90 @@ class EnvelopeCreateDirectParams(VerdocsModel):
     # Documents to attach. Only the data and uri flavors work on the wire;
     # see EnvelopeCreateDocumentFromFile.
     documents: list[EnvelopeCreateDocument]
-    # Fields to place on the documents. The js-sdk types this required; the
-    # server treats it as optional.
-    fields: list[EnvelopeCreateFieldDirect] | None = None
+    # Fields to place on the documents, or settings for the documents' text
+    # tags. The js-sdk types this required; the server treats it as optional.
+    fields: list[EnvelopeCreateFieldDirect | FieldFromTextTag] | None = None
     # Locale code, e.g. en-US.
     locale: str | None = None
     # Long-form timezone, e.g. America/New_York.
     timezone: str | None = None
+    # The data catalog the field data_keys come from. Defaults to the organization default.
+    data_catalog_id: str | None = None
+    # Values for fields that have a data_key, set in fields or in the
+    # documents' text tags, keyed by data_key. A field that already has a
+    # default keeps it.
+    prefill_data: dict[str, Any] | None = None
+    prefill_options: PrefillOptions | None = None
 
 
 # js-sdk: TCreateEnvelopeRequest.
 EnvelopeCreateParams = EnvelopeCreateFromTemplateParams | EnvelopeCreateDirectParams
+
+
+class PrefillError(VerdocsModel):
+    """A prefill_data value that didn't fit (js-sdk: IPrefillError)."""
+
+    # The data key whose value didn't fit.
+    key: str
+    # The field the value didn't fit, when there is one.
+    field: str | None = None
+    # What was wrong, such as "Expected an ISO 8601 date".
+    message: str
+
+
+class PrefillHint(VerdocsModel):
+    """A likely correction for an unused prefill key (js-sdk: IPrefillHint)."""
+
+    # A key you sent that no field uses.
+    key: str
+    # The template's key it most likely meant.
+    did_you_mean: str
+
+
+class PrefillResult(VerdocsModel):
+    """What happened to a request's prefill_data (js-sdk: IPrefillResult). Keys are reported by name only.
+
+    envelopes.preview() returns it as prefill_result. envelopes.create()
+    answers with it too when prefill_data was sent; it lands in the
+    envelope's model_extra, so parse it with
+    PrefillResult.model_validate(envelope.model_extra["prefill_result"]).
+    """
+
+    # How many fields got a value.
+    placements_filled: int
+    # Keys you sent that no field uses.
+    unused_keys: list[str]
+    # Keys on the fields that you didn't send.
+    missing_keys: list[str]
+    # Values that couldn't go in their field, such as "maybe" for a checkbox. Those fields keep their default.
+    errors: list[PrefillError]
+    # Values that went in but don't fit the field's format, range, mask, pattern, or character limit.
+    format_problems: list[PrefillError]
+    # Likely corrections for unused keys.
+    hints: list[PrefillHint]
+
+
+class EnvelopeDryRunField(VerdocsModel):
+    """One field an envelope would include, with the value it would start with."""
+
+    name: str
+    role_name: str
+    type: str  # Known values: FieldType in base.py.
+    data_key: str | None = None
+    value: str | None = None
+
+
+class EnvelopeDryRun(VerdocsModel):
+    """What envelopes.preview() returns: each field's value, with nothing created (js-sdk: IEnvelopeDryRun)."""
+
+    # Always True, so a preview is easy to tell from an envelope.
+    dry_run: bool
+    # What happened to prefill_data, when it was sent.
+    prefill_result: PrefillResult | None = None
+    # Optional roles the request left out, which the envelope would not include.
+    omitted_roles: list[str]
+    # Every field the envelope would include.
+    fields: list[EnvelopeDryRunField]
 
 
 class EnvelopeUpdateParams(VerdocsModel):
@@ -480,6 +632,54 @@ class SignerTokenResponse(VerdocsModel):
     # The org's default brand, if set. Carries style_overrides CSS and other
     # branding fields; loosely typed because the server sends a partial row.
     brand: dict[str, Any] | None = None
+
+
+class QesSessionStartParams(VerdocsModel):
+    """Options for starting a QES signing session (js-sdk: IStartQesSessionRequest)."""
+
+    # Where eID Easy sends the signer back to, with qes_result ('signed',
+    # 'fail' or 'cancel') added. Usually the signing page itself, so the signer
+    # lands back in the same session. Must be http or https. Defaults to the
+    # signer's signing link.
+    return_url: str | None = None
+
+
+class QesSessionStartResponse(VerdocsModel):
+    """The eID Easy page to send a 'qualified' signer to (js-sdk: IStartQesSessionResponse)."""
+
+    # eID Easy's hosted signing page. Send the signer's whole window there: it
+    # hands off to Mobile-ID, Smart-ID and card readers.
+    signing_page_url: str
+
+
+class QesStateResponse(VerdocsModel):
+    """Where the signer stands in the envelope's QES phase (js-sdk: IQesStateResponse)."""
+
+    # None if the signer isn't a 'qualified' recipient. Known values: QesState in base.py.
+    qes_state: str | None = None
+
+
+class QesSignedHistoryDetail(VerdocsModel):
+    """The event_detail of a 'recipient:qes_signed' history entry, parsed from its JSON."""
+
+    signer_name: str | None = None
+    signer_country: str | None = None
+    # e.g. 'mid-signature' (Mobile-ID) or 'smart-id-signature'.
+    signing_method: str | None = None
+    # Whether eID Easy validated the signature's long-term baseline for every document.
+    baseline_verified: bool | None = None
+
+
+class QesErrorHistoryDetail(VerdocsModel):
+    """The event_detail of a 'recipient:qes_error' history entry, parsed from its JSON.
+
+    Example:
+        detail = QesErrorHistoryDetail.model_validate_json(history.event_detail)
+    """
+
+    reason: str  # Known values: QesErrorReason in base.py.
+    # For 'not_qualified': the level eID Easy reported instead.
+    signature_level: str | None = None
 
 
 class InPersonLinkResponse(VerdocsModel):
