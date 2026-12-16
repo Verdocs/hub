@@ -1,7 +1,7 @@
 {
   "language": "typescript",
   "package": "@verdocs/js-sdk",
-  "version": "6.20.1",
+  "version": "6.21.0",
   "groups": {
     "endpoint": {
       "id": "endpoint",
@@ -1032,6 +1032,20 @@
           "examples": [],
           "deprecated": false
         },
+        "ungrouped.ICreateFieldFromTextTag": {
+          "sdkOperation": "ungrouped.ICreateFieldFromTextTag",
+          "kind": "interface",
+          "name": "ICreateFieldFromTextTag",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "interface",
+          "signature": "ICreateFieldFromTextTag",
+          "summary": "Settings for a text tag in the documents, for things a tag can't hold like config. With alias, the entry fills every\nplaceholder with that name, such as {{F3}}, and the fields are named F3-1, F3-2, and so on. With name, it applies to\nthe typed tag with the same role and n: value, and the field is named like Buyer-F3-1. Entries that match no tag are\nskipped.",
+          "params": [],
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
         "ungrouped.IDataCatalogEntry": {
           "sdkOperation": "ungrouped.IDataCatalogEntry",
           "kind": "interface",
@@ -1250,7 +1264,7 @@
           "gettingStarted": false,
           "resource": "interface",
           "signature": "IListClickwrapAcceptancesParams",
-          "summary": "Filters for getClickwrapAcceptances. Search by user_id, or by metadata_key and metadata_value.",
+          "summary": "Filters for getClickwrapAcceptances. Search by agreement_id, by user_id, or by metadata_key and metadata_value.",
           "params": [],
           "throws": [],
           "examples": [],
@@ -2174,7 +2188,7 @@
           "gettingStarted": false,
           "resource": "type",
           "signature": "TCreateClickwrapSessionResponse",
-          "summary": "createClickwrapSession's answer. Check `current` to see which one you got.",
+          "summary": "createClickwrapSession's answer. Check the current flag to see which one you got.",
           "params": [],
           "throws": [],
           "examples": [],
@@ -3426,7 +3440,7 @@
           "gettingStarted": false,
           "resource": "function",
           "signature": "getClickwrapAcceptances(endpoint: VerdocsEndpoint, params: IListClickwrapAcceptancesParams): Promise<IClickwrapAcceptancesResponse>",
-          "summary": "Find recorded acceptances and declines, newest first. Search by user_id, or by one metadata key and value.",
+          "summary": "Find recorded acceptances and declines, newest first. Search by agreement_id, by user_id, or by one metadata key and value.",
           "params": [
             {
               "name": "endpoint",

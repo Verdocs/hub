@@ -1274,7 +1274,7 @@
       "group": "Clickwrap",
       "page": "Endpoints",
       "gettingStarted": false,
-      "summary": "Find recorded acceptances and declines, newest first. Search by user_id, or by one metadata key and value.",
+      "summary": "Find recorded acceptances and declines, newest first. Search by agreement_id, by user_id, or by one metadata key and value.",
       "variants": [
         {
           "language": "typescript",
