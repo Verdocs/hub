@@ -297,7 +297,7 @@ from .models import (
 from .resources import sort_documents, sort_fields, sort_recipients
 from .utils.auth import create_code_challenge, create_code_verifier, get_mfa_challenge, is_mfa_required
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 __all__ = [
     "ALL_PERMISSIONS",
