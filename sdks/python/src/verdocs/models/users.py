@@ -289,6 +289,31 @@ class RevokeSessionsResponse(VerdocsModel):
     revoked: int
 
 
+class EndSessionResponse(VerdocsModel):
+    """The result of ending the caller's current session (js-sdk: IEndSessionResponse)."""
+
+    # False if there was no login session to end.
+    ended: bool
+
+
+class UserPreferencesUpdateParams(VerdocsModel):
+    """Preferences to save for the caller (js-sdk: IUpdateUserPreferencesRequest).
+
+    Keys you set are merged into the saved preferences; an explicit None
+    removes a key. Keys you never set stay off the wire. Your own keys go in
+    as extra keyword arguments. Keys must be lowercase snake_case up to 64
+    characters, and the whole record must stay under 8KB.
+
+    Example:
+        params = UserPreferencesUpdateParams(template_builder="builder", my_app_theme="dark")
+    """
+
+    # None goes back to the default, "build".
+    template_builder: Literal["build", "builder"] | None = None
+    # None follows the browser's contrast setting again.
+    high_contrast: bool | None = None
+
+
 # The type of second factor enrolled. Only time-based one-time passwords are supported today.
 MFAType = Literal["totp"]
 

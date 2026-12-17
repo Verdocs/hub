@@ -665,6 +665,46 @@
           "examples": [],
           "deprecated": false
         },
+        "auth.updateMyPreferences": {
+          "sdkOperation": "auth.updateMyPreferences",
+          "kind": "function",
+          "name": "update_preferences",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "update_preferences(params: UserPreferencesUpdateParams) -> UserPreferences",
+          "summary": "Save preferences for the caller via PATCH /v2/users/me/preferences.",
+          "params": [
+            {
+              "name": "params",
+              "type": "UserPreferencesUpdateParams",
+              "description": "The preferences to change; your own keys go in as extra keyword arguments.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "UserPreferences",
+            "description": "The caller's preferences after the update."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API rejected the request."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [
+            {
+              "language": "python",
+              "code": "params = UserPreferencesUpdateParams(template_builder=\"builder\")\npreferences = endpoint.users.update_preferences(params)"
+            }
+          ],
+          "deprecated": false
+        },
         "auth.createCodeVerifier": {
           "sdkOperation": "auth.createCodeVerifier",
           "kind": "function",
@@ -1223,6 +1263,144 @@
           "resource": "function",
           "signature": "verify_email_domain(organization_id: str, brand_id: str) -> Brand",
           "summary": "Trigger verification of the brand's email domain (SPF, DKIM, DMARC).",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "description": "ID of the organization. Must be the caller's own.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "brand_id",
+              "type": "str",
+              "description": "ID of the brand.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "Brand",
+            "description": "The brand with its current verification status."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned a non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "brand.addBrandAppDomain": {
+          "sdkOperation": "brand.addBrandAppDomain",
+          "kind": "function",
+          "name": "add_app_domain",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "add_app_domain(organization_id: str, brand_id: str, params: BrandAppDomainAddParams) -> Brand",
+          "summary": "Add a custom app domain via POST /v2/organizations/{organization_id}/brands/{brand_id}/app-domain.",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "description": "ID of the organization. Must be the caller's own.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "brand_id",
+              "type": "str",
+              "description": "ID of the brand.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "params",
+              "type": "BrandAppDomainAddParams",
+              "description": "The subdomain to serve signing links from.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "Brand",
+            "description": "The updated brand with its app domain configuration."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API rejected the request."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [
+            {
+              "language": "python",
+              "code": "brand = endpoint.brands.add_app_domain(\n    organization_id, brand_id, BrandAppDomainAddParams(subdomain=\"sign.acme.com\")\n)"
+            }
+          ],
+          "deprecated": false
+        },
+        "brand.removeBrandAppDomain": {
+          "sdkOperation": "brand.removeBrandAppDomain",
+          "kind": "function",
+          "name": "remove_app_domain",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "remove_app_domain(organization_id: str, brand_id: str) -> Brand",
+          "summary": "Remove the custom app domain via DELETE /v2/organizations/{organization_id}/brands/{brand_id}/app-domain.",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "description": "ID of the organization. Must be the caller's own.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "brand_id",
+              "type": "str",
+              "description": "ID of the brand.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "Brand",
+            "description": "The updated brand with the app domain removed."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned a non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "brand.verifyBrandAppDomain": {
+          "sdkOperation": "brand.verifyBrandAppDomain",
+          "kind": "function",
+          "name": "verify_app_domain",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "verify_app_domain(organization_id: str, brand_id: str) -> Brand",
+          "summary": "Check the custom app domain's registration now instead of waiting for the periodic check.",
           "params": [
             {
               "name": "organization_id",
@@ -2207,6 +2385,762 @@
         }
       }
     },
+    "datacatalog": {
+      "id": "datacatalog",
+      "name": "DataCatalog",
+      "summary": "",
+      "symbols": {
+        "dataCatalog.getDataCatalogs": {
+          "sdkOperation": "dataCatalog.getDataCatalogs",
+          "kind": "function",
+          "name": "list",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "list(organization_id: str) -> list[DataCatalog]",
+          "summary": "List an organization's data catalogs via GET /v2/organizations/{organization_id}/data-catalogs.",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "description": "The organization whose catalogs to list.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "list[DataCatalog]",
+            "description": "The organization's catalogs, without their entries."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned a non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [
+            {
+              "language": "python",
+              "code": "catalogs = endpoint.data_catalogs.list(organization_id)"
+            }
+          ],
+          "deprecated": false
+        },
+        "dataCatalog.getDataCatalog": {
+          "sdkOperation": "dataCatalog.getDataCatalog",
+          "kind": "function",
+          "name": "get",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get(organization_id: str, catalog_id: str) -> DataCatalog",
+          "summary": "Get one data catalog with its entries via GET .../data-catalogs/{catalog_id}.",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "description": "The organization that owns the catalog.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "description": "The catalog to get.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "DataCatalog",
+            "description": "The catalog, its entries, and its newest marketplace submission."
+          },
+          "throws": [
+            {
+              "type": "NotFoundError",
+              "description": "No such catalog in the organization."
+            },
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned another non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "dataCatalog.createDataCatalog": {
+          "sdkOperation": "dataCatalog.createDataCatalog",
+          "kind": "function",
+          "name": "create",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "create(organization_id: str, params: DataCatalogCreateParams) -> DataCatalog",
+          "summary": "Create a data catalog via POST /v2/organizations/{organization_id}/data-catalogs.",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "description": "The organization to create the catalog in.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "params",
+              "type": "DataCatalogCreateParams",
+              "description": "The name and at most one of import_, entries, or from_catalog_id.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "DataCatalog",
+            "description": "The new catalog."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API rejected the request."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [
+            {
+              "language": "python",
+              "code": "catalog = endpoint.data_catalogs.create(\n    organization_id,\n    DataCatalogCreateParams(\n        name=\"Applicants\",\n        import_=DataCatalogImport(\n            format=\"json_sample\", content={\"applicant\": {\"full_name\": \"Jordan Rivera\"}}\n        ),\n    ),\n)"
+            }
+          ],
+          "deprecated": false
+        },
+        "dataCatalog.updateDataCatalog": {
+          "sdkOperation": "dataCatalog.updateDataCatalog",
+          "kind": "function",
+          "name": "update",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "update(organization_id: str, catalog_id: str, params: DataCatalogUpdateParams) -> DataCatalog",
+          "summary": "Rename a catalog, change its description, or share it via PATCH .../data-catalogs/{catalog_id}.",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "description": "The organization that owns the catalog.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "description": "The catalog to change.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "params",
+              "type": "DataCatalogUpdateParams",
+              "description": "The changes; unset fields are left alone.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "DataCatalog",
+            "description": "The updated catalog."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API rejected the request."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "dataCatalog.deleteDataCatalog": {
+          "sdkOperation": "dataCatalog.deleteDataCatalog",
+          "kind": "function",
+          "name": "delete",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "delete(organization_id: str, catalog_id: str) -> None",
+          "summary": "Delete a data catalog via DELETE .../data-catalogs/{catalog_id}.",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "description": "The organization that owns the catalog.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "description": "The catalog to delete.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "None",
+            "description": ""
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API refused, for example because templates use the catalog."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "dataCatalog.saveDataCatalogEntries": {
+          "sdkOperation": "dataCatalog.saveDataCatalogEntries",
+          "kind": "function",
+          "name": "save_entries",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "save_entries(organization_id: str, catalog_id: str, entries: list[DataCatalogEntrySaveParams]) -> list[DataCatalogEntry]",
+          "summary": "Add or change catalog entries, matched by key, via POST .../data-catalogs/{catalog_id}/entries.",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "description": "The organization that owns the catalog.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "description": "The catalog to save into.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "entries",
+              "type": "list[DataCatalogEntrySaveParams]",
+              "description": "Up to 500 entries. Each key may appear only once.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "list[DataCatalogEntry]",
+            "description": "The saved entries."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API rejected the request."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [
+            {
+              "language": "python",
+              "code": "saved = endpoint.data_catalogs.save_entries(\n    organization_id,\n    catalog_id,\n    [DataCatalogEntrySaveParams(key=\"applicant.full_name\", label=\"Applicant name\")],\n)"
+            }
+          ],
+          "deprecated": false
+        },
+        "dataCatalog.updateDataCatalogEntry": {
+          "sdkOperation": "dataCatalog.updateDataCatalogEntry",
+          "kind": "function",
+          "name": "update_entry",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "update_entry(organization_id: str, catalog_id: str, key: str, params: DataCatalogEntryUpdateParams) -> DataCatalogEntry",
+          "summary": "Change a catalog entry, or approve a proposal, via PATCH .../data-catalogs/{catalog_id}/entries/{key}.",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "description": "The organization that owns the catalog.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "description": "The catalog the entry is in.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "key",
+              "type": "str",
+              "description": "The entry's data key, such as \"applicant.full_name\".",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "params",
+              "type": "DataCatalogEntryUpdateParams",
+              "description": "The changes; unset fields are left alone.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "DataCatalogEntry",
+            "description": "The updated entry."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API rejected the request."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "dataCatalog.deleteDataCatalogEntry": {
+          "sdkOperation": "dataCatalog.deleteDataCatalogEntry",
+          "kind": "function",
+          "name": "delete_entry",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "delete_entry(organization_id: str, catalog_id: str, key: str) -> None",
+          "summary": "Remove an entry from a catalog via DELETE .../data-catalogs/{catalog_id}/entries/{key}.",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "description": "The organization that owns the catalog.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "description": "The catalog the entry is in.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "key",
+              "type": "str",
+              "description": "The entry's data key.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "None",
+            "description": ""
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned a non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "dataCatalog.releaseDataCatalogVersion": {
+          "sdkOperation": "dataCatalog.releaseDataCatalogVersion",
+          "kind": "function",
+          "name": "release_version",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "release_version(organization_id: str, catalog_id: str, notes: str | None = None) -> DataCatalogVersion",
+          "summary": "Release a frozen version of a catalog's live entries via POST .../data-catalogs/{catalog_id}/versions.",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "description": "The organization that owns the catalog.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "description": "The catalog to release.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "notes",
+              "type": "str | None",
+              "description": "What changed in this version.",
+              "optional": true,
+              "default": "None"
+            }
+          ],
+          "returns": {
+            "type": "DataCatalogVersion",
+            "description": "The released version."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API rejected the request."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "dataCatalog.submitDataCatalog": {
+          "sdkOperation": "dataCatalog.submitDataCatalog",
+          "kind": "function",
+          "name": "submit",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "submit(organization_id: str, catalog_id: str, notes: str | None = None) -> DataCatalogSubmission",
+          "summary": "Ask Verdocs to list a catalog in the public marketplace via POST .../data-catalogs/{catalog_id}/submissions.",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "description": "The organization that owns the catalog.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "description": "The catalog to submit.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "notes",
+              "type": "str | None",
+              "description": "What reviewers should know about this catalog.",
+              "optional": true,
+              "default": "None"
+            }
+          ],
+          "returns": {
+            "type": "DataCatalogSubmission",
+            "description": "The submission, in review."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API rejected the request."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "dataCatalog.withdrawDataCatalogSubmission": {
+          "sdkOperation": "dataCatalog.withdrawDataCatalogSubmission",
+          "kind": "function",
+          "name": "withdraw_submission",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "withdraw_submission(organization_id: str, catalog_id: str) -> DataCatalogSubmission",
+          "summary": "Withdraw a marketplace submission still in review via DELETE .../data-catalogs/{catalog_id}/submission.",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "description": "The organization that owns the catalog.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "description": "The catalog whose submission to withdraw.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "DataCatalogSubmission",
+            "description": "The withdrawn submission."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned a non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "dataCatalog.getDataCatalogVersions": {
+          "sdkOperation": "dataCatalog.getDataCatalogVersions",
+          "kind": "function",
+          "name": "list_versions",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "list_versions(organization_id: str, catalog_id: str) -> list[DataCatalogVersion]",
+          "summary": "List a catalog's released versions via GET .../data-catalogs/{catalog_id}/versions.",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "description": "The organization that owns the catalog.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "description": "The catalog whose versions to list.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "list[DataCatalogVersion]",
+            "description": "The versions, newest first."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned a non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "dataCatalog.getDataCatalogMarketplace": {
+          "sdkOperation": "dataCatalog.getDataCatalogMarketplace",
+          "kind": "function",
+          "name": "list_marketplace",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "list_marketplace(organization_id: str, q: str | None = None) -> list[DataCatalogListing]",
+          "summary": "Find catalogs to import via GET /v2/organizations/{organization_id}/data-catalog-marketplace.",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "description": "The organization that would import.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "q",
+              "type": "str | None",
+              "description": "Text to search catalog names, descriptions, publishers, and keys for.",
+              "optional": true,
+              "default": "None"
+            }
+          ],
+          "returns": {
+            "type": "list[DataCatalogListing]",
+            "description": "The catalogs available to import."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned a non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "dataCatalog.getDataCatalogListing": {
+          "sdkOperation": "dataCatalog.getDataCatalogListing",
+          "kind": "function",
+          "name": "get_listing",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_listing(organization_id: str, catalog_id: str) -> DataCatalogListingPreview",
+          "summary": "Preview one marketplace catalog via GET .../data-catalog-marketplace/{catalog_id}.",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "description": "The organization that would import.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "description": "The marketplace catalog's ID.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "DataCatalogListingPreview",
+            "description": "The catalog and its keys."
+          },
+          "throws": [
+            {
+              "type": "NotFoundError",
+              "description": "The catalog isn't available to this organization."
+            },
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned another non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "dataCatalog.getDataCatalogUpdate": {
+          "sdkOperation": "dataCatalog.getDataCatalogUpdate",
+          "kind": "function",
+          "name": "get_update",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_update(organization_id: str, catalog_id: str) -> DataCatalogUpdate",
+          "summary": "Review what an imported catalog's waiting update would change via GET .../data-catalogs/{catalog_id}/update.",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "description": "The organization that owns the catalog.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "description": "The imported catalog to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "DataCatalogUpdate",
+            "description": "The changes, empty when there's nothing to apply."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned a non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "dataCatalog.applyDataCatalogUpdate": {
+          "sdkOperation": "dataCatalog.applyDataCatalogUpdate",
+          "kind": "function",
+          "name": "apply_update",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "apply_update(organization_id: str, catalog_id: str, resolutions: dict[str, DataCatalogResolution] | None = None) -> DataCatalog",
+          "summary": "Apply an imported catalog's waiting update via POST .../data-catalogs/{catalog_id}/update.",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "description": "The organization that owns the catalog.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "description": "The imported catalog to update.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "resolutions",
+              "type": "dict[str, DataCatalogResolution] | None",
+              "description": "By key, \"source\" or \"local\". Omit when nothing conflicts.",
+              "optional": true,
+              "default": "None"
+            }
+          ],
+          "returns": {
+            "type": "DataCatalog",
+            "description": "The updated catalog and its entries."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API rejected the request, for example an unresolved conflict."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [
+            {
+              "language": "python",
+              "code": "catalog = endpoint.data_catalogs.apply_update(\n    organization_id, catalog_id, {\"applicant.full_name\": \"local\"}\n)"
+            }
+          ],
+          "deprecated": false
+        }
+      }
+    },
     "envelope": {
       "id": "envelope",
       "name": "Envelope",
@@ -2411,6 +3345,88 @@
             {
               "type": "VerdocsAPIError",
               "description": "The API returned another non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.previewEnvelope": {
+          "sdkOperation": "envelope.previewEnvelope",
+          "kind": "function",
+          "name": "preview",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "preview(params: EnvelopeCreateParams) -> EnvelopeDryRun",
+          "summary": "Check a send without making it, via POST /v2/envelopes with dry_run set.",
+          "params": [
+            {
+              "name": "params",
+              "type": "EnvelopeCreateParams",
+              "description": "The same request create() would take.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "EnvelopeDryRun",
+            "description": "The fields the envelope would include with their starting values,"
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API rejected the request, as create() would have."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [
+            {
+              "language": "python",
+              "code": "preview = endpoint.envelopes.preview(params)\nif preview.prefill_result and preview.prefill_result.unused_keys:\n    print(\"Unused keys:\", preview.prefill_result.unused_keys)"
+            }
+          ],
+          "deprecated": false
+        },
+        "envelope.resetEnvelope": {
+          "sdkOperation": "envelope.resetEnvelope",
+          "kind": "function",
+          "name": "reset",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "reset(envelope_id: str, expires_at: datetime | None = None) -> Envelope",
+          "summary": "Revive an expired or stalled envelope via PUT /v2/envelopes/{envelope_id}.",
+          "params": [
+            {
+              "name": "envelope_id",
+              "type": "str",
+              "description": "ID of the envelope to reset.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "expires_at",
+              "type": "datetime | None",
+              "description": "The new expiration, which must be in the future. Omit\nto extend the envelope by its original lifetime.",
+              "optional": true,
+              "default": "None"
+            }
+          ],
+          "returns": {
+            "type": "Envelope",
+            "description": "The updated envelope."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The envelope can't be reset."
             },
             {
               "type": "VerdocsConnectionError",
@@ -2912,6 +3928,920 @@
               "description": "The request never reached the API."
             }
           ],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.isEnvelopeOwner": {
+          "sdkOperation": "envelope.isEnvelopeOwner",
+          "kind": "function",
+          "name": "is_envelope_owner",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "is_envelope_owner(profile_id: str | None, envelope: Envelope) -> bool",
+          "summary": "Check whether the profile ID owns the envelope.",
+          "params": [
+            {
+              "name": "profile_id",
+              "type": "str | None",
+              "description": "The profile ID to test, or None.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "description": "The envelope to check against.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the envelope was created by that profile."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.isEnvelopeRecipient": {
+          "sdkOperation": "envelope.isEnvelopeRecipient",
+          "kind": "function",
+          "name": "is_envelope_recipient",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "is_envelope_recipient(profile_id: str | None, envelope: Envelope) -> bool",
+          "summary": "Check whether the profile ID is a recipient within the envelope.",
+          "params": [
+            {
+              "name": "profile_id",
+              "type": "str | None",
+              "description": "The profile ID to test, or None.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "description": "The envelope to check against.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when any recipient carries that profile ID."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.canAccessEnvelope": {
+          "sdkOperation": "envelope.canAccessEnvelope",
+          "kind": "function",
+          "name": "can_access_envelope",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "can_access_envelope(profile_id: str | None, envelope: Envelope) -> bool",
+          "summary": "Check whether the profile ID is the envelope's sender or one of the recipients.",
+          "params": [
+            {
+              "name": "profile_id",
+              "type": "str | None",
+              "description": "The profile ID to test, or None.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "description": "The envelope to check against.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the profile owns the envelope or appears as a recipient."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.userIsEnvelopeOwner": {
+          "sdkOperation": "envelope.userIsEnvelopeOwner",
+          "kind": "function",
+          "name": "user_is_envelope_owner",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_is_envelope_owner(profile: Profile | None, envelope: Envelope) -> bool",
+          "summary": "Check whether the user owns the envelope.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "description": "The envelope to check against.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the envelope was created by the user's profile."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.userIsEnvelopeRecipient": {
+          "sdkOperation": "envelope.userIsEnvelopeRecipient",
+          "kind": "function",
+          "name": "user_is_envelope_recipient",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_is_envelope_recipient(profile: Profile | None, envelope: Envelope) -> bool",
+          "summary": "Check whether the user is a recipient within the envelope.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "description": "The envelope to check against.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when any recipient carries the user's profile ID."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.envelopeIsActive": {
+          "sdkOperation": "envelope.envelopeIsActive",
+          "kind": "function",
+          "name": "envelope_is_active",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "envelope_is_active(envelope: Envelope) -> bool",
+          "summary": "Check whether the envelope has pending actions.",
+          "params": [
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "description": "The envelope to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True unless the envelope is complete, declined, canceled, or expired."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.envelopeIsComplete": {
+          "sdkOperation": "envelope.envelopeIsComplete",
+          "kind": "function",
+          "name": "envelope_is_complete",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "envelope_is_complete(envelope: Envelope) -> bool",
+          "summary": "Check the envelope's completion state, with the js-sdk's inverted result.",
+          "params": [
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "description": "The envelope to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the envelope status is not complete."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.userCanCancelEnvelope": {
+          "sdkOperation": "envelope.userCanCancelEnvelope",
+          "kind": "function",
+          "name": "user_can_cancel_envelope",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_can_cancel_envelope(profile: Profile | None, envelope: Envelope) -> bool",
+          "summary": "Check whether the user may cancel the envelope.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "description": "The envelope to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the owner can still cancel it."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.userCanFinishEnvelope": {
+          "sdkOperation": "envelope.userCanFinishEnvelope",
+          "kind": "function",
+          "name": "user_can_finish_envelope",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_can_finish_envelope(profile: Profile | None, envelope: Envelope) -> bool",
+          "summary": "Check whether the user may finish the envelope.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "description": "The envelope to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the owner can still finish it."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.userCanResetEnvelope": {
+          "sdkOperation": "envelope.userCanResetEnvelope",
+          "kind": "function",
+          "name": "user_can_reset_envelope",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_can_reset_envelope(profile: Profile | None, envelope: Envelope) -> bool",
+          "summary": "Check whether the user may reset the envelope with envelopes.reset().",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "description": "The envelope to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the owner can reset it."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.recipientHasAction": {
+          "sdkOperation": "envelope.recipientHasAction",
+          "kind": "function",
+          "name": "recipient_has_action",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "recipient_has_action(recipient: Recipient) -> bool",
+          "summary": "Check whether the recipient has a pending action.",
+          "params": [
+            {
+              "name": "recipient",
+              "type": "Recipient",
+              "description": "The recipient to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True unless the recipient already submitted, canceled, or declined."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.isQualifiedRecipient": {
+          "sdkOperation": "envelope.isQualifiedRecipient",
+          "kind": "function",
+          "name": "is_qualified_recipient",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "is_qualified_recipient(recipient: Recipient | None) -> bool",
+          "summary": "Check whether a recipient must finish by signing with their eID (a QES).",
+          "params": [
+            {
+              "name": "recipient",
+              "type": "Recipient | None",
+              "description": "The recipient to check, or None.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the recipient's signature level is \"qualified\"."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.getRecipientsWithActions": {
+          "sdkOperation": "envelope.getRecipientsWithActions",
+          "kind": "function",
+          "name": "get_recipients_with_actions",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_recipients_with_actions(envelope: Envelope) -> list[Recipient]",
+          "summary": "Get the recipients who still have a pending action.",
+          "params": [
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "description": "The envelope to inspect.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "list[Recipient]",
+            "description": "The pending recipients, or an empty list when the envelope is in an"
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.recipientCanAct": {
+          "sdkOperation": "envelope.recipientCanAct",
+          "kind": "function",
+          "name": "recipient_can_act",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "recipient_can_act(recipient: Recipient, recipients_with_actions: list[Recipient]) -> bool",
+          "summary": "Check whether the recipient can act now.",
+          "params": [
+            {
+              "name": "recipient",
+              "type": "Recipient",
+              "description": "The recipient to check.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "recipients_with_actions",
+              "type": "list[Recipient]",
+              "description": "The pending recipients, from\nget_recipients_with_actions.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the recipient is in the currently acting sequence."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.getMyRecipient": {
+          "sdkOperation": "envelope.getMyRecipient",
+          "kind": "function",
+          "name": "get_my_recipient",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_my_recipient(session: UserSession | SigningSession | None, envelope: Envelope) -> Recipient | None",
+          "summary": "Get the envelope recipient matching the caller's session.",
+          "params": [
+            {
+              "name": "session",
+              "type": "UserSession | SigningSession | None",
+              "description": "The active session, or None.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "description": "The envelope to search.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "Recipient | None",
+            "description": "The matching recipient, or None."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.userCanAct": {
+          "sdkOperation": "envelope.userCanAct",
+          "kind": "function",
+          "name": "user_can_act",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_can_act(email: str, recipients_with_actions: list[Recipient]) -> bool",
+          "summary": "Check whether the user with this email can act now.",
+          "params": [
+            {
+              "name": "email",
+              "type": "str",
+              "description": "The email address to look for.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "recipients_with_actions",
+              "type": "list[Recipient]",
+              "description": "The pending recipients, from\nget_recipients_with_actions.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when a matching recipient is in the currently acting sequence."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.getRecipient": {
+          "sdkOperation": "envelope.getRecipient",
+          "kind": "function",
+          "name": "get_recipient",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_recipient(email: str, envelope: Envelope) -> Recipient | None",
+          "summary": "Get a recipient from an envelope via an email match.",
+          "params": [
+            {
+              "name": "email",
+              "type": "str",
+              "description": "The email address to look for.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "description": "The envelope to search.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "Recipient | None",
+            "description": "The matching recipient, or None."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.getRecipientWithActions": {
+          "sdkOperation": "envelope.getRecipientWithActions",
+          "kind": "function",
+          "name": "get_recipient_with_actions",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_recipient_with_actions(email: str, envelope: Envelope) -> bool",
+          "summary": "Check whether the recipient matching this email can act now.",
+          "params": [
+            {
+              "name": "email",
+              "type": "str",
+              "description": "The email address to look for.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "description": "The envelope to search.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when a matching pending recipient is in the currently acting"
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.userCanSignNow": {
+          "sdkOperation": "envelope.userCanSignNow",
+          "kind": "function",
+          "name": "user_can_sign_now",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_can_sign_now(profile: Profile | None, envelope: Envelope) -> bool",
+          "summary": "Check whether the user can sign right now.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "description": "The envelope to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the user is an envelope recipient in the currently acting"
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.getNextRecipient": {
+          "sdkOperation": "envelope.getNextRecipient",
+          "kind": "function",
+          "name": "get_next_recipient",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_next_recipient(envelope: Envelope) -> Recipient | None",
+          "summary": "Get the next recipient with a pending action.",
+          "params": [
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "description": "The envelope to inspect.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "Recipient | None",
+            "description": "The first pending recipient, or None."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.parseFieldNumber": {
+          "sdkOperation": "envelope.parseFieldNumber",
+          "kind": "function",
+          "name": "parse_field_number",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "parse_field_number(number_format: FieldNumberFormat | None, text: str | None) -> float | None",
+          "summary": "Read a number the way a number format's locale writes it, like \"12.450,50\" for de-DE or \"$12,450.50\" for en-US.",
+          "params": [
+            {
+              "name": "number_format",
+              "type": "FieldNumberFormat | None",
+              "description": "The field's number format, or None for en-US.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "text",
+              "type": "str | None",
+              "description": "What the signer typed.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "float | None",
+            "description": "The number, or None when the text isn't one or the locale tag is malformed."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "python",
+              "code": "parse_field_number(FieldNumberFormat(style=\"number\", locale=\"de-DE\"), \"12.450,50\")  # 12450.5"
+            }
+          ],
+          "deprecated": false
+        },
+        "envelope.formatFieldNumber": {
+          "sdkOperation": "envelope.formatFieldNumber",
+          "kind": "function",
+          "name": "format_field_number",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "format_field_number(number_format: FieldNumberFormat | None, value: str | None) -> str",
+          "summary": "Show a number field's stored value the way its format writes it, like \"$12,450.50\" for 12450.5 as en-US currency.",
+          "params": [
+            {
+              "name": "number_format",
+              "type": "FieldNumberFormat | None",
+              "description": "The field's number format. Without a style, the value comes back unchanged.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "value",
+              "type": "str | None",
+              "description": "The stored value, a plain number like \"12450.5\".",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "str",
+            "description": "The formatted value, or the value itself (empty for None) when it can't be formatted."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "python",
+              "code": "format_field_number(FieldNumberFormat(style=\"number\", locale=\"de-DE\", decimals=2), \"12450.5\")  # \"12.450,50\""
+            }
+          ],
+          "deprecated": false
+        },
+        "envelope.getFieldFormatProblem": {
+          "sdkOperation": "envelope.getFieldFormatProblem",
+          "kind": "function",
+          "name": "get_field_format_problem",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_field_format_problem(field: EnvelopeField, value: str) -> FieldFormatProblem | None",
+          "summary": "Get the first check a text field's value fails, or None when it passes them all.",
+          "params": [
+            {
+              "name": "field",
+              "type": "EnvelopeField",
+              "description": "The field whose validator and config to check against.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "value",
+              "type": "str",
+              "description": "The value to check, usually trimmed.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "FieldFormatProblem | None",
+            "description": "\"format\", \"range\", \"mask\", \"pattern\", or \"length\", or None when the value passes."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "python",
+              "code": "get_field_format_problem(field.model_copy(update={\"validator\": \"email\"}), \"jordan@example\")  # \"format\""
+            }
+          ],
+          "deprecated": false
+        },
+        "envelope.getDateFieldLimits": {
+          "sdkOperation": "envelope.getDateFieldLimits",
+          "kind": "function",
+          "name": "get_date_field_limits",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_date_field_limits(config: DateFieldConfig | None, now: date | None = None) -> DateFieldLimits",
+          "summary": "Get the earliest and latest days a date field allows, as YYYY-MM-DD.",
+          "params": [
+            {
+              "name": "config",
+              "type": "DateFieldConfig | None",
+              "description": "The date field's config, or None.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "now",
+              "type": "date | None",
+              "description": "The day to count from. Defaults to today in local time.",
+              "optional": true,
+              "default": "None"
+            }
+          ],
+          "returns": {
+            "type": "DateFieldLimits",
+            "description": "The limits, with None for a side the field doesn't limit."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "python",
+              "code": "# On December 2, 2026: DateFieldLimits(min=\"2026-01-01\", max=\"2026-12-02\")\nget_date_field_limits(DateFieldConfig(type=\"date\", allowed=\"past\", min=\"2026-01-01\"))"
+            }
+          ],
+          "deprecated": false
+        },
+        "envelope.isFieldFilled": {
+          "sdkOperation": "envelope.isFieldFilled",
+          "kind": "function",
+          "name": "is_field_filled",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "is_field_filled(field: EnvelopeField, all_recipient_fields: list[EnvelopeField]) -> bool",
+          "summary": "Check whether an envelope field has been filled in.",
+          "params": [
+            {
+              "name": "field",
+              "type": "EnvelopeField",
+              "description": "The field to check.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "all_recipient_fields",
+              "type": "list[EnvelopeField]",
+              "description": "Every field belonging to the same recipient,\nused to resolve radio groups.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the field holds a submitted value."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.isFieldValid": {
+          "sdkOperation": "envelope.isFieldValid",
+          "kind": "function",
+          "name": "is_field_valid",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "is_field_valid(field: EnvelopeField, all_recipient_fields: list[EnvelopeField]) -> bool",
+          "summary": "Check whether an envelope field is ready to submit.",
+          "params": [
+            {
+              "name": "field",
+              "type": "EnvelopeField",
+              "description": "The field to check.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "all_recipient_fields",
+              "type": "list[EnvelopeField]",
+              "description": "Every field belonging to the same recipient,\nused to resolve radio groups.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the field may be submitted."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.sortFields": {
+          "sdkOperation": "envelope.sortFields",
+          "kind": "function",
+          "name": "sort_fields",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "sort_fields(fields: list[_FieldT]) -> list[_FieldT]",
+          "summary": "Sort fields by page, then by vertical band, then by X. Mirrors js-sdk sortFields.",
+          "params": [
+            {
+              "name": "fields",
+              "type": "list[_FieldT]",
+              "description": "Envelope or template fields to sort.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "list[_FieldT]",
+            "description": "The input list, sorted."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.sortDocuments": {
+          "sdkOperation": "envelope.sortDocuments",
+          "kind": "function",
+          "name": "sort_documents",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "sort_documents(documents: list[EnvelopeDocument]) -> list[EnvelopeDocument]",
+          "summary": "Sort documents by their order, falling back to created_at. Mirrors js-sdk sortDocuments.",
+          "params": [
+            {
+              "name": "documents",
+              "type": "list[EnvelopeDocument]",
+              "description": "Envelope documents to sort.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "list[EnvelopeDocument]",
+            "description": "The input list, sorted."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "envelope.sortRecipients": {
+          "sdkOperation": "envelope.sortRecipients",
+          "kind": "function",
+          "name": "sort_recipients",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "sort_recipients(recipients: list[Recipient] | None) -> list[Recipient] | None",
+          "summary": "Sort recipients by sequence, then by order within a sequence. Mirrors js-sdk sortRecipients.",
+          "params": [
+            {
+              "name": "recipients",
+              "type": "list[Recipient] | None",
+              "description": "Recipients to sort, or None.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "list[Recipient] | None",
+            "description": "The input list, sorted, or None if None was given."
+          },
+          "throws": [],
           "examples": [],
           "deprecated": false
         }
@@ -4044,6 +5974,50 @@
             }
           ],
           "examples": [],
+          "deprecated": false
+        },
+        "member.resetOrganizationMemberMFA": {
+          "sdkOperation": "member.resetOrganizationMemberMFA",
+          "kind": "function",
+          "name": "reset_mfa",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "reset_mfa(profile_id: str) -> Profile",
+          "summary": "Reset a member's multi-factor authentication via PUT /v2/organization-members/{profile_id}.",
+          "params": [
+            {
+              "name": "profile_id",
+              "type": "str",
+              "description": "The member's profile.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "Profile",
+            "description": "The member's profile."
+          },
+          "throws": [
+            {
+              "type": "NotFoundError",
+              "description": "No such member in the caller's organization."
+            },
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned another non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [
+            {
+              "language": "python",
+              "code": "profile = endpoint.members.reset_mfa(profile_id)"
+            }
+          ],
           "deprecated": false
         }
       }
@@ -5541,7 +7515,7 @@
             {
               "name": "params",
               "type": "RecipientVerifyParams",
-              "description": "The verification step being completed: passcode, email,\nsms, or kba.",
+              "description": "The verification step being completed: passcode, email,\nsms, kba, or id.",
               "optional": false,
               "default": null
             }
@@ -5553,7 +7527,7 @@
           "throws": [
             {
               "type": "VerdocsAPIError",
-              "description": "The verification failed."
+              "description": "The verification failed, or ID photos need\nretaking (see is_id_retake_required)."
             },
             {
               "type": "VerdocsConnectionError",
@@ -5810,6 +7784,219 @@
           ],
           "examples": [],
           "deprecated": false
+        },
+        "recipient.requestFreshSigningLink": {
+          "sdkOperation": "recipient.requestFreshSigningLink",
+          "kind": "function",
+          "name": "request_fresh_signing_link",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "request_fresh_signing_link(envelope_id: str, role_name: str, key: str) -> None",
+          "summary": "Ask for a new signing link via POST /v2/sign/unauth/{envelope_id}/{role_name}/{key}/fresh-link.",
+          "params": [
+            {
+              "name": "envelope_id",
+              "type": "str",
+              "description": "The envelope the link was for.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "role_name",
+              "type": "str",
+              "description": "The role requesting the link.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "key",
+              "type": "str",
+              "description": "The access key from the link the signer followed, even if it expired.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "None",
+            "description": ""
+          },
+          "throws": [
+            {
+              "type": "RateLimitError",
+              "description": "A link was requested less than a minute ago."
+            },
+            {
+              "type": "VerdocsAPIError",
+              "description": "The recipient isn't eligible for a new link."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "recipient.startQesSession": {
+          "sdkOperation": "recipient.startQesSession",
+          "kind": "function",
+          "name": "start_qes_session",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "start_qes_session(params: QesSessionStartParams | None = None) -> QesSessionStartResponse",
+          "summary": "Start a QES signing session for a 'qualified' recipient via POST /v2/sign/qes/start.",
+          "params": [
+            {
+              "name": "params",
+              "type": "QesSessionStartParams | None",
+              "description": "Where eID Easy sends the signer back to. Omit to use their signing link.",
+              "optional": true,
+              "default": "None"
+            }
+          ],
+          "returns": {
+            "type": "QesSessionStartResponse",
+            "description": "The eID Easy page to send the signer to."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The signer isn't ready for QES, or the API rejected the request."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [
+            {
+              "language": "python",
+              "code": "start = endpoint.recipients.start_qes_session(\n    QesSessionStartParams(return_url=\"https://example.com/sign/return\")\n)\n# send the signer's whole window to start.signing_page_url"
+            }
+          ],
+          "deprecated": false
+        },
+        "recipient.getQesState": {
+          "sdkOperation": "recipient.getQesState",
+          "kind": "function",
+          "name": "get_qes_state",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_qes_state() -> QesStateResponse",
+          "summary": "Get where the signer stands in the envelope's QES phase via GET /v2/sign/qes/state.",
+          "params": [],
+          "returns": {
+            "type": "QesStateResponse",
+            "description": "The signer's QES state, None for recipients who aren't 'qualified'."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned a non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "recipient.isIdRetakeRequired": {
+          "sdkOperation": "recipient.isIdRetakeRequired",
+          "kind": "function",
+          "name": "is_id_retake_required",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "is_id_retake_required(error: object) -> TypeGuard[VerdocsAPIError]",
+          "summary": "Check whether an exception is an ID verification attempt whose photos need retaking.",
+          "params": [
+            {
+              "name": "error",
+              "type": "object",
+              "description": "Any object, usually a caught exception.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "TypeGuard[VerdocsAPIError]",
+            "description": "True if error is a 400 with code \"id_retake\" and an images list,"
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "python",
+              "code": "from verdocs import IdRetakeResponse, RecipientVerifyIdParams, VerdocsError, is_id_retake_required\n\ntry:\n    endpoint.recipients.verify_signer(\n        RecipientVerifyIdParams(\n            country_code=\"USA\",\n            document_type=\"driverLicense\",\n            front_image=\"front.jpg\",\n            back_image=\"back.jpg\",\n            face_image=\"selfie.jpg\",\n        )\n    )\nexcept VerdocsError as error:\n    if is_id_retake_required(error):\n        retake = IdRetakeResponse.model_validate(error.body)\n        # e.g. [IdImageErrors(image=\"face_image\", errors=[\"Poor Quality Selfie\"])]\n        show_retake_prompts(retake.images)"
+            }
+          ],
+          "deprecated": false
+        },
+        "recipient.getQesReturnUrl": {
+          "sdkOperation": "recipient.getQesReturnUrl",
+          "kind": "function",
+          "name": "get_qes_return_url",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_qes_return_url(current_url: str) -> str",
+          "summary": "Get the return_url to pass to start_qes_session: the signer's current page minus any old qes_result.",
+          "params": [
+            {
+              "name": "current_url",
+              "type": "str",
+              "description": "The page the signer is on, as an absolute URL.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "str",
+            "description": "The same URL with qes_result removed from its query string."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "python",
+              "code": "return_url = get_qes_return_url(request.url)\nstart = endpoint.recipients.start_qes_session(QesSessionStartParams(return_url=return_url))"
+            }
+          ],
+          "deprecated": false
+        },
+        "recipient.consumeQesResult": {
+          "sdkOperation": "recipient.consumeQesResult",
+          "kind": "function",
+          "name": "consume_qes_result",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "consume_qes_result(url: str) -> tuple[QesResult | None, str]",
+          "summary": "Read the qes_result a signer came back from eID Easy with, and get the URL without it.",
+          "params": [
+            {
+              "name": "url",
+              "type": "str",
+              "description": "The URL the signer landed on, as an absolute URL.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "tuple[QesResult | None, str]",
+            "description": "The result (\"signed\", \"fail\", or \"cancel\"), or None when there isn't"
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "python",
+              "code": "result, clean_url = consume_qes_result(request.url)\nif result == \"signed\":\n    state = endpoint.recipients.get_qes_state()"
+            }
+          ],
+          "deprecated": false
         }
       }
     },
@@ -5925,6 +8112,38 @@
             {
               "language": "python",
               "code": "result = endpoint.sessions.revoke_others()\nprint(f\"Signed out of {result.revoked} other devices\")"
+            }
+          ],
+          "deprecated": false
+        },
+        "session.endCurrentSession": {
+          "sdkOperation": "session.endCurrentSession",
+          "kind": "function",
+          "name": "end_current",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "end_current() -> EndSessionResponse",
+          "summary": "Sign out of the session this endpoint is using via DELETE /v2/users/sessions/current.",
+          "params": [],
+          "returns": {
+            "type": "EndSessionResponse",
+            "description": "Whether a session was ended; False when there was none to end."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned a non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [
+            {
+              "language": "python",
+              "code": "endpoint.sessions.end_current()\nendpoint.clear_session()"
             }
           ],
           "deprecated": false
@@ -6370,6 +8589,57 @@
             }
           ],
           "deprecated": false
+        },
+        "templateDocument.updateTemplateDocument": {
+          "sdkOperation": "templateDocument.updateTemplateDocument",
+          "kind": "function",
+          "name": "update",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "update(document_id: str, params: TemplateDocumentUpdateParams) -> Template",
+          "summary": "Rename a template document, move it, or both, via PATCH /v2/template-documents/{document_id}.",
+          "params": [
+            {
+              "name": "document_id",
+              "type": "str",
+              "description": "The document to change.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "params",
+              "type": "TemplateDocumentUpdateParams",
+              "description": "The new name, the new 1-based position, or both.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "Template",
+            "description": "The template, with its documents in their new order."
+          },
+          "throws": [
+            {
+              "type": "NotFoundError",
+              "description": "No visible document has that ID."
+            },
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned another non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [
+            {
+              "language": "python",
+              "code": "template = endpoint.template_documents.update(document_id, TemplateDocumentUpdateParams(order=1))"
+            }
+          ],
+          "deprecated": false
         }
       }
     },
@@ -6525,6 +8795,178 @@
               "description": "The request never reached the API."
             }
           ],
+          "examples": [],
+          "deprecated": false
+        },
+        "field.getRTop": {
+          "sdkOperation": "field.getRTop",
+          "kind": "function",
+          "name": "get_r_top",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_r_top(y: float, field_height: float, i_text_height: float, y_ratio: float) -> float",
+          "summary": "Return the rendered top offset for a field.",
+          "params": [
+            {
+              "name": "y",
+              "type": "float",
+              "description": "The field's PDF y position (bottom edge).",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "field_height",
+              "type": "float",
+              "description": "The field's height in document units.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "i_text_height",
+              "type": "float",
+              "description": "The rendered page height in pixels.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "y_ratio",
+              "type": "float",
+              "description": "Pixels per document unit on the y axis.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "float",
+            "description": "The top offset in pixels."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "field.getRLeft": {
+          "sdkOperation": "field.getRLeft",
+          "kind": "function",
+          "name": "get_r_left",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_r_left(x: float, ratio: float) -> float",
+          "summary": "Return the rendered left offset for a field: its PDF x scaled to pixels.",
+          "params": [
+            {
+              "name": "x",
+              "type": "float",
+              "description": "",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "ratio",
+              "type": "float",
+              "description": "",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "float",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "field.getRValue": {
+          "sdkOperation": "field.getRValue",
+          "kind": "function",
+          "name": "get_r_value",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_r_value(y: float, ratio: float) -> float",
+          "summary": "Return a document-space value scaled to rendered pixels.",
+          "params": [
+            {
+              "name": "y",
+              "type": "float",
+              "description": "",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "ratio",
+              "type": "float",
+              "description": "",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "float",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "field.rescale": {
+          "sdkOperation": "field.rescale",
+          "kind": "function",
+          "name": "rescale",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "rescale(r: float, n: float) -> float",
+          "summary": "Return a value scaled by a ratio.",
+          "params": [
+            {
+              "name": "r",
+              "type": "float",
+              "description": "",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "n",
+              "type": "float",
+              "description": "",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "float",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "field.blobToBase64": {
+          "sdkOperation": "field.blobToBase64",
+          "kind": "function",
+          "name": "bytes_to_base64",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "bytes_to_base64(data: bytes) -> str",
+          "summary": "Encode raw bytes as a base64 string.",
+          "params": [
+            {
+              "name": "data",
+              "type": "bytes",
+              "description": "The bytes to encode.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "str",
+            "description": "The base64-encoded string."
+          },
+          "throws": [],
           "examples": [],
           "deprecated": false
         }
@@ -6683,6 +9125,91 @@
             }
           ],
           "examples": [],
+          "deprecated": false
+        },
+        "role.arrangeTemplateRoles": {
+          "sdkOperation": "role.arrangeTemplateRoles",
+          "kind": "function",
+          "name": "arrange",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "arrange(template_id: str, roles: list[RolePosition]) -> list[Role]",
+          "summary": "Move several roles between steps in one call via PATCH /v2/roles/{template_id}.",
+          "params": [
+            {
+              "name": "template_id",
+              "type": "str",
+              "description": "The template whose roles to move.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "roles",
+              "type": "list[RolePosition]",
+              "description": "The roles to move, each with its new step (sequence) and\noptionally its place within the step (order).",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "list[Role]",
+            "description": "All of the template's roles, in workflow order."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API rejected the request."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [
+            {
+              "language": "python",
+              "code": "roles = endpoint.template_roles.arrange(\n    template_id, [RolePosition(name=\"Seller\", sequence=1), RolePosition(name=\"Buyer\", sequence=2)]\n)"
+            }
+          ],
+          "deprecated": false
+        },
+        "role.renumberRoles": {
+          "sdkOperation": "role.renumberRoles",
+          "kind": "function",
+          "name": "renumber_roles",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "renumber_roles(roles: Sequence[_RoleT], first: Sequence[str] = ()) -> list[_RoleT]",
+          "summary": "Number a template's steps 1..N and each step's roles 1..M, the way the API stores them.",
+          "params": [
+            {
+              "name": "roles",
+              "type": "Sequence[_RoleT]",
+              "description": "Roles (or any models with name, sequence, and order) to renumber.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "first",
+              "type": "Sequence[str]",
+              "description": "Role names that win ties, in priority order.",
+              "optional": true,
+              "default": "()"
+            }
+          ],
+          "returns": {
+            "type": "list[_RoleT]",
+            "description": "Copies of the roles in workflow order with sequence and order renumbered."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "python",
+              "code": "# Seller was just dropped onto step 1, which Buyer already holds\nroles = renumber_roles(template.roles or [], first=[\"Seller\"])"
+            }
+          ],
           "deprecated": false
         }
       }
@@ -7026,6 +9553,824 @@
           ],
           "examples": [],
           "deprecated": false
+        },
+        "template.getTemplateDataContract": {
+          "sdkOperation": "template.getTemplateDataContract",
+          "kind": "function",
+          "name": "get_data_contract",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_data_contract(template_id: str) -> DataContract",
+          "summary": "Get the data a template's fields can be filled with via GET /v2/templates/{template_id}/data-contract.",
+          "params": [
+            {
+              "name": "template_id",
+              "type": "str",
+              "description": "The template to describe.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "DataContract",
+            "description": "The data keys the template reads."
+          },
+          "throws": [
+            {
+              "type": "NotFoundError",
+              "description": "No visible template has that ID."
+            },
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned another non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [
+            {
+              "language": "python",
+              "code": "contract = endpoint.templates.get_data_contract(template_id)\nkeys = [entry.key for entry in contract.keys]"
+            }
+          ],
+          "deprecated": false
+        },
+        "template.createTemplateAnalysis": {
+          "sdkOperation": "template.createTemplateAnalysis",
+          "kind": "function",
+          "name": "create_analysis",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "create_analysis(template_id: str) -> TemplateAnalysis",
+          "summary": "Ask a model to suggest a cleanup of a template's fields via POST /v2/templates/{template_id}/analyses.",
+          "params": [
+            {
+              "name": "template_id",
+              "type": "str",
+              "description": "The template to analyze.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "TemplateAnalysis",
+            "description": "The new analysis, queued, or the one already running."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API refused, for example without the pipeline setting."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [
+            {
+              "language": "python",
+              "code": "analysis = endpoint.templates.create_analysis(template_id)"
+            }
+          ],
+          "deprecated": false
+        },
+        "template.getTemplateAnalyses": {
+          "sdkOperation": "template.getTemplateAnalyses",
+          "kind": "function",
+          "name": "list_analyses",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "list_analyses(template_id: str) -> list[TemplateAnalysis]",
+          "summary": "List a template's ten newest analyses via GET /v2/templates/{template_id}/analyses.",
+          "params": [
+            {
+              "name": "template_id",
+              "type": "str",
+              "description": "The template whose analyses to list.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "list[TemplateAnalysis]",
+            "description": "The newest analyses first, without their results."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned a non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "template.getTemplateAnalysis": {
+          "sdkOperation": "template.getTemplateAnalysis",
+          "kind": "function",
+          "name": "get_analysis",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_analysis(template_id: str, analysis_id: str) -> TemplateAnalysis",
+          "summary": "Get one template analysis via GET /v2/templates/{template_id}/analyses/{analysis_id}.",
+          "params": [
+            {
+              "name": "template_id",
+              "type": "str",
+              "description": "The template that was analyzed.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "analysis_id",
+              "type": "str",
+              "description": "The analysis to get.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "TemplateAnalysis",
+            "description": "The analysis and, once complete, its suggestions."
+          },
+          "throws": [
+            {
+              "type": "NotFoundError",
+              "description": "No such analysis for the template."
+            },
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned another non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "template.sendTemplateFeedback": {
+          "sdkOperation": "template.sendTemplateFeedback",
+          "kind": "function",
+          "name": "send_feedback",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "send_feedback(template_id: str, params: TemplateFeedbackParams) -> None",
+          "summary": "Send feedback about a template to the Verdocs team via POST /v2/templates/{template_id}/feedback.",
+          "params": [
+            {
+              "name": "template_id",
+              "type": "str",
+              "description": "The template the feedback is about.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "params",
+              "type": "TemplateFeedbackParams",
+              "description": "The feedback and where it came from.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "None",
+            "description": ""
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API rejected the request."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [
+            {
+              "language": "python",
+              "code": "endpoint.templates.send_feedback(\n    template_id, TemplateFeedbackParams(comments=\"The date fields on page 2 were missed.\", page=2)\n)"
+            }
+          ],
+          "deprecated": false
+        },
+        "template.userIsTemplateCreator": {
+          "sdkOperation": "template.userIsTemplateCreator",
+          "kind": "function",
+          "name": "user_is_template_creator",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_is_template_creator(profile: Profile | None, template: Template) -> bool",
+          "summary": "Check whether the user created the template.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "description": "The template to check against.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the template was created by the user's profile."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "template.userHasSharedTemplate": {
+          "sdkOperation": "template.userHasSharedTemplate",
+          "kind": "function",
+          "name": "user_has_shared_template",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_has_shared_template(profile: Profile | None, template: Template) -> bool",
+          "summary": "Check whether a template is \"shared\" with the user.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "description": "The template to check against.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the template is org-shared with the user."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "template.userCanCreatePersonalTemplate": {
+          "sdkOperation": "template.userCanCreatePersonalTemplate",
+          "kind": "function",
+          "name": "user_can_create_personal_template",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_can_create_personal_template(profile: Profile | None) -> bool",
+          "summary": "Check whether the user can create a personal/private template.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the user holds template:creator:create:personal."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "template.userCanCreateOrgTemplate": {
+          "sdkOperation": "template.userCanCreateOrgTemplate",
+          "kind": "function",
+          "name": "user_can_create_org_template",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_can_create_org_template(profile: Profile | None) -> bool",
+          "summary": "Check whether the user can create an org-shared template.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the user holds template:creator:create:org."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "template.userCanCreatePublicTemplate": {
+          "sdkOperation": "template.userCanCreatePublicTemplate",
+          "kind": "function",
+          "name": "user_can_create_public_template",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_can_create_public_template(profile: Profile | None) -> bool",
+          "summary": "Check whether the user can create a public template.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the user holds template:creator:create:public."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "template.userCanReadTemplate": {
+          "sdkOperation": "template.userCanReadTemplate",
+          "kind": "function",
+          "name": "user_can_read_template",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_can_read_template(profile: Profile | None, template: Template) -> bool",
+          "summary": "Check whether the user can read/view a template.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "description": "The template to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the user may view the template."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "template.userCanUpdateTemplate": {
+          "sdkOperation": "template.userCanUpdateTemplate",
+          "kind": "function",
+          "name": "user_can_update_template",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_can_update_template(profile: Profile | None, template: Template) -> bool",
+          "summary": "Check whether the user can update a template.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "description": "The template to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the user may update the template."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "template.userCanMakeTemplatePrivate": {
+          "sdkOperation": "template.userCanMakeTemplatePrivate",
+          "kind": "function",
+          "name": "user_can_make_template_private",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_can_make_template_private(profile: Profile | None, template: Template) -> bool",
+          "summary": "Check whether the user can make the template personal/private.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "description": "The template to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the user may change the template to private."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "template.userCanMakeTemplateShared": {
+          "sdkOperation": "template.userCanMakeTemplateShared",
+          "kind": "function",
+          "name": "user_can_make_template_shared",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_can_make_template_shared(profile: Profile | None, template: Template) -> bool",
+          "summary": "Check whether the user can make the template org-shared.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "description": "The template to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the user may change the template to shared."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "template.userCanMakeTemplatePublic": {
+          "sdkOperation": "template.userCanMakeTemplatePublic",
+          "kind": "function",
+          "name": "user_can_make_template_public",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_can_make_template_public(profile: Profile | None, template: Template) -> bool",
+          "summary": "Check whether the user can make the template public.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "description": "The template to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the user may change the template to public."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "template.userCanChangeOrgVisibility": {
+          "sdkOperation": "template.userCanChangeOrgVisibility",
+          "kind": "function",
+          "name": "user_can_change_org_visibility",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_can_change_org_visibility(profile: Profile | None, template: Template) -> bool",
+          "summary": "Check whether the user can change a template between personal and org-shared.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "description": "The template to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the user may change the org visibility."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "template.userCanDeleteTemplate": {
+          "sdkOperation": "template.userCanDeleteTemplate",
+          "kind": "function",
+          "name": "user_can_delete_template",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_can_delete_template(profile: Profile | None, template: Template) -> bool",
+          "summary": "Check whether the user can delete the template.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "description": "The template to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the user may delete the template."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "template.userCanSendTemplate": {
+          "sdkOperation": "template.userCanSendTemplate",
+          "kind": "function",
+          "name": "user_can_send_template",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_can_send_template(profile: Profile | None, template: Template) -> bool | None",
+          "summary": "Confirm whether the user can create an envelope using the specified template.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "description": "The template to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool | None",
+            "description": "True or False for the known visibility values; for unknown visibility,"
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "template.userCanCreateTemplate": {
+          "sdkOperation": "template.userCanCreateTemplate",
+          "kind": "function",
+          "name": "user_can_create_template",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_can_create_template(profile: Profile | None) -> bool",
+          "summary": "Confirm whether the user can create a new template of any visibility.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the user holds any of the template creation permissions."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "template.userCanBuildTemplate": {
+          "sdkOperation": "template.userCanBuildTemplate",
+          "kind": "function",
+          "name": "user_can_build_template",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_can_build_template(profile: Profile | None, template: Template) -> bool",
+          "summary": "Check whether the user can \"build\" the template (use the field builder).",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "description": "The template to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the user may open the template in the builder."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "template.getFieldsForRole": {
+          "sdkOperation": "template.getFieldsForRole",
+          "kind": "function",
+          "name": "get_fields_for_role",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_fields_for_role(template: Template, role_name: str) -> list[TemplateField]",
+          "summary": "Get the template's fields assigned to the given role.",
+          "params": [
+            {
+              "name": "template",
+              "type": "Template",
+              "description": "The template to inspect.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "role_name",
+              "type": "str",
+              "description": "The role name to filter by.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "list[TemplateField]",
+            "description": "The fields whose role_name matches."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "template.userCanPreviewTemplate": {
+          "sdkOperation": "template.userCanPreviewTemplate",
+          "kind": "function",
+          "name": "user_can_preview_template",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "user_can_preview_template(profile: Profile | None, template: Template) -> bool",
+          "summary": "Check whether the user can preview the template.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "description": "The template to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the template can be previewed by the user."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "template.canPerformTemplateAction": {
+          "sdkOperation": "template.canPerformTemplateAction",
+          "kind": "function",
+          "name": "can_perform_template_action",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "can_perform_template_action(profile: Profile | None, action: TemplateAction, template: Template | None = None) -> TemplateActionCheck",
+          "summary": "Check whether the user may perform a template action, with a reason when not.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The user's profile, or None when there is no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "action",
+              "type": "TemplateAction",
+              "description": "The template action to check.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "template",
+              "type": "Template | None",
+              "description": "The template acted on; only optional for the create actions.",
+              "optional": true,
+              "default": "None"
+            }
+          ],
+          "returns": {
+            "type": "TemplateActionCheck",
+            "description": "A TemplateActionCheck with can_perform and, when denied, a message"
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "template.hasRequiredPermissions": {
+          "sdkOperation": "template.hasRequiredPermissions",
+          "kind": "function",
+          "name": "has_required_permissions",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "has_required_permissions(profile: Profile | None, permissions: list[Permission]) -> bool",
+          "summary": "Confirm whether the profile directly holds all of the specified permissions.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "description": "The profile to check, or None when there is no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "permissions",
+              "type": "list[Permission]",
+              "description": "The permissions that must all be present.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when every requested permission is directly held."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
         }
       }
     },
@@ -7139,6 +10484,159 @@
               "code": "webhook = endpoint.webhooks.rotate_secret()\nsigning_secret = webhook.secret_key  # unmasked only in this response"
             }
           ],
+          "deprecated": false
+        },
+        "webhook.getWebhookDeliveries": {
+          "sdkOperation": "webhook.getWebhookDeliveries",
+          "kind": "function",
+          "name": "list_deliveries",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "list_deliveries(params: WebhookDeliveryListParams | None = None) -> WebhookDeliveryList",
+          "summary": "List the organization's webhook deliveries, newest first, via GET /v2/webhooks/deliveries.",
+          "params": [
+            {
+              "name": "params",
+              "type": "WebhookDeliveryListParams | None",
+              "description": "Filters and paging. Omit for the newest 25.",
+              "optional": true,
+              "default": "None"
+            }
+          ],
+          "returns": {
+            "type": "WebhookDeliveryList",
+            "description": "One page of deliveries plus the total count."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned a non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [
+            {
+              "language": "python",
+              "code": "page = endpoint.webhooks.list_deliveries(WebhookDeliveryListParams(status=\"failed\", rows=50))"
+            }
+          ],
+          "deprecated": false
+        },
+        "webhook.getWebhookDeliveryStats": {
+          "sdkOperation": "webhook.getWebhookDeliveryStats",
+          "kind": "function",
+          "name": "get_delivery_stats",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_delivery_stats(days: int | None = None) -> list[WebhookDeliveryStats]",
+          "summary": "Get daily delivery counts by status via GET /v2/webhooks/deliveries/stats.",
+          "params": [
+            {
+              "name": "days",
+              "type": "int | None",
+              "description": "How many days to include, up to 90. The server defaults to 30.",
+              "optional": true,
+              "default": "None"
+            }
+          ],
+          "returns": {
+            "type": "list[WebhookDeliveryStats]",
+            "description": "One entry per day."
+          },
+          "throws": [
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned a non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "webhook.getWebhookDelivery": {
+          "sdkOperation": "webhook.getWebhookDelivery",
+          "kind": "function",
+          "name": "get_delivery",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_delivery(delivery_id: str) -> WebhookDeliveryDetail",
+          "summary": "Get one webhook delivery with its payload via GET /v2/webhooks/deliveries/{delivery_id}.",
+          "params": [
+            {
+              "name": "delivery_id",
+              "type": "str",
+              "description": "The delivery to get.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "WebhookDeliveryDetail",
+            "description": "The delivery with its payload (body) and the receiver's last answer."
+          },
+          "throws": [
+            {
+              "type": "NotFoundError",
+              "description": "No such delivery for the organization."
+            },
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned another non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
+          "deprecated": false
+        },
+        "webhook.resendWebhookDelivery": {
+          "sdkOperation": "webhook.resendWebhookDelivery",
+          "kind": "function",
+          "name": "resend_delivery",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "resend_delivery(delivery_id: str) -> WebhookDelivery",
+          "summary": "Send a webhook delivery again via POST /v2/webhooks/deliveries/{delivery_id}/resend.",
+          "params": [
+            {
+              "name": "delivery_id",
+              "type": "str",
+              "description": "The delivery to send again.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "WebhookDelivery",
+            "description": "The delivery after the attempt."
+          },
+          "throws": [
+            {
+              "type": "NotFoundError",
+              "description": "No such delivery for the organization."
+            },
+            {
+              "type": "VerdocsAPIError",
+              "description": "The API returned another non-2xx status."
+            },
+            {
+              "type": "VerdocsConnectionError",
+              "description": "The request never reached the API."
+            }
+          ],
+          "examples": [],
           "deprecated": false
         }
       }
@@ -7738,6 +11236,431 @@
               "code": "bytes_to_data_url(png_bytes, \"image/png\")  # \"data:image/png;base64,iVBORw0K...\""
             }
           ],
+          "deprecated": false
+        }
+      }
+    },
+    "color": {
+      "id": "color",
+      "name": "Color",
+      "summary": "",
+      "symbols": {
+        "color.getRGB": {
+          "sdkOperation": "color.getRGB",
+          "kind": "function",
+          "name": "get_rgb",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_rgb(rgba: str) -> str",
+          "summary": "Convert an \"rgba(r,g,b,a)\" string to its hex equivalent, dropping alpha.",
+          "params": [
+            {
+              "name": "rgba",
+              "type": "str",
+              "description": "A CSS rgba() string, e.g. \"rgba(255, 193, 7, 0.4)\".",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "str",
+            "description": "The lowercase hex color, e.g. \"#ffe69c\"."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "color.getRGBA": {
+          "sdkOperation": "color.getRGBA",
+          "kind": "function",
+          "name": "get_rgba",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_rgba(role_index: int) -> str",
+          "summary": "Return the color code for a signer given its role index.",
+          "params": [
+            {
+              "name": "role_index",
+              "type": "int",
+              "description": "Zero-based index of the role in the template's role list.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "str",
+            "description": "A CSS rgba() string."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "color.nameToRGBA": {
+          "sdkOperation": "color.nameToRGBA",
+          "kind": "function",
+          "name": "name_to_rgba",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "name_to_rgba(name: str | None) -> str | None",
+          "summary": "Derive a stable color code from a role name.",
+          "params": [
+            {
+              "name": "name",
+              "type": "str | None",
+              "description": "The role name. Names ending in a digit get extra hash input so\n\"Signer 1\" and \"Signer 2\" land on visibly different colors.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "str | None",
+            "description": "A CSS rgba() string, or None for an empty name (the js-sdk returns"
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "color.getRoleColor": {
+          "sdkOperation": "color.getRoleColor",
+          "kind": "function",
+          "name": "get_role_color",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_role_color(name: str, roles: Sequence[str] | None, index: int | None = None) -> str | None",
+          "summary": "Pick a color code for a role name from whichever inputs are available.",
+          "params": [
+            {
+              "name": "name",
+              "type": "str",
+              "description": "The role name to color.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "roles",
+              "type": "Sequence[str] | None",
+              "description": "The template's role names, in order. May be None or empty.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "index",
+              "type": "int | None",
+              "description": "Explicit role index. The js-sdk checks truthiness, so 0 falls\nthrough to the roles lookup; we keep that quirk.",
+              "optional": true,
+              "default": "None"
+            }
+          ],
+          "returns": {
+            "type": "str | None",
+            "description": "A CSS rgba() string, or None when only an empty name is available."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        }
+      }
+    },
+    "locale": {
+      "id": "locale",
+      "name": "Locale",
+      "summary": "",
+      "symbols": {
+        "locale.getCountryByCode": {
+          "sdkOperation": "locale.getCountryByCode",
+          "kind": "function",
+          "name": "get_country_by_code",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_country_by_code(code: str) -> Country | None",
+          "summary": "Find the country for a display code, e.g. \"+44\".",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "description": "The display code to look up.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "Country | None",
+            "description": "The matching Country, or None."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "locale.isFrenchGuiana": {
+          "sdkOperation": "locale.isFrenchGuiana",
+          "kind": "function",
+          "name": "is_french_guiana",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "is_french_guiana(code: str) -> bool",
+          "summary": "Whether the code starts with French Guiana's +594 prefix.",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "description": "",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "locale.isGuadeloupe": {
+          "sdkOperation": "locale.isGuadeloupe",
+          "kind": "function",
+          "name": "is_guadeloupe",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "is_guadeloupe(code: str) -> bool",
+          "summary": "Whether the code starts with Guadeloupe's +590 prefix.",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "description": "",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "locale.isMartinique": {
+          "sdkOperation": "locale.isMartinique",
+          "kind": "function",
+          "name": "is_martinique",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "is_martinique(code: str) -> bool",
+          "summary": "Whether the code starts with Martinique's +596 prefix.",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "description": "",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "locale.isMayotte": {
+          "sdkOperation": "locale.isMayotte",
+          "kind": "function",
+          "name": "is_mayotte",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "is_mayotte(code: str) -> bool",
+          "summary": "Whether the code starts with the Mayotte/Reunion +262 prefix.",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "description": "",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "locale.getPlusOneCountry": {
+          "sdkOperation": "locale.getPlusOneCountry",
+          "kind": "function",
+          "name": "get_plus_one_country",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_plus_one_country(code: str) -> Country | None",
+          "summary": "Resolve a \"+1\" NANP code to its territory by area-code prefix.",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "description": "The phone code; the first five characters decide the match, so\nthe literal \"+1\" (nothing after it) yields a Country with an\nempty name.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "Country | None",
+            "description": "The matching Country, or None for unrecognized prefixes."
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "locale.isCanada": {
+          "sdkOperation": "locale.isCanada",
+          "kind": "function",
+          "name": "is_canada",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "is_canada(code: str) -> bool",
+          "summary": "Whether a \"+1\" code carries a Canadian area code.",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "description": "",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "locale.isAmericanSamoa": {
+          "sdkOperation": "locale.isAmericanSamoa",
+          "kind": "function",
+          "name": "is_american_samoa",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "is_american_samoa(code: str) -> bool",
+          "summary": "Whether the code starts with American Samoa's +1684 prefix.",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "description": "",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "locale.isDominicanRepublic": {
+          "sdkOperation": "locale.isDominicanRepublic",
+          "kind": "function",
+          "name": "is_dominican_republic",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "is_dominican_republic(code: str) -> bool",
+          "summary": "Whether the code starts with a Dominican Republic prefix (+1809/+1829/+1849).",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "description": "",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "locale.isPuertoRico": {
+          "sdkOperation": "locale.isPuertoRico",
+          "kind": "function",
+          "name": "is_puerto_rico",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "is_puerto_rico(code: str) -> bool",
+          "summary": "Whether the code is Puerto Rico's. Ported js-sdk bug: only \"+\" matches.",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "description": "",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": ""
+          },
+          "throws": [],
+          "examples": [],
+          "deprecated": false
+        },
+        "locale.getMatchingCountry": {
+          "sdkOperation": "locale.getMatchingCountry",
+          "kind": "function",
+          "name": "get_matching_country",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "get_matching_country(code: str, substrings: int) -> int",
+          "summary": "Count the table entries whose code equals the first `substrings` characters.",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "description": "The phone code to match.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "substrings",
+              "type": "int",
+              "description": "How many leading characters to compare (clamped at zero,\nlike the JS substring bound).",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "int",
+            "description": "How many COUNTRIES rows carry exactly that code prefix."
+          },
+          "throws": [],
+          "examples": [],
           "deprecated": false
         }
       }

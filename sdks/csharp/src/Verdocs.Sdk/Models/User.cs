@@ -100,6 +100,10 @@ public sealed record User
     /// <summary>Last-update date and time.</summary>
     public DateTimeOffset UpdatedAt { get; init; }
 
+    /// <summary>The user's saved preferences. Update them with <see cref="Resources.Users.UpdateMyPreferencesAsync"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public UserPreferences? Preferences { get; init; }
+
     /// <summary>Wire fields the model does not declare, preserved so responses round-trip losslessly.</summary>
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? AdditionalData { get; init; }

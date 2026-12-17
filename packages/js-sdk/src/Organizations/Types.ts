@@ -1,4 +1,5 @@
 import {TEventName, TNotificationType, type TWebhookAuthMethod, TWebhookEvent} from '../BaseTypes';
+import type {IRecipient} from '../Models';
 import {TRole} from '../Sessions';
 
 export interface ICreateApiKeyRequest {
@@ -74,6 +75,39 @@ export interface IWebhookDeliveryDetail extends IWebhookDelivery {
   body: any;
   last_result: string | null;
 }
+
+/**
+ * Why a signer failed ID verification, sent as `reason` in an `id_failed` webhook.
+ *
+ * - `document_not_approved`: the ID didn't pass the document check.
+ * - `liveness_failed`: the selfie wasn't of a live person.
+ * - `liveness_missing`: no liveness result came back while one was required.
+ * - `face_mismatch`: the selfie didn't match the photo on the ID.
+ * - `face_compare_missing`: no face match score came back while one was required.
+ * - `recipient_mismatch`: the date of birth on the ID didn't match the one the sender entered.
+ * - `expectid_unavailable`: ID Verification Plus couldn't run its identity check.
+ * - `identity_not_verified`: ID Verification Plus couldn't confirm the identity on the ID.
+ * - `too_many_attempts`: the signer ran out of attempts.
+ */
+export type TIdFailedReason =
+  | 'document_not_approved'
+  | 'liveness_failed'
+  | 'liveness_missing'
+  | 'face_mismatch'
+  | 'face_compare_missing'
+  | 'recipient_mismatch'
+  | 'expectid_unavailable'
+  | 'identity_not_verified'
+  | 'too_many_attempts';
+
+/**
+ * The body of an `id_event` webhook: `id_verified` when a signer passes ID verification, or `id_failed` when they fail
+ * it. A failure also sends `recipient_auth_fail`. The recipient's date of birth, SSN, and ID check results are removed
+ * before delivery.
+ */
+export type TIdEventWebhookBody =
+  | {event: 'id_verified'; organization_id: string; recipient: IRecipient}
+  | {event: 'id_failed'; organization_id: string; recipient: IRecipient; reason: TIdFailedReason};
 
 export interface IWebhookDeliveriesResponse {
   count: number;

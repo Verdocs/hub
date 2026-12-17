@@ -657,6 +657,75 @@
           ],
           "deprecated": false
         },
+        "envelope.userCanResetEnvelope": {
+          "sdkOperation": "envelope.userCanResetEnvelope",
+          "kind": "function",
+          "name": "UserCanResetEnvelope",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "bool UserCanResetEnvelope(Profile? profile, Envelope envelope)",
+          "summary": "True when the profile owns the envelope and it can be revived with ResetAsync: it expired, or it\u0027s still pending or in progress with a recipient stuck on failed authentication (their status is failed, or one of their auth methods failed). Ports the js-sdk\u0027s userCanResetEnvelope.",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile?",
+              "description": "The profile to check, or null for no session.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "description": "The envelope to check, with its recipients loaded.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the user may reset the envelope."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "if (EnvelopePermissions.UserCanResetEnvelope(profile, envelope))\n{\n    await endpoint.Envelopes.ResetAsync(envelope.Id);\n}"
+            }
+          ],
+          "deprecated": false
+        },
+        "envelope.isQualifiedRecipient": {
+          "sdkOperation": "envelope.isQualifiedRecipient",
+          "kind": "function",
+          "name": "IsQualifiedRecipient",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "bool IsQualifiedRecipient(Recipient? recipient)",
+          "summary": "True when the recipient must finish by signing with their eID (a QES) once every recipient has submitted. Ports the js-sdk\u0027s isQualifiedRecipient.",
+          "params": [
+            {
+              "name": "recipient",
+              "type": "Recipient?",
+              "description": "The recipient to check, or null.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the recipient\u0027s signature level is qualified."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "if (EnvelopePermissions.IsQualifiedRecipient(recipient))\n{\n    var state = await signingEndpoint.Recipients.GetQesStateAsync();\n}"
+            }
+          ],
+          "deprecated": false
+        },
         "envelope.isFieldFilled": {
           "sdkOperation": "envelope.isFieldFilled",
           "kind": "function",
@@ -665,7 +734,7 @@
           "gettingStarted": false,
           "resource": "function",
           "signature": "bool IsFieldFilled(EnvelopeField field, IReadOnlyList\u003CEnvelopeField\u003E allRecipientFields)",
-          "summary": "True when the field has been filled in, per its type\u0027s rules: text fields must have a non-blank (and, with a validator set, valid) value, signature/initial/attachment fields must have been acted on, timestamps always count as filled, and grouped radio buttons count when any field in the group is selected. Ports the js-sdk\u0027s isFieldFilled (Envelopes/Fields.ts). Unknown field types are never filled.",
+          "summary": "True when the field has been filled in, per its type\u0027s rules: text fields must have a non-blank value that passes GetFieldFormatProblem, dates must be set and inside their config\u0027s allowed range, signature/initial/attachment fields must have been acted on, timestamps always count as filled, and grouped radio buttons count when any field in the group is selected. Ports the js-sdk\u0027s isFieldFilled (Envelopes/Fields.ts). Unknown field types are never filled.",
           "params": [
             {
               "name": "field",
@@ -703,7 +772,7 @@
           "gettingStarted": false,
           "resource": "function",
           "signature": "bool IsFieldValid(EnvelopeField field, IReadOnlyList\u003CEnvelopeField\u003E allRecipientFields)",
-          "summary": "True when the field is valid to submit: optional fields always pass, required fields must be filled. Ports the js-sdk\u0027s isFieldValid (Envelopes/Fields.ts).",
+          "summary": "True when the field is ready to submit. A required field has to be filled in. An optional field can be left empty, but a text field that has a value still has to pass GetFieldFormatProblem, and a date has to fall within its config\u0027s allowed range. Read-only fields are always ready, since the signer can\u0027t change them. Ports the js-sdk\u0027s isFieldValid (Envelopes/Fields.ts).",
           "params": [
             {
               "name": "field",
@@ -729,6 +798,158 @@
             {
               "language": "csharp",
               "code": "if (Validators.IsFieldValid(field, allRecipientFields))\n{\n    // ...\n}"
+            }
+          ],
+          "deprecated": false
+        },
+        "envelope.parseFieldNumber": {
+          "sdkOperation": "envelope.parseFieldNumber",
+          "kind": "function",
+          "name": "ParseFieldNumber",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "double? ParseFieldNumber(FieldNumberFormat? format, string? text)",
+          "summary": "Reads a number the way a number format\u0027s locale writes it, like \u002212.450,50\u0022 for de-DE or \u0022$12,450.50\u0022 for en-US. Pass a text field\u0027s Number. Save the result as a plain invariant string, since that\u0027s how number fields store their values. Ports the js-sdk\u0027s parseFieldNumber (Envelopes/Fields.ts); the locale\u0027s decimal separator comes from .NET culture data instead of Intl.",
+          "params": [
+            {
+              "name": "format",
+              "type": "FieldNumberFormat?",
+              "description": "The field\u0027s number format, or null for en-US.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "text",
+              "type": "string?",
+              "description": "The text to read.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "double?",
+            "description": "The number, or null when the text isn\u0027t a number or the locale is unknown."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var number = Validators.ParseFieldNumber(new FieldNumberFormat { Style = FieldNumberStyle.Number, Locale = \u0022de-DE\u0022 }, \u002212.450,50\u0022);\n// 12450.5"
+            }
+          ],
+          "deprecated": false
+        },
+        "envelope.formatFieldNumber": {
+          "sdkOperation": "envelope.formatFieldNumber",
+          "kind": "function",
+          "name": "FormatFieldNumber",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "string FormatFieldNumber(FieldNumberFormat? format, string? value)",
+          "summary": "Shows a number field\u0027s stored value the way its format writes it, like \u0022$12,450.50\u0022 for 12450.5 as en-US currency. Pass a text field\u0027s Number. Values that aren\u0027t plain numbers come back unchanged. Ports the js-sdk\u0027s formatFieldNumber (Envelopes/Fields.ts). Separators, grouping, and symbol placement come from .NET culture data rather than the browser\u0027s Intl, and a currency that isn\u0027t the locale\u0027s own takes its symbol from a culture that uses it, so en-US shows CAD as \u0022$\u0022 where a browser shows \u0022CA$\u0022.",
+          "params": [
+            {
+              "name": "format",
+              "type": "FieldNumberFormat?",
+              "description": "The field\u0027s number format, or null to leave the value alone.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "value",
+              "type": "string?",
+              "description": "The stored value, a plain number like \u002212450.5\u0022.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "string",
+            "description": "The formatted number, or the value unchanged (empty for null) when it can\u0027t be formatted."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var shown = Validators.FormatFieldNumber(\n    new FieldNumberFormat { Style = FieldNumberStyle.Number, Locale = \u0022de-DE\u0022, Decimals = 2 }, \u002212450.5\u0022);\n// \u002212.450,50\u0022"
+            }
+          ],
+          "deprecated": false
+        },
+        "envelope.getFieldFormatProblem": {
+          "sdkOperation": "envelope.getFieldFormatProblem",
+          "kind": "function",
+          "name": "GetFieldFormatProblem",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "string? GetFieldFormatProblem(EnvelopeField field, string value)",
+          "summary": "Checks a text field\u0027s value against its format (validator, or number style and range), mask, pattern, and character limit, and returns the first check it fails (see FieldFormatProblem) or null. Empty values pass, since IsFieldFilled decides whether a field has to be filled in. Number fields accept their stored plain number or the text their locale writes. Ports the js-sdk\u0027s getFieldFormatProblem (Envelopes/Fields.ts).",
+          "params": [
+            {
+              "name": "field",
+              "type": "EnvelopeField",
+              "description": "The field the value is for. Only its validator and a TextFieldConfig matter.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "description": "The value to check.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "string?",
+            "description": "The first failed check, or null when the value passes."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var problem = Validators.GetFieldFormatProblem(field with { Validator = \u0022email\u0022 }, \u0022jordan@example\u0022);\n// \u0022format\u0022"
+            }
+          ],
+          "deprecated": false
+        },
+        "envelope.getDateFieldLimits": {
+          "sdkOperation": "envelope.getDateFieldLimits",
+          "kind": "function",
+          "name": "GetDateFieldLimits",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "DateFieldLimits GetDateFieldLimits(DateFieldConfig? config, DateTime? now = null)",
+          "summary": "The earliest and latest days a date field allows, as YYYY-MM-DD, with \u0022today\u0022 and limits like \u0022today-18y\u0022 worked out from the signer\u0027s own today. Today counts as both past and future. Month and year offsets keep a month-end day inside the target month, so January 31 plus a month is February 28. Ports the js-sdk\u0027s getDateFieldLimits (Envelopes/Fields.ts).",
+          "params": [
+            {
+              "name": "config",
+              "type": "DateFieldConfig?",
+              "description": "The date field\u0027s config, or null for no limits.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "now",
+              "type": "DateTime?",
+              "description": "The signer\u0027s current local date and time, or null for Now.",
+              "optional": true,
+              "default": "null"
+            }
+          ],
+          "returns": {
+            "type": "DateFieldLimits",
+            "description": "The limits; either is null when the field doesn\u0027t limit it."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var limits = Validators.GetDateFieldLimits(\n    new DateFieldConfig { Allowed = \u0022past\u0022, Min = \u00222026-01-01\u0022 }, new DateTime(2026, 12, 2));\n// Min \u00222026-01-01\u0022, Max \u00222026-12-02\u0022"
             }
           ],
           "deprecated": false
@@ -951,6 +1172,99 @@
             {
               "language": "csharp",
               "code": "var envelope = await endpoint.Envelopes.CancelAsync(envelopeId);"
+            }
+          ],
+          "deprecated": false
+        },
+        "envelope.previewEnvelope": {
+          "sdkOperation": "envelope.previewEnvelope",
+          "kind": "function",
+          "name": "PreviewAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CEnvelopeDryRun\u003E PreviewAsync(CreateEnvelopeRequest request, CancellationToken cancellationToken = default)",
+          "summary": "Checks a send without making it: runs every check CreateAsync makes (template access or the documents\u0027 text tags, recipients, brand, prefill data, and strict mode) and returns the value each field would get, without creating an envelope or contacting anyone. This is the dry_run option of POST /v2/envelopes.",
+          "params": [
+            {
+              "name": "request",
+              "type": "CreateEnvelopeRequest",
+              "description": "The envelope that would be created.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CEnvelopeDryRun\u003E",
+            "description": "The fields the envelope would have, with their starting values and what happened to the prefill data."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The send would fail, for example because a recipient failed validation or strict prefill found a problem."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var preview = await endpoint.Envelopes.PreviewAsync(request);\nforeach (var unused in preview.PrefillResult?.UnusedKeys ?? [])\n{\n    Console.WriteLine($\u0022No field uses {unused}\u0022);\n}"
+            }
+          ],
+          "deprecated": false
+        },
+        "envelope.resetEnvelope": {
+          "sdkOperation": "envelope.resetEnvelope",
+          "kind": "function",
+          "name": "ResetAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CEnvelope\u003E ResetAsync(string envelopeId, DateTimeOffset? expiresAt = null, CancellationToken cancellationToken = default)",
+          "summary": "Resets an envelope. If its workflow stopped for a soft reason (it expired), it\u0027s reactivated, and its expiration is extended by its original lifetime unless sets a new one. If a recipient has a soft failure (too many failed authentication attempts), that\u0027s cleared and a new invite goes out unless the envelope is no_contact. Hard stops can\u0027t be reset and fail instead: a canceled or completed envelope, or a recipient who declined (to comply with CAN-SPAM and similar rules). UserCanResetEnvelope checks first.",
+          "params": [
+            {
+              "name": "envelopeId",
+              "type": "string",
+              "description": "The envelope to reset.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "expiresAt",
+              "type": "DateTimeOffset?",
+              "description": "A new expiration date, which must be in the future, or null to extend by the envelope\u0027s original lifetime.",
+              "optional": true,
+              "default": "null"
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CEnvelope\u003E",
+            "description": "The updated envelope. The response omits relations such as recipients, so those properties are null here."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because the envelope was canceled or completed."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var envelope = await endpoint.Envelopes.ResetAsync(envelopeId, DateTimeOffset.UtcNow.AddDays(14));"
             }
           ],
           "deprecated": false
@@ -2722,6 +3036,235 @@
             }
           ],
           "deprecated": false
+        },
+        "template.getTemplateDataContract": {
+          "sdkOperation": "template.getTemplateDataContract",
+          "kind": "function",
+          "name": "GetDataContractAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CDataContract\u003E GetDataContractAsync(string templateId, CancellationToken cancellationToken = default)",
+          "summary": "Gets the data a template\u0027s fields can be filled with: each data key, its type, how many fields use it, whether it\u0027s needed, and its options. The JSON Schema describes the prefill data CreateAsync accepts for this template, and the contract hash changes only when the contract does, so a CI check can store it and fail when it changes.",
+          "params": [
+            {
+              "name": "templateId",
+              "type": "string",
+              "description": "The template\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CDataContract\u003E",
+            "description": "The data keys the template reads."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because the template was not found."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var contract = await endpoint.Templates.GetDataContractAsync(templateId);\nConsole.WriteLine($\u0022{contract.Keys.Count} keys, hash {contract.ContractHash}\u0022);"
+            }
+          ],
+          "deprecated": false
+        },
+        "template.createTemplateAnalysis": {
+          "sdkOperation": "template.createTemplateAnalysis",
+          "kind": "function",
+          "name": "CreateAnalysisAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CTemplateAnalysis\u003E CreateAnalysisAsync(string templateId, CancellationToken cancellationToken = default)",
+          "summary": "Asks a model to suggest cleaner field names, labels, types, and formats, radio groups, conditional rules, and each page\u0027s signer. On a template with no fields yet, it suggests fields to place on each page instead. It runs in the background, about a minute for every five pages, and changes nothing on the template; poll GetAnalysisAsync until its status is complete or failed. The organization needs an active envelope plan and its ai_field_suggestions pipeline setting turned on, and only people who can edit the template can ask. While one analysis is running, asking again returns it.",
+          "params": [
+            {
+              "name": "templateId",
+              "type": "string",
+              "description": "The template to analyze.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CTemplateAnalysis\u003E",
+            "description": "The new analysis, queued, or the one already running."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because the pipeline setting is off."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var analysis = await endpoint.Templates.CreateAnalysisAsync(templateId);"
+            }
+          ],
+          "deprecated": false
+        },
+        "template.getTemplateAnalyses": {
+          "sdkOperation": "template.getTemplateAnalyses",
+          "kind": "function",
+          "name": "ListAnalysesAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CIReadOnlyList\u003CTemplateAnalysis\u003E\u003E ListAnalysesAsync(string templateId, CancellationToken cancellationToken = default)",
+          "summary": "Lists a template\u0027s ten newest analyses, newest first, without their suggestions.",
+          "params": [
+            {
+              "name": "templateId",
+              "type": "string",
+              "description": "The template\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CIReadOnlyList\u003CTemplateAnalysis\u003E\u003E",
+            "description": "The newest analyses first."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var analyses = await endpoint.Templates.ListAnalysesAsync(templateId);\nvar latest = analyses.FirstOrDefault();"
+            }
+          ],
+          "deprecated": false
+        },
+        "template.getTemplateAnalysis": {
+          "sdkOperation": "template.getTemplateAnalysis",
+          "kind": "function",
+          "name": "GetAnalysisAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CTemplateAnalysis\u003E GetAnalysisAsync(string templateId, string analysisId, CancellationToken cancellationToken = default)",
+          "summary": "Gets one analysis, with its suggestions per page once it\u0027s complete.",
+          "params": [
+            {
+              "name": "templateId",
+              "type": "string",
+              "description": "The template\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "analysisId",
+              "type": "string",
+              "description": "The analysis to get.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CTemplateAnalysis\u003E",
+            "description": "The analysis and its suggestions."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because the analysis was not found."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var analysis = await endpoint.Templates.GetAnalysisAsync(templateId, analysisId);\nif (analysis.Status == TemplateAnalysisStatus.Complete)\n{\n    foreach (var page in analysis.Result?.Pages ?? [])\n    {\n        // ...\n    }\n}"
+            }
+          ],
+          "deprecated": false
+        },
+        "template.sendTemplateFeedback": {
+          "sdkOperation": "template.sendTemplateFeedback",
+          "kind": "function",
+          "name": "SendFeedbackAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task SendFeedbackAsync(string templateId, TemplateFeedbackRequest request, CancellationToken cancellationToken = default)",
+          "summary": "Sends feedback about a template to the Verdocs team. It\u0027s meant for template maintainers reporting field auto-detection and formatting issues, not for signers. Verdocs makes no response or handling commitment for these submissions.",
+          "params": [
+            {
+              "name": "templateId",
+              "type": "string",
+              "description": "The template the feedback is about.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "request",
+              "type": "TemplateFeedbackRequest",
+              "description": "The feedback and where the sender was.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task",
+            "description": "A task that completes when the feedback is sent."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because the comments are too long."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "await endpoint.Templates.SendFeedbackAsync(templateId, new TemplateFeedbackRequest\n{\n    Comments = \u0022The date fields on page 2 were missed.\u0022,\n    Page = 2,\n});"
+            }
+          ],
+          "deprecated": false
         }
       }
     },
@@ -3589,6 +4132,49 @@
           ],
           "deprecated": false
         },
+        "auth.updateMyPreferences": {
+          "sdkOperation": "auth.updateMyPreferences",
+          "kind": "function",
+          "name": "UpdateMyPreferencesAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CUserPreferences\u003E UpdateMyPreferencesAsync(UpdateUserPreferencesRequest request, CancellationToken cancellationToken = default)",
+          "summary": "Saves preferences for the caller. The keys sent are merged into the saved preferences, and a key sent as null is removed. Keys must be lowercase snake_case up to 64 characters, and the whole record must stay under 8 KB.",
+          "params": [
+            {
+              "name": "request",
+              "type": "UpdateUserPreferencesRequest",
+              "description": "The preferences to save or remove.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CUserPreferences\u003E",
+            "description": "The caller\u0027s preferences after the update."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because a key isn\u0027t snake_case."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var preferences = await endpoint.Users.UpdateMyPreferencesAsync(new UpdateUserPreferencesRequest { TemplateBuilder = \u0022builder\u0022 });"
+            }
+          ],
+          "deprecated": false
+        },
         "auth.createCodeVerifier": {
           "sdkOperation": "auth.createCodeVerifier",
           "kind": "function",
@@ -4038,6 +4624,163 @@
             {
               "language": "csharp",
               "code": "await endpoint.Brands.DeleteAsync(\n    \u0022d2338742-f3a1-465b-8592-806587413cc1\u0022,\n    \u0022b1f2e3d4-c5a6-478b-9012-345678901234\u0022);"
+            }
+          ],
+          "deprecated": false
+        },
+        "brand.addBrandAppDomain": {
+          "sdkOperation": "brand.addBrandAppDomain",
+          "kind": "function",
+          "name": "AddAppDomainAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CBrand\u003E AddAppDomainAsync(string organizationId, string brandId, AddBrandAppDomainRequest request, CancellationToken cancellationToken = default)",
+          "summary": "Adds a custom app domain to a brand, so its signing links open on your own subdomain (like sign.acme.com instead of app.verdocs.com). After adding one, create a CNAME record that points the subdomain at custom.verdocs.com. We check for the record periodically, and the domain becomes active once it resolves and its certificate is issued.",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "description": "The organization\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "brandId",
+              "type": "string",
+              "description": "The brand\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "request",
+              "type": "AddBrandAppDomainRequest",
+              "description": "The subdomain to serve Verdocs from.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CBrand\u003E",
+            "description": "The updated brand with its app domain configuration."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because the subdomain is invalid."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var brand = await endpoint.Brands.AddAppDomainAsync(organizationId, brandId,\n    new AddBrandAppDomainRequest { Subdomain = \u0022sign.acme.com\u0022 });"
+            }
+          ],
+          "deprecated": false
+        },
+        "brand.removeBrandAppDomain": {
+          "sdkOperation": "brand.removeBrandAppDomain",
+          "kind": "function",
+          "name": "RemoveAppDomainAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CBrand\u003E RemoveAppDomainAsync(string organizationId, string brandId, CancellationToken cancellationToken = default)",
+          "summary": "Removes a brand\u0027s custom app domain. This takes effect immediately, so do it only when no active envelopes have invitations pointing at the custom domain, or when you plan to send recipients fresh links.",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "description": "The organization\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "brandId",
+              "type": "string",
+              "description": "The brand\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CBrand\u003E",
+            "description": "The updated brand with the app domain removed."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because the brand was not found."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var brand = await endpoint.Brands.RemoveAppDomainAsync(organizationId, brandId);"
+            }
+          ],
+          "deprecated": false
+        },
+        "brand.verifyBrandAppDomain": {
+          "sdkOperation": "brand.verifyBrandAppDomain",
+          "kind": "function",
+          "name": "VerifyAppDomainAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CBrand\u003E VerifyAppDomainAsync(string organizationId, string brandId, CancellationToken cancellationToken = default)",
+          "summary": "Checks a brand\u0027s custom app domain registration right away instead of waiting for the periodic check.",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "description": "The organization\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "brandId",
+              "type": "string",
+              "description": "The brand\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CBrand\u003E",
+            "description": "The updated brand with its current verification status."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because no app domain is configured."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var brand = await endpoint.Brands.VerifyAppDomainAsync(organizationId, brandId);"
             }
           ],
           "deprecated": false
@@ -4733,7 +5476,7 @@
           "gettingStarted": false,
           "resource": "function",
           "signature": "Task\u003CClickwrapAcceptanceList\u003E ListAcceptancesAsync(ListClickwrapAcceptancesOptions options, CancellationToken cancellationToken = default)",
-          "summary": "Finds recorded acceptances and declines, newest first. Search by UserId, or by one metadata key and value.",
+          "summary": "Finds recorded acceptances and declines, newest first. Search by AgreementId, by UserId, or by one metadata key and value.",
           "params": [
             {
               "name": "options",
@@ -5199,6 +5942,862 @@
             {
               "language": "csharp",
               "code": "await endpoint.Contacts.DeleteAsync(\u0022d2338742-f3a1-465b-8592-806587413cc1\u0022);"
+            }
+          ],
+          "deprecated": false
+        }
+      }
+    },
+    "datacatalog": {
+      "id": "datacatalog",
+      "name": "DataCatalog",
+      "summary": "",
+      "symbols": {
+        "dataCatalog.getDataCatalogs": {
+          "sdkOperation": "dataCatalog.getDataCatalogs",
+          "kind": "function",
+          "name": "ListAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CIReadOnlyList\u003CDataCatalog\u003E\u003E ListAsync(string organizationId, CancellationToken cancellationToken = default)",
+          "summary": "Lists an organization\u0027s data catalogs. Each one shows whether it\u0027s the default and whether an imported catalog has an update waiting.",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "description": "The organization\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CIReadOnlyList\u003CDataCatalog\u003E\u003E",
+            "description": "The organization\u0027s catalogs, without their entries."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var catalogs = await endpoint.DataCatalogs.ListAsync(organizationId);"
+            }
+          ],
+          "deprecated": false
+        },
+        "dataCatalog.getDataCatalog": {
+          "sdkOperation": "dataCatalog.getDataCatalog",
+          "kind": "function",
+          "name": "GetAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CDataCatalog\u003E GetAsync(string organizationId, string catalogId, CancellationToken cancellationToken = default)",
+          "summary": "Gets one data catalog with its entries. Members see live entries and their own proposals; admins see every proposal.",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "description": "The organization\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "description": "The catalog to get.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CDataCatalog\u003E",
+            "description": "The catalog with its entries and newest marketplace submission."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because no such catalog exists."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var catalog = await endpoint.DataCatalogs.GetAsync(organizationId, catalogId);"
+            }
+          ],
+          "deprecated": false
+        },
+        "dataCatalog.createDataCatalog": {
+          "sdkOperation": "dataCatalog.createDataCatalog",
+          "kind": "function",
+          "name": "CreateAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CDataCatalog\u003E CreateAsync(string organizationId, CreateDataCatalogRequest request, CancellationToken cancellationToken = default)",
+          "summary": "Creates a data catalog from scratch, from a JSON sample, JSON Schema, or CSV header row, from a list of entries, or as a copy of a marketplace catalog. The organization\u0027s first catalog becomes its default. Admins and owners only.",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "description": "The organization\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "request",
+              "type": "CreateDataCatalogRequest",
+              "description": "The catalog\u0027s name and where its entries come from.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CDataCatalog\u003E",
+            "description": "The new catalog."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because the import couldn\u0027t be parsed."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var catalog = await endpoint.DataCatalogs.CreateAsync(organizationId, new CreateDataCatalogRequest\n{\n    Name = \u0022Applicants\u0022,\n    Import = new DataCatalogImport\n    {\n        Format = \u0022json_sample\u0022,\n        Content = new { applicant = new { full_name = \u0022Jordan Rivera\u0022 } },\n    },\n});"
+            }
+          ],
+          "deprecated": false
+        },
+        "dataCatalog.updateDataCatalog": {
+          "sdkOperation": "dataCatalog.updateDataCatalog",
+          "kind": "function",
+          "name": "UpdateAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CDataCatalog\u003E UpdateAsync(string organizationId, string catalogId, UpdateDataCatalogRequest request, CancellationToken cancellationToken = default)",
+          "summary": "Renames a data catalog, changes its description, or shares it with every organization below this one. To make a catalog the default, set DefaultDataCatalogId instead. Admins and owners only.",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "description": "The organization\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "description": "The catalog to change.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "request",
+              "type": "UpdateDataCatalogRequest",
+              "description": "The changes.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CDataCatalog\u003E",
+            "description": "The updated catalog."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var catalog = await endpoint.DataCatalogs.UpdateAsync(organizationId, catalogId, new UpdateDataCatalogRequest { Sharing = \u0022shared\u0022 });"
+            }
+          ],
+          "deprecated": false
+        },
+        "dataCatalog.deleteDataCatalog": {
+          "sdkOperation": "dataCatalog.deleteDataCatalog",
+          "kind": "function",
+          "name": "DeleteAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task DeleteAsync(string organizationId, string catalogId, CancellationToken cancellationToken = default)",
+          "summary": "Deletes a data catalog. A catalog that templates use can\u0027t be deleted; that refusal lists the templates. Deleting the default leaves the organization without one until an admin picks another. Admins and owners only.",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "description": "The organization\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "description": "The catalog to delete.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task",
+            "description": "A task that completes when the catalog is deleted."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because templates still use the catalog."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "await endpoint.DataCatalogs.DeleteAsync(organizationId, catalogId);"
+            }
+          ],
+          "deprecated": false
+        },
+        "dataCatalog.saveDataCatalogEntries": {
+          "sdkOperation": "dataCatalog.saveDataCatalogEntries",
+          "kind": "function",
+          "name": "SaveEntriesAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CIReadOnlyList\u003CDataCatalogEntry\u003E\u003E SaveEntriesAsync(string organizationId, string catalogId, IReadOnlyList\u003CSaveDataCatalogEntry\u003E entries, CancellationToken cancellationToken = default)",
+          "summary": "Adds or changes entries in a data catalog, matched by key. Entries saved by an admin or owner go live, and approve a matching proposal. Entries saved by a member become proposals for an admin to approve, and can\u0027t change a live entry.",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "description": "The organization\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "description": "The catalog to add to.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "entries",
+              "type": "IReadOnlyList\u003CSaveDataCatalogEntry\u003E",
+              "description": "Up to 500 entries. Each key may appear only once.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CIReadOnlyList\u003CDataCatalogEntry\u003E\u003E",
+            "description": "The saved entries."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because a key is malformed."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var saved = await endpoint.DataCatalogs.SaveEntriesAsync(organizationId, catalogId,\n[\n    new SaveDataCatalogEntry { Key = \u0022applicant.full_name\u0022, Label = \u0022Applicant name\u0022 },\n]);"
+            }
+          ],
+          "deprecated": false
+        },
+        "dataCatalog.updateDataCatalogEntry": {
+          "sdkOperation": "dataCatalog.updateDataCatalogEntry",
+          "kind": "function",
+          "name": "UpdateEntryAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CDataCatalogEntry\u003E UpdateEntryAsync(string organizationId, string catalogId, string key, UpdateDataCatalogEntryRequest request, CancellationToken cancellationToken = default)",
+          "summary": "Changes a data catalog entry, or approves a member\u0027s proposal by setting its status to active. Admins and owners only.",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "description": "The organization\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "description": "The catalog the entry belongs to.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "key",
+              "type": "string",
+              "description": "The entry\u0027s key.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "request",
+              "type": "UpdateDataCatalogEntryRequest",
+              "description": "The changes.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CDataCatalogEntry\u003E",
+            "description": "The updated entry."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because no such entry exists."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var entry = await endpoint.DataCatalogs.UpdateEntryAsync(organizationId, catalogId, \u0022applicant.full_name\u0022,\n    new UpdateDataCatalogEntryRequest { Status = \u0022active\u0022 });"
+            }
+          ],
+          "deprecated": false
+        },
+        "dataCatalog.deleteDataCatalogEntry": {
+          "sdkOperation": "dataCatalog.deleteDataCatalogEntry",
+          "kind": "function",
+          "name": "DeleteEntryAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task DeleteEntryAsync(string organizationId, string catalogId, string key, CancellationToken cancellationToken = default)",
+          "summary": "Removes an entry from a data catalog. Members can only withdraw their own proposals. Fields bound to the key keep it.",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "description": "The organization\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "description": "The catalog the entry belongs to.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "key",
+              "type": "string",
+              "description": "The entry\u0027s key.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task",
+            "description": "A task that completes when the entry is removed."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "await endpoint.DataCatalogs.DeleteEntryAsync(organizationId, catalogId, \u0022applicant.full_name\u0022);"
+            }
+          ],
+          "deprecated": false
+        },
+        "dataCatalog.releaseDataCatalogVersion": {
+          "sdkOperation": "dataCatalog.releaseDataCatalogVersion",
+          "kind": "function",
+          "name": "ReleaseVersionAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CDataCatalogVersion\u003E ReleaseVersionAsync(string organizationId, string catalogId, string? notes = null, CancellationToken cancellationToken = default)",
+          "summary": "Releases a frozen version of a catalog\u0027s live entries, so organizations it\u0027s shared with can import it or update to it. Proposals aren\u0027t included. Admins and owners only.",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "description": "The organization\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "description": "The catalog to release.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "notes",
+              "type": "string?",
+              "description": "What changed in this version, or null.",
+              "optional": true,
+              "default": "null"
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CDataCatalogVersion\u003E",
+            "description": "The released version."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var version = await endpoint.DataCatalogs.ReleaseVersionAsync(organizationId, catalogId, \u0022Adds co-applicant keys.\u0022);"
+            }
+          ],
+          "deprecated": false
+        },
+        "dataCatalog.submitDataCatalog": {
+          "sdkOperation": "dataCatalog.submitDataCatalog",
+          "kind": "function",
+          "name": "SubmitAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CDataCatalogSubmission\u003E SubmitAsync(string organizationId, string catalogId, string? notes = null, CancellationToken cancellationToken = default)",
+          "summary": "Asks Verdocs to list a catalog\u0027s newest released version in the public marketplace, where every organization can import it. Nothing goes public until Verdocs approves it, and later releases stay private until they\u0027re submitted and approved too. GetAsync shows the submission\u0027s status and any reason for a rejection. Admins and owners only.",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "description": "The organization\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "description": "The catalog to submit.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "notes",
+              "type": "string?",
+              "description": "What reviewers should know about this catalog, or null.",
+              "optional": true,
+              "default": "null"
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CDataCatalogSubmission\u003E",
+            "description": "The submission, in review."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because the catalog has no released version."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var submission = await endpoint.DataCatalogs.SubmitAsync(organizationId, catalogId);"
+            }
+          ],
+          "deprecated": false
+        },
+        "dataCatalog.withdrawDataCatalogSubmission": {
+          "sdkOperation": "dataCatalog.withdrawDataCatalogSubmission",
+          "kind": "function",
+          "name": "WithdrawSubmissionAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CDataCatalogSubmission\u003E WithdrawSubmissionAsync(string organizationId, string catalogId, CancellationToken cancellationToken = default)",
+          "summary": "Withdraws a catalog\u0027s public marketplace submission while it\u0027s still in review. Admins and owners only.",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "description": "The organization\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "description": "The catalog whose submission to withdraw.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CDataCatalogSubmission\u003E",
+            "description": "The withdrawn submission."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because nothing is in review."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var submission = await endpoint.DataCatalogs.WithdrawSubmissionAsync(organizationId, catalogId);"
+            }
+          ],
+          "deprecated": false
+        },
+        "dataCatalog.getDataCatalogVersions": {
+          "sdkOperation": "dataCatalog.getDataCatalogVersions",
+          "kind": "function",
+          "name": "ListVersionsAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CIReadOnlyList\u003CDataCatalogVersion\u003E\u003E ListVersionsAsync(string organizationId, string catalogId, CancellationToken cancellationToken = default)",
+          "summary": "Lists a data catalog\u0027s released versions, newest first.",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "description": "The organization\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "description": "The catalog whose versions to list.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CIReadOnlyList\u003CDataCatalogVersion\u003E\u003E",
+            "description": "The versions, newest first."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var versions = await endpoint.DataCatalogs.ListVersionsAsync(organizationId, catalogId);"
+            }
+          ],
+          "deprecated": false
+        },
+        "dataCatalog.getDataCatalogMarketplace": {
+          "sdkOperation": "dataCatalog.getDataCatalogMarketplace",
+          "kind": "function",
+          "name": "ListMarketplaceAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CIReadOnlyList\u003CDataCatalogListing\u003E\u003E ListMarketplaceAsync(string organizationId, string? q = null, CancellationToken cancellationToken = default)",
+          "summary": "Finds catalogs this organization can import: those shared by any organization above it, once released, and those listed in the public marketplace.",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "description": "The organization\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "q",
+              "type": "string?",
+              "description": "Text to search catalog names, descriptions, publishers, and keys for, or null for every catalog.",
+              "optional": true,
+              "default": "null"
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CIReadOnlyList\u003CDataCatalogListing\u003E\u003E",
+            "description": "The catalogs available to import."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var listings = await endpoint.DataCatalogs.ListMarketplaceAsync(organizationId, \u0022mortgage\u0022);"
+            }
+          ],
+          "deprecated": false
+        },
+        "dataCatalog.getDataCatalogListing": {
+          "sdkOperation": "dataCatalog.getDataCatalogListing",
+          "kind": "function",
+          "name": "GetListingAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CDataCatalogListingPreview\u003E GetListingAsync(string organizationId, string catalogId, CancellationToken cancellationToken = default)",
+          "summary": "Previews one marketplace catalog with the keys of its newest released version, before importing it.",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "description": "The organization\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "description": "The marketplace catalog\u0027s ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CDataCatalogListingPreview\u003E",
+            "description": "The catalog and its keys."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because the catalog isn\u0027t available to this organization."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var preview = await endpoint.DataCatalogs.GetListingAsync(organizationId, marketplaceCatalogId);"
+            }
+          ],
+          "deprecated": false
+        },
+        "dataCatalog.getDataCatalogUpdate": {
+          "sdkOperation": "dataCatalog.getDataCatalogUpdate",
+          "kind": "function",
+          "name": "GetUpdateAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CDataCatalogUpdate\u003E GetUpdateAsync(string organizationId, string catalogId, CancellationToken cancellationToken = default)",
+          "summary": "For a catalog imported from the marketplace, what applying its source\u0027s newest version would change, key by key. Removed and conflicting keys list the templates that use them.",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "description": "The organization\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "description": "The imported catalog.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CDataCatalogUpdate\u003E",
+            "description": "The changes, empty when there\u0027s nothing to apply."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var update = await endpoint.DataCatalogs.GetUpdateAsync(organizationId, catalogId);\nvar conflicts = update.Changes.Where(change =\u003E change.Kind == \u0022conflict\u0022);"
+            }
+          ],
+          "deprecated": false
+        },
+        "dataCatalog.applyDataCatalogUpdate": {
+          "sdkOperation": "dataCatalog.applyDataCatalogUpdate",
+          "kind": "function",
+          "name": "ApplyUpdateAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CDataCatalog\u003E ApplyUpdateAsync(string organizationId, string catalogId, IReadOnlyDictionary\u003Cstring, string\u003E? resolutions = null, CancellationToken cancellationToken = default)",
+          "summary": "Applies an imported catalog\u0027s waiting update. Every conflict needs a resolution, source or local. Other changes take the source unless resolved local, which keeps your entry, skips an addition, or keeps a removed key as your own. Admins and owners only.",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "description": "The organization\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "description": "The imported catalog.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "resolutions",
+              "type": "IReadOnlyDictionary\u003Cstring, string\u003E?",
+              "description": "By key, \u0022source\u0022 or \u0022local\u0022. Null sends an empty set.",
+              "optional": true,
+              "default": "null"
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CDataCatalog\u003E",
+            "description": "The updated catalog and its entries."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because a conflict has no resolution."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var catalog = await endpoint.DataCatalogs.ApplyUpdateAsync(organizationId, catalogId,\n    new Dictionary\u003Cstring, string\u003E { [\u0022applicant.full_name\u0022] = \u0022local\u0022 });"
             }
           ],
           "deprecated": false
@@ -6450,6 +8049,49 @@
             {
               "language": "csharp",
               "code": "var unlocked = await endpoint.Members.UnlockAsync(\u0022d2338742-f3a1-465b-8592-806587413cc1\u0022);"
+            }
+          ],
+          "deprecated": false
+        },
+        "member.resetOrganizationMemberMFA": {
+          "sdkOperation": "member.resetOrganizationMemberMFA",
+          "kind": "function",
+          "name": "ResetMfaAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CProfile\u003E ResetMfaAsync(string profileId, CancellationToken cancellationToken = default)",
+          "summary": "Resets a member\u0027s multi-factor authentication so they can enroll again, for when they\u0027ve lost their authenticator and backup codes. The caller must be an admin or owner, may not reset their own MFA, and may only reset members of equal or lower role.",
+          "params": [
+            {
+              "name": "profileId",
+              "type": "string",
+              "description": "The member\u0027s profile ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CProfile\u003E",
+            "description": "The member\u0027s profile with the joined user record."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because the caller targeted themselves."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var profile = await endpoint.Members.ResetMfaAsync(\u0022d2338742-f3a1-465b-8592-806587413cc1\u0022);"
             }
           ],
           "deprecated": false
@@ -8111,7 +9753,7 @@
           "gettingStarted": false,
           "resource": "function",
           "signature": "Task\u003CSignerTokenResponse\u003E VerifySignerAsync(AuthenticateRecipientRequest request, CancellationToken cancellationToken = default)",
-          "summary": "Completes one verification step for the current signing session. Recipients with auth methods attached must agree to the disclosures first, then complete every step before viewing documents, completing fields, or submitting. Requires a signing session. This is also where real knowledge-based authentication runs; the endpoint\u0027s Kba resource targets legacy /v2/kba routes that were never deployed.",
+          "summary": "Completes one verification step for the current signing session. Recipients with auth methods attached must agree to the disclosures first, then complete every step before viewing documents, completing fields, or submitting. Requires a signing session. This is also where real knowledge-based authentication runs; the endpoint\u0027s Kba resource targets legacy /v2/kba routes that were never deployed. ID verification uploads photos, so it goes through the overload that takes an AuthenticateRecipientViaIdRequest.",
           "params": [
             {
               "name": "request",
@@ -8134,6 +9776,10 @@
           },
           "throws": [
             {
+              "type": "ArgumentException",
+              "description": "AuthMethod is \u0022id\u0022, which needs the photo-upload overload."
+            },
+            {
               "type": "VerdocsApiException",
               "description": "The call failed, for example because the code was wrong."
             }
@@ -8142,6 +9788,253 @@
             {
               "language": "csharp",
               "code": "var session = await endpoint.Recipients.VerifySignerAsync(new AuthenticateRecipientRequest\n{\n    AuthMethod = \u0022passcode\u0022,\n    Code = \u0022123456\u0022,\n});"
+            },
+            {
+              "language": "csharp",
+              "code": "try\n{\n    await endpoint.Recipients.VerifySignerAsync(new AuthenticateRecipientViaIdRequest\n    {\n        CountryCode = \u0022USA\u0022,\n        DocumentType = IdDocumentType.DriverLicense,\n        FrontImage = new IdImageUpload { Content = File.OpenRead(\u0022front.jpg\u0022), FileName = \u0022front.jpg\u0022, ContentType = \u0022image/jpeg\u0022 },\n        BackImage = new IdImageUpload { Content = File.OpenRead(\u0022back.jpg\u0022), FileName = \u0022back.jpg\u0022, ContentType = \u0022image/jpeg\u0022 },\n        FaceImage = new IdImageUpload { Content = File.OpenRead(\u0022selfie.jpg\u0022), FileName = \u0022selfie.jpg\u0022, ContentType = \u0022image/jpeg\u0022 },\n    });\n}\ncatch (VerdocsApiException e) when (Recipients.IsIdRetakeRequired(e, out var retake))\n{\n    // e.g. [{ Image = \u0022face_image\u0022, Errors = [\u0022Poor Quality Selfie\u0022] }]\n    ShowRetakePrompts(retake.Images);\n}"
+            }
+          ],
+          "deprecated": false
+        },
+        "recipient.isIdRetakeRequired": {
+          "sdkOperation": "recipient.isIdRetakeRequired",
+          "kind": "function",
+          "name": "IsIdRetakeRequired",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "bool IsIdRetakeRequired(Exception? exception, out IdRetakeResponse? retake)",
+          "summary": "Checks whether a failed ID verification attempt needs the signer to retake one or more photos, and if so hands back the body listing each photo and why. True only for a 400 whose body has code \u0022id_retake\u0022 and an images array, the same test the js-sdk applies. Never throws: anything else, including a body that is not JSON, is simply false.",
+          "params": [
+            {
+              "name": "exception",
+              "type": "Exception?",
+              "description": "The exception a verification call threw. Anything other than a VerdocsApiException returns false.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "retake",
+              "type": "out IdRetakeResponse?",
+              "description": "The parsed retake body when this returns true; otherwise null.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "bool",
+            "description": "True when the photos need retaking."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "catch (VerdocsApiException e) when (Recipients.IsIdRetakeRequired(e, out var retake))\n{\n    foreach (var image in retake.Images)\n    {\n        Console.WriteLine($\u0022{image.Image}: {string.Join(\u0022, \u0022, image.Errors)}\u0022);\n    }\n}"
+            }
+          ],
+          "deprecated": false
+        },
+        "recipient.requestFreshSigningLink": {
+          "sdkOperation": "recipient.requestFreshSigningLink",
+          "kind": "function",
+          "name": "RequestFreshSigningLinkAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task RequestFreshSigningLinkAsync(string envelopeId, string roleName, string key, CancellationToken cancellationToken = default)",
+          "summary": "Asks for a fresh signing link when the one a signer followed has expired. An expired link makes StartSigningSessionAsync fail with a 410 whose error is invite_expired; this call then sends the recipient a new link, provided they\u0027re still eligible (not declined, the envelope still active, and so on). It\u0027s rate-limited to once a minute: a 429 carries retry_after in seconds, and an ineligible caller gets a 400. Both surface as VerdocsApiException with the body in ResponseBody.",
+          "params": [
+            {
+              "name": "envelopeId",
+              "type": "string",
+              "description": "The envelope to operate on.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "roleName",
+              "type": "string",
+              "description": "The role requesting the link.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "key",
+              "type": "string",
+              "description": "The access key from the link the signer followed. It may be expired.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task",
+            "description": "A task that completes when the new link is on its way."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because of the rate limit (429) or an ineligible recipient (400)."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "await endpoint.Recipients.RequestFreshSigningLinkAsync(envelopeId, roleName, key);"
+            }
+          ],
+          "deprecated": false
+        },
+        "recipient.startQesSession": {
+          "sdkOperation": "recipient.startQesSession",
+          "kind": "function",
+          "name": "StartQesSessionAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CStartQesSessionResponse\u003E StartQesSessionAsync(StartQesSessionRequest? request = null, CancellationToken cancellationToken = default)",
+          "summary": "Starts a QES signing session for a qualified recipient (a signing session). It belongs after the fill phase: a QES is only valid once every recipient has signed and submitted their Verdocs fields, so check GetQesStateAsync first. This is rejected unless the signer\u0027s state is ready or in_progress. eID Easy sends the signer back to the return URL (or their signing link) with qes_result set; a signed result still needs GetQesStateAsync to confirm the signature.",
+          "params": [
+            {
+              "name": "request",
+              "type": "StartQesSessionRequest?",
+              "description": "Where to send the signer back to, or null for their signing link.",
+              "optional": true,
+              "default": "null"
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CStartQesSessionResponse\u003E",
+            "description": "The eID Easy page to send the signer to."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because the signer isn\u0027t ready to sign yet."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var session = await signingEndpoint.Recipients.StartQesSessionAsync(new StartQesSessionRequest\n{\n    ReturnUrl = Recipients.GetQesReturnUrl(new Uri(currentPageUrl)).ToString(),\n});\n// Send the signer\u0027s whole window to session.SigningPageUrl."
+            }
+          ],
+          "deprecated": false
+        },
+        "recipient.getQesState": {
+          "sdkOperation": "recipient.getQesState",
+          "kind": "function",
+          "name": "GetQesStateAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CQesStateResponse\u003E GetQesStateAsync(CancellationToken cancellationToken = default)",
+          "summary": "Gets where the signer (a signing session) stands in the envelope\u0027s QES phase. Poll this after the signer submits, to see waiting become ready, and after they come back from eID Easy, to see in_progress become signed once the signature is processed.",
+          "params": [
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CQesStateResponse\u003E",
+            "description": "The signer\u0027s QES state, which is null for recipients who aren\u0027t qualified."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var state = await signingEndpoint.Recipients.GetQesStateAsync();\nif (state.QesState == QesState.Ready)\n{\n    // Offer the eID signing step.\n}"
+            }
+          ],
+          "deprecated": false
+        },
+        "recipient.getQesReturnUrl": {
+          "sdkOperation": "recipient.getQesReturnUrl",
+          "kind": "function",
+          "name": "GetQesReturnUrl",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Uri GetQesReturnUrl(Uri pageUrl)",
+          "summary": "The return URL to pass to StartQesSessionAsync: the given page without the qes_result from an earlier attempt, so the signer lands back in the same session. The js-sdk reads the browser\u0027s current address; here the caller passes the page\u0027s URL.",
+          "params": [
+            {
+              "name": "pageUrl",
+              "type": "Uri",
+              "description": "The absolute URL of the signing page.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "Uri",
+            "description": "The same URL with every qes_result query parameter removed."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var returnUrl = Recipients.GetQesReturnUrl(new Uri(\u0022https://example.com/sign?id=1\u0026qes_result=fail\u0022));\n// https://example.com/sign?id=1"
+            }
+          ],
+          "deprecated": false
+        },
+        "recipient.consumeQesResult": {
+          "sdkOperation": "recipient.consumeQesResult",
+          "kind": "function",
+          "name": "ConsumeQesResult",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "string? ConsumeQesResult(Uri url, out Uri cleanUrl)",
+          "summary": "Reads the qes_result a signer came back from eID Easy with, and hands back the URL without it so a reload doesn\u0027t act on it again (redirect the browser there). The js-sdk reads and rewrites the browser\u0027s address bar; here the caller passes the URL the signer arrived at. A signed result still needs GetQesStateAsync to confirm the signature.",
+          "params": [
+            {
+              "name": "url",
+              "type": "Uri",
+              "description": "The absolute URL the signer arrived at.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cleanUrl",
+              "type": "out Uri",
+              "description": "The URL without qes_result, or the URL unchanged when it had none.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "string?",
+            "description": "The result (see QesResult), or null when there isn\u0027t one or it isn\u0027t a value we know."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var result = Recipients.ConsumeQesResult(requestUrl, out var cleanUrl);\nif (result == QesResult.Signed)\n{\n    var state = await signingEndpoint.Recipients.GetQesStateAsync();\n}"
             }
           ],
           "deprecated": false
@@ -8535,6 +10428,42 @@
             {
               "language": "csharp",
               "code": "var result = await endpoint.Sessions.RevokeOtherSessionsAsync();\nConsole.WriteLine($\u0022Revoked {result.Revoked} sessions\u0022);"
+            }
+          ],
+          "deprecated": false
+        },
+        "session.endCurrentSession": {
+          "sdkOperation": "session.endCurrentSession",
+          "kind": "function",
+          "name": "EndCurrentSessionAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CEndSessionResponse\u003E EndCurrentSessionAsync(CancellationToken cancellationToken = default)",
+          "summary": "Signs out of the session this endpoint is using. Clear the endpoint\u0027s own token afterward with ClearSession.",
+          "params": [
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CEndSessionResponse\u003E",
+            "description": "Whether a session was ended."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "await endpoint.Sessions.EndCurrentSessionAsync();\nendpoint.ClearSession();"
             }
           ],
           "deprecated": false
@@ -9031,6 +10960,56 @@
             }
           ],
           "deprecated": false
+        },
+        "templateDocument.updateTemplateDocument": {
+          "sdkOperation": "templateDocument.updateTemplateDocument",
+          "kind": "function",
+          "name": "UpdateAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CTemplate\u003E UpdateAsync(string documentId, UpdateTemplateDocumentRequest request, CancellationToken cancellationToken = default)",
+          "summary": "Renames a template document, moves it to a new position, or both. Signers see a template\u0027s documents in this order, and moving one renumbers the rest.",
+          "params": [
+            {
+              "name": "documentId",
+              "type": "string",
+              "description": "The document\u0027s unique ID.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "request",
+              "type": "UpdateTemplateDocumentRequest",
+              "description": "The new name, position, or both.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CTemplate\u003E",
+            "description": "The template, with its documents in their new order."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because the caller may not edit the template."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var template = await endpoint.TemplateDocuments.UpdateAsync(documentId, new UpdateTemplateDocumentRequest { Order = 1 });"
+            }
+          ],
+          "deprecated": false
         }
       }
     },
@@ -9192,6 +11171,203 @@
             {
               "language": "csharp",
               "code": "await endpoint.TemplateFields.DeleteAsync(\u0022d2338742-f3a1-465b-8592-806587413cc1\u0022, \u0022Buyer-textbox-1\u0022);"
+            }
+          ],
+          "deprecated": false
+        },
+        "field.getRTop": {
+          "sdkOperation": "field.getRTop",
+          "kind": "function",
+          "name": "GetRTop",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "double GetRTop(double y, double fieldHeight, double iTextHeight, double yRatio)",
+          "summary": "Returns the rendered top offset for a field. Flips the y axis: PDF y grows upward from the page bottom, screen y grows downward from the top.",
+          "params": [
+            {
+              "name": "y",
+              "type": "double",
+              "description": "The field\u0027s PDF y position (bottom edge).",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "fieldHeight",
+              "type": "double",
+              "description": "The field\u0027s height in document units.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "iTextHeight",
+              "type": "double",
+              "description": "The rendered page height in pixels.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "yRatio",
+              "type": "double",
+              "description": "Pixels per document unit on the y axis.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "double",
+            "description": "The top offset in pixels."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var top = FieldUtils.GetRTop(120, 24, 792, 1.5);"
+            }
+          ],
+          "deprecated": false
+        },
+        "field.getRLeft": {
+          "sdkOperation": "field.getRLeft",
+          "kind": "function",
+          "name": "GetRLeft",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "double GetRLeft(double x, double ratio)",
+          "summary": "Returns the rendered left offset for a field: its PDF x scaled to pixels.",
+          "params": [
+            {
+              "name": "x",
+              "type": "double",
+              "description": "The field\u0027s PDF x position.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "ratio",
+              "type": "double",
+              "description": "Pixels per document unit on the x axis.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "double",
+            "description": "The left offset in pixels."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var left = FieldUtils.GetRLeft(72, 1.5);"
+            }
+          ],
+          "deprecated": false
+        },
+        "field.getRValue": {
+          "sdkOperation": "field.getRValue",
+          "kind": "function",
+          "name": "GetRValue",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "double GetRValue(double y, double ratio)",
+          "summary": "Returns a document-space value scaled to rendered pixels.",
+          "params": [
+            {
+              "name": "y",
+              "type": "double",
+              "description": "The value in document units.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "ratio",
+              "type": "double",
+              "description": "Pixels per document unit.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "double",
+            "description": "The value in pixels."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var value = FieldUtils.GetRValue(48, 1.5);"
+            }
+          ],
+          "deprecated": false
+        },
+        "field.rescale": {
+          "sdkOperation": "field.rescale",
+          "kind": "function",
+          "name": "Rescale",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "double Rescale(double r, double n)",
+          "summary": "Returns a value scaled by a ratio.",
+          "params": [
+            {
+              "name": "r",
+              "type": "double",
+              "description": "The value to scale.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "n",
+              "type": "double",
+              "description": "The ratio to scale by.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "double",
+            "description": "The scaled value."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var scaled = FieldUtils.Rescale(100, 1.5);"
+            }
+          ],
+          "deprecated": false
+        },
+        "field.blobToBase64": {
+          "sdkOperation": "field.blobToBase64",
+          "kind": "function",
+          "name": "BytesToBase64",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "string BytesToBase64(byte[] data)",
+          "summary": "Encodes raw bytes as a base64 string. Adapted from the js-sdk\u0027s blobToBase64, which reads a browser Blob through FileReader and resolves a data URL. A byte array carries no MIME type, so this returns the bare base64 payload; use BytesToDataUrl when the \u0022data:\u003Ctype\u003E;base64,\u0022 prefix is needed.",
+          "params": [
+            {
+              "name": "data",
+              "type": "byte[]",
+              "description": "The bytes to encode.",
+              "optional": false,
+              "default": null
+            }
+          ],
+          "returns": {
+            "type": "string",
+            "description": "The base64-encoded string."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var base64 = FieldUtils.BytesToBase64(pdfBytes);"
             }
           ],
           "deprecated": false
@@ -9359,6 +11535,94 @@
             }
           ],
           "deprecated": false
+        },
+        "role.arrangeTemplateRoles": {
+          "sdkOperation": "role.arrangeTemplateRoles",
+          "kind": "function",
+          "name": "ArrangeAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CIReadOnlyList\u003CRole\u003E\u003E ArrangeAsync(string templateId, IReadOnlyList\u003CRolePosition\u003E roles, CancellationToken cancellationToken = default)",
+          "summary": "Moves roles to new steps in a template\u0027s workflow, and optionally to new places within their steps, in one call. The API renumbers steps 1..N and each step\u0027s roles 1..M afterward, the way Renumber does.",
+          "params": [
+            {
+              "name": "templateId",
+              "type": "string",
+              "description": "The template the roles belong to.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "roles",
+              "type": "IReadOnlyList\u003CRolePosition\u003E",
+              "description": "The roles to move, each with its new step and optionally its place within the step.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CIReadOnlyList\u003CRole\u003E\u003E",
+            "description": "All of the template\u0027s roles, in workflow order."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because a role was not found."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var roles = await endpoint.TemplateRoles.ArrangeAsync(templateId,\n[\n    new RolePosition { Name = \u0022Seller\u0022, Sequence = 1 },\n    new RolePosition { Name = \u0022Buyer\u0022, Sequence = 2 },\n]);"
+            }
+          ],
+          "deprecated": false
+        },
+        "role.renumberRoles": {
+          "sdkOperation": "role.renumberRoles",
+          "kind": "function",
+          "name": "Renumber",
+          "page": "Helpers",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "IReadOnlyList\u003CRole\u003E Renumber(IReadOnlyList\u003CRole\u003E roles, IReadOnlyList\u003Cstring\u003E? first = null)",
+          "summary": "Numbers a template\u0027s steps 1..N and each step\u0027s roles 1..M, the way the API stores them after any role change. Roles named in win ties for a spot, in that order, so a role just placed at an occupied spot takes it. Use it to show a move before the API replies.",
+          "params": [
+            {
+              "name": "roles",
+              "type": "IReadOnlyList\u003CRole\u003E",
+              "description": "The roles to renumber. The list is not changed.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "first",
+              "type": "IReadOnlyList\u003Cstring\u003E?",
+              "description": "Role names that win ties, in priority order, or null for none.",
+              "optional": true,
+              "default": "null"
+            }
+          ],
+          "returns": {
+            "type": "IReadOnlyList\u003CRole\u003E",
+            "description": "Copies of the roles in workflow order with their new sequence and order."
+          },
+          "throws": [],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var renumbered = TemplateRoles.Renumber([buyer with { Sequence = 1, Order = 1 }, seller with { Sequence = 3, Order = 1 }]);\n// Seller is now at sequence 2."
+            }
+          ],
+          "deprecated": false
         }
       }
     },
@@ -9478,6 +11742,178 @@
             {
               "language": "csharp",
               "code": "var webhook = await endpoint.Webhooks.RotateSecretAsync();\nvar newSecret = webhook.SecretKey;"
+            }
+          ],
+          "deprecated": false
+        },
+        "webhook.getWebhookDeliveries": {
+          "sdkOperation": "webhook.getWebhookDeliveries",
+          "kind": "function",
+          "name": "ListDeliveriesAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CWebhookDeliveryList\u003E ListDeliveriesAsync(ListWebhookDeliveriesOptions? options = null, CancellationToken cancellationToken = default)",
+          "summary": "Lists the organization\u0027s webhook deliveries, newest first. Deliveries are kept for 90 days.",
+          "params": [
+            {
+              "name": "options",
+              "type": "ListWebhookDeliveriesOptions?",
+              "description": "Filters and paging, or null for the first page of everything.",
+              "optional": true,
+              "default": "null"
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CWebhookDeliveryList\u003E",
+            "description": "One page of deliveries with the total count."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var page = await endpoint.Webhooks.ListDeliveriesAsync(new ListWebhookDeliveriesOptions { Status = WebhookDeliveryStatus.Failed });"
+            }
+          ],
+          "deprecated": false
+        },
+        "webhook.getWebhookDeliveryStats": {
+          "sdkOperation": "webhook.getWebhookDeliveryStats",
+          "kind": "function",
+          "name": "GetDeliveryStatsAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CIReadOnlyList\u003CWebhookDeliveryStats\u003E\u003E GetDeliveryStatsAsync(int? days = null, CancellationToken cancellationToken = default)",
+          "summary": "Gets daily delivery counts by status for the last days (UTC), oldest first. Days with no deliveries are included with zero counts.",
+          "params": [
+            {
+              "name": "days",
+              "type": "int?",
+              "description": "How many days to include, up to 90, or null for the server default of 30.",
+              "optional": true,
+              "default": "null"
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CIReadOnlyList\u003CWebhookDeliveryStats\u003E\u003E",
+            "description": "One entry per day, oldest first."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var days = await endpoint.Webhooks.GetDeliveryStatsAsync(14);"
+            }
+          ],
+          "deprecated": false
+        },
+        "webhook.getWebhookDelivery": {
+          "sdkOperation": "webhook.getWebhookDelivery",
+          "kind": "function",
+          "name": "GetDeliveryAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CWebhookDeliveryDetail\u003E GetDeliveryAsync(string deliveryId, CancellationToken cancellationToken = default)",
+          "summary": "Gets one webhook delivery, including the payload that was sent and the receiver\u0027s last answer.",
+          "params": [
+            {
+              "name": "deliveryId",
+              "type": "string",
+              "description": "The delivery to get.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CWebhookDeliveryDetail\u003E",
+            "description": "The delivery with its payload and last response."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because no such delivery exists."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var delivery = await endpoint.Webhooks.GetDeliveryAsync(deliveryId);"
+            }
+          ],
+          "deprecated": false
+        },
+        "webhook.resendWebhookDelivery": {
+          "sdkOperation": "webhook.resendWebhookDelivery",
+          "kind": "function",
+          "name": "ResendDeliveryAsync",
+          "page": "Endpoints",
+          "gettingStarted": false,
+          "resource": "function",
+          "signature": "Task\u003CWebhookDelivery\u003E ResendDeliveryAsync(string deliveryId, CancellationToken cancellationToken = default)",
+          "summary": "Sends a webhook delivery again, right away.",
+          "params": [
+            {
+              "name": "deliveryId",
+              "type": "string",
+              "description": "The delivery to send again.",
+              "optional": false,
+              "default": null
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "description": "Token to cancel the operation.",
+              "optional": true,
+              "default": "default"
+            }
+          ],
+          "returns": {
+            "type": "Task\u003CWebhookDelivery\u003E",
+            "description": "The delivery after the attempt."
+          },
+          "throws": [
+            {
+              "type": "VerdocsApiException",
+              "description": "The call failed, for example because no such delivery exists."
+            }
+          ],
+          "examples": [
+            {
+              "language": "csharp",
+              "code": "var delivery = await endpoint.Webhooks.ResendDeliveryAsync(deliveryId);"
             }
           ],
           "deprecated": false
@@ -9699,210 +12135,6 @@
             {
               "language": "csharp",
               "code": "var active = Entitlements.CollapseEntitlements(entitlements);"
-            }
-          ],
-          "deprecated": false
-        }
-      }
-    },
-    "fieldutils": {
-      "id": "fieldutils",
-      "name": "FieldUtils",
-      "summary": "",
-      "symbols": {
-        "fieldUtil.getRTop": {
-          "sdkOperation": "fieldUtil.getRTop",
-          "kind": "function",
-          "name": "GetRTop",
-          "page": "Helpers",
-          "gettingStarted": false,
-          "resource": "function",
-          "signature": "double GetRTop(double y, double fieldHeight, double iTextHeight, double yRatio)",
-          "summary": "Returns the rendered top offset for a field. Flips the y axis: PDF y grows upward from the page bottom, screen y grows downward from the top.",
-          "params": [
-            {
-              "name": "y",
-              "type": "double",
-              "description": "The field\u0027s PDF y position (bottom edge).",
-              "optional": false,
-              "default": null
-            },
-            {
-              "name": "fieldHeight",
-              "type": "double",
-              "description": "The field\u0027s height in document units.",
-              "optional": false,
-              "default": null
-            },
-            {
-              "name": "iTextHeight",
-              "type": "double",
-              "description": "The rendered page height in pixels.",
-              "optional": false,
-              "default": null
-            },
-            {
-              "name": "yRatio",
-              "type": "double",
-              "description": "Pixels per document unit on the y axis.",
-              "optional": false,
-              "default": null
-            }
-          ],
-          "returns": {
-            "type": "double",
-            "description": "The top offset in pixels."
-          },
-          "throws": [],
-          "examples": [
-            {
-              "language": "csharp",
-              "code": "var top = FieldUtils.GetRTop(120, 24, 792, 1.5);"
-            }
-          ],
-          "deprecated": false
-        },
-        "fieldUtil.getRLeft": {
-          "sdkOperation": "fieldUtil.getRLeft",
-          "kind": "function",
-          "name": "GetRLeft",
-          "page": "Helpers",
-          "gettingStarted": false,
-          "resource": "function",
-          "signature": "double GetRLeft(double x, double ratio)",
-          "summary": "Returns the rendered left offset for a field: its PDF x scaled to pixels.",
-          "params": [
-            {
-              "name": "x",
-              "type": "double",
-              "description": "The field\u0027s PDF x position.",
-              "optional": false,
-              "default": null
-            },
-            {
-              "name": "ratio",
-              "type": "double",
-              "description": "Pixels per document unit on the x axis.",
-              "optional": false,
-              "default": null
-            }
-          ],
-          "returns": {
-            "type": "double",
-            "description": "The left offset in pixels."
-          },
-          "throws": [],
-          "examples": [
-            {
-              "language": "csharp",
-              "code": "var left = FieldUtils.GetRLeft(72, 1.5);"
-            }
-          ],
-          "deprecated": false
-        },
-        "fieldUtil.getRValue": {
-          "sdkOperation": "fieldUtil.getRValue",
-          "kind": "function",
-          "name": "GetRValue",
-          "page": "Helpers",
-          "gettingStarted": false,
-          "resource": "function",
-          "signature": "double GetRValue(double y, double ratio)",
-          "summary": "Returns a document-space value scaled to rendered pixels.",
-          "params": [
-            {
-              "name": "y",
-              "type": "double",
-              "description": "The value in document units.",
-              "optional": false,
-              "default": null
-            },
-            {
-              "name": "ratio",
-              "type": "double",
-              "description": "Pixels per document unit.",
-              "optional": false,
-              "default": null
-            }
-          ],
-          "returns": {
-            "type": "double",
-            "description": "The value in pixels."
-          },
-          "throws": [],
-          "examples": [
-            {
-              "language": "csharp",
-              "code": "var value = FieldUtils.GetRValue(48, 1.5);"
-            }
-          ],
-          "deprecated": false
-        },
-        "fieldUtil.rescale": {
-          "sdkOperation": "fieldUtil.rescale",
-          "kind": "function",
-          "name": "Rescale",
-          "page": "Helpers",
-          "gettingStarted": false,
-          "resource": "function",
-          "signature": "double Rescale(double r, double n)",
-          "summary": "Returns a value scaled by a ratio.",
-          "params": [
-            {
-              "name": "r",
-              "type": "double",
-              "description": "The value to scale.",
-              "optional": false,
-              "default": null
-            },
-            {
-              "name": "n",
-              "type": "double",
-              "description": "The ratio to scale by.",
-              "optional": false,
-              "default": null
-            }
-          ],
-          "returns": {
-            "type": "double",
-            "description": "The scaled value."
-          },
-          "throws": [],
-          "examples": [
-            {
-              "language": "csharp",
-              "code": "var scaled = FieldUtils.Rescale(100, 1.5);"
-            }
-          ],
-          "deprecated": false
-        },
-        "fieldUtil.blobToBase64": {
-          "sdkOperation": "fieldUtil.blobToBase64",
-          "kind": "function",
-          "name": "BytesToBase64",
-          "page": "Helpers",
-          "gettingStarted": false,
-          "resource": "function",
-          "signature": "string BytesToBase64(byte[] data)",
-          "summary": "Encodes raw bytes as a base64 string. Adapted from the js-sdk\u0027s blobToBase64, which reads a browser Blob through FileReader and resolves a data URL. A byte array carries no MIME type, so this returns the bare base64 payload; use BytesToDataUrl when the \u0022data:\u003Ctype\u003E;base64,\u0022 prefix is needed.",
-          "params": [
-            {
-              "name": "data",
-              "type": "byte[]",
-              "description": "The bytes to encode.",
-              "optional": false,
-              "default": null
-            }
-          ],
-          "returns": {
-            "type": "string",
-            "description": "The base64-encoded string."
-          },
-          "throws": [],
-          "examples": [
-            {
-              "language": "csharp",
-              "code": "var base64 = FieldUtils.BytesToBase64(pdfBytes);"
             }
           ],
           "deprecated": false

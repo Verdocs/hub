@@ -190,6 +190,35 @@ class Members:
         response = self._endpoint._request("PUT", f"{_MEMBERS_PATH}/{profile_id}", json={"action": "unlock"})
         return Profile.model_validate(response.json())
 
+    def reset_mfa(self, profile_id: str) -> Profile:
+        """Reset a member's multi-factor authentication via PUT /v2/organization-members/{profile_id}.
+
+        Lets a member who lost their authenticator and backup codes enroll
+        again. The caller must be an admin or owner, may not reset their own
+        MFA, and may only reset members of equal or lower role. Mirrors js-sdk
+        resetOrganizationMemberMFA.
+
+        Example:
+            profile = endpoint.members.reset_mfa(profile_id)
+
+        Args:
+            profile_id: The member's profile.
+
+        Returns:
+            The member's profile.
+
+        Raises:
+            NotFoundError: No such member in the caller's organization.
+            VerdocsAPIError: The API returned another non-2xx status.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation member.resetOrganizationMemberMFA
+        @sdkGroup Member
+        @sdkPage Endpoints
+        """
+        response = self._endpoint._request("PUT", f"{_MEMBERS_PATH}/{profile_id}", json={"action": "reset_mfa"})
+        return Profile.model_validate(response.json())
+
 
 class AsyncMembers:
     """Organization member calls for an async endpoint."""
@@ -333,4 +362,33 @@ class AsyncMembers:
             VerdocsConnectionError: The request never reached the API.
         """
         response = await self._endpoint._request("PUT", f"{_MEMBERS_PATH}/{profile_id}", json={"action": "unlock"})
+        return Profile.model_validate(response.json())
+
+    async def reset_mfa(self, profile_id: str) -> Profile:
+        """Reset a member's multi-factor authentication via PUT /v2/organization-members/{profile_id}.
+
+        Lets a member who lost their authenticator and backup codes enroll
+        again. The caller must be an admin or owner, may not reset their own
+        MFA, and may only reset members of equal or lower role. Mirrors js-sdk
+        resetOrganizationMemberMFA.
+
+        Example:
+            profile = await endpoint.members.reset_mfa(profile_id)
+
+        Args:
+            profile_id: The member's profile.
+
+        Returns:
+            The member's profile.
+
+        Raises:
+            NotFoundError: No such member in the caller's organization.
+            VerdocsAPIError: The API returned another non-2xx status.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation member.resetOrganizationMemberMFA
+        @sdkGroup Member
+        @sdkPage Endpoints
+        """
+        response = await self._endpoint._request("PUT", f"{_MEMBERS_PATH}/{profile_id}", json={"action": "reset_mfa"})
         return Profile.model_validate(response.json())

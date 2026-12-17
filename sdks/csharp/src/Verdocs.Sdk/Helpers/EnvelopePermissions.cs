@@ -442,4 +442,56 @@ public static class EnvelopePermissions
         var recipientsWithActions = GetRecipientsWithActions(envelope);
         return recipientsWithActions.Count > 0 ? recipientsWithActions[0] : null;
     }
+
+    /// <summary>
+    /// True when the profile owns the envelope and it can be revived with
+    /// <see cref="Resources.Envelopes.ResetAsync"/>: it expired, or it's still pending or in
+    /// progress with a recipient stuck on failed authentication (their status is failed, or one
+    /// of their auth methods failed). Ports the js-sdk's userCanResetEnvelope.
+    ///
+    /// <example>
+    /// <code>
+    /// if (EnvelopePermissions.UserCanResetEnvelope(profile, envelope))
+    /// {
+    ///     await endpoint.Envelopes.ResetAsync(envelope.Id);
+    /// }
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="profile">The profile to check, or null for no session.</param>
+    /// <param name="envelope">The envelope to check, with its recipients loaded.</param>
+    /// <returns>True when the user may reset the envelope.</returns>
+    /// <sdkOperation>envelope.userCanResetEnvelope</sdkOperation>
+    /// <sdkGroup>Envelope</sdkGroup>
+    /// <sdkPage>Helpers</sdkPage>
+    public static bool UserCanResetEnvelope(Profile? profile, Envelope envelope) =>
+        UserIsEnvelopeOwner(profile, envelope) &&
+        (envelope.Status == EnvelopeStatus.Expired ||
+            ((envelope.Status == EnvelopeStatus.Pending || envelope.Status == EnvelopeStatus.InProgress) &&
+                (envelope.Recipients ?? []).Any(RecipientHasFailedAuth)));
+
+    /// <summary>
+    /// True when the recipient must finish by signing with their eID (a QES) once every
+    /// recipient has submitted. Ports the js-sdk's isQualifiedRecipient.
+    ///
+    /// <example>
+    /// <code>
+    /// if (EnvelopePermissions.IsQualifiedRecipient(recipient))
+    /// {
+    ///     var state = await signingEndpoint.Recipients.GetQesStateAsync();
+    /// }
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="recipient">The recipient to check, or null.</param>
+    /// <returns>True when the recipient's signature level is qualified.</returns>
+    /// <sdkOperation>envelope.isQualifiedRecipient</sdkOperation>
+    /// <sdkGroup>Envelope</sdkGroup>
+    /// <sdkPage>Helpers</sdkPage>
+    public static bool IsQualifiedRecipient(Recipient? recipient) =>
+        recipient?.SignatureLevel == RecipientSignatureLevel.Qualified;
+
+    private static bool RecipientHasFailedAuth(Recipient recipient) =>
+        recipient.Status == RecipientStatus.Failed ||
+        (recipient.AuthMethodStates?.Values.Contains("failed") ?? false);
 }

@@ -19,6 +19,7 @@ public sealed class SdkDocsTests
         "auth.refreshToken",
         "auth.resendVerification",
         "auth.resetPassword",
+        "auth.updateMyPreferences",
         "auth.verifyEmail",
     ];
 
@@ -26,13 +27,18 @@ public sealed class SdkDocsTests
     [
         "template.canPerformTemplateAction",
         "template.createTemplate",
+        "template.createTemplateAnalysis",
         "template.createTemplateFromSharepoint",
         "template.deleteTemplate",
         "template.duplicateTemplate",
         "template.getFieldsForRole",
         "template.getTemplate",
+        "template.getTemplateAnalyses",
+        "template.getTemplateAnalysis",
+        "template.getTemplateDataContract",
         "template.getTemplates",
         "template.hasRequiredPermissions",
+        "template.sendTemplateFeedback",
         "template.toggleTemplateStar",
         "template.updateTemplate",
         "template.userCanBuildTemplate",

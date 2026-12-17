@@ -76,6 +76,14 @@ public sealed record EnvelopeField
     /// <summary>True when the current value passes the field's validator.</summary>
     public bool IsValid { get; init; }
 
+    /// <summary>Your key, copied from the template field, for this field's value, such as "applicant.full_name". Prefill data and data catalogs match fields by it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DataKey { get; init; }
+
+    /// <summary>Settings for this field's type. Its type always matches the field's, so pattern-match on the <see cref="FieldConfig"/> subtype to read the rest.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public FieldConfig? Config { get; init; }
+
     /// <summary>Wire fields the model does not declare, preserved so responses round-trip losslessly.</summary>
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? AdditionalData { get; init; }

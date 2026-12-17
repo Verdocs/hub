@@ -25,6 +25,7 @@ EXPECTED_AUTH_OPERATIONS = {
     "auth.refreshToken",
     "auth.resendVerification",
     "auth.resetPassword",
+    "auth.updateMyPreferences",
     "auth.verifyEmail",
 }
 
@@ -37,20 +38,45 @@ EXPECTED_MFA_OPERATIONS = {
 }
 
 EXPECTED_SESSION_OPERATIONS = {
+    "session.endCurrentSession",
     "session.getSessions",
     "session.revokeOtherSessions",
     "session.revokeSession",
 }
 
 EXPECTED_TEMPLATE_OPERATIONS = {
+    "template.canPerformTemplateAction",
     "template.createTemplate",
+    "template.createTemplateAnalysis",
     "template.createTemplateFromSharepoint",
     "template.deleteTemplate",
     "template.duplicateTemplate",
+    "template.getFieldsForRole",
     "template.getTemplate",
+    "template.getTemplateAnalyses",
+    "template.getTemplateAnalysis",
+    "template.getTemplateDataContract",
     "template.getTemplates",
+    "template.hasRequiredPermissions",
+    "template.sendTemplateFeedback",
     "template.toggleTemplateStar",
     "template.updateTemplate",
+    "template.userCanBuildTemplate",
+    "template.userCanChangeOrgVisibility",
+    "template.userCanCreateOrgTemplate",
+    "template.userCanCreatePersonalTemplate",
+    "template.userCanCreatePublicTemplate",
+    "template.userCanCreateTemplate",
+    "template.userCanDeleteTemplate",
+    "template.userCanMakeTemplatePrivate",
+    "template.userCanMakeTemplatePublic",
+    "template.userCanMakeTemplateShared",
+    "template.userCanPreviewTemplate",
+    "template.userCanReadTemplate",
+    "template.userCanSendTemplate",
+    "template.userCanUpdateTemplate",
+    "template.userHasSharedTemplate",
+    "template.userIsTemplateCreator",
 }
 
 
@@ -92,3 +118,42 @@ def test_generate_sdk_docs_emits_auth_operations():
     assert create_template["page"] == "Endpoints"
     assert create_template["examples"][0]["language"] == "python"
     assert "TemplateCreateParams" in create_template["examples"][0]["code"]
+
+
+def test_generate_sdk_docs_emits_module_helpers():
+    # Helpers in modules beyond permissions and validators (colors, locales,
+    # field math, the sort and renumber helpers) belong on the Helpers page too.
+    subprocess.run([sys.executable, str(GENERATOR)], cwd=ROOT, check=True, capture_output=True, text=True)
+    model = json.loads(OUTPUT.read_text(encoding="utf-8"))
+    groups = model["groups"]
+
+    assert set(groups["color"]["symbols"]) == {
+        "color.getRGB",
+        "color.getRGBA",
+        "color.getRoleColor",
+        "color.nameToRGBA",
+    }
+    # The field group also holds the template field endpoints.
+    assert {
+        "field.blobToBase64",
+        "field.getRLeft",
+        "field.getRTop",
+        "field.getRValue",
+        "field.rescale",
+    } <= set(groups["field"]["symbols"])
+    assert "locale.getMatchingCountry" in groups["locale"]["symbols"]
+
+    envelope_symbols = groups["envelope"]["symbols"]
+    for operation in (
+        "envelope.sortFields",
+        "envelope.formatFieldNumber",
+        "envelope.getFieldFormatProblem",
+        "envelope.isFieldValid",
+        "envelope.userCanResetEnvelope",
+        "envelope.envelopeIsActive",
+    ):
+        assert envelope_symbols[operation]["page"] == "Helpers"
+
+    assert groups["role"]["symbols"]["role.renumberRoles"]["page"] == "Helpers"
+    assert groups["role"]["symbols"]["role.arrangeTemplateRoles"]["page"] == "Endpoints"
+    assert "dataCatalog.getDataCatalogs" in groups["datacatalog"]["symbols"]

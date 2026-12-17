@@ -145,6 +145,10 @@ def is_envelope_owner(profile_id: str | None, envelope: Envelope) -> bool:
 
     Returns:
         True when the envelope was created by that profile.
+
+    @sdkOperation envelope.isEnvelopeOwner
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
     return envelope.profile_id == profile_id
 
@@ -162,6 +166,10 @@ def is_envelope_recipient(profile_id: str | None, envelope: Envelope) -> bool:
 
     Returns:
         True when any recipient carries that profile ID.
+
+    @sdkOperation envelope.isEnvelopeRecipient
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
     return any(recipient.profile_id == profile_id for recipient in envelope.recipients or [])
 
@@ -177,6 +185,10 @@ def can_access_envelope(profile_id: str | None, envelope: Envelope) -> bool:
 
     Returns:
         True when the profile owns the envelope or appears as a recipient.
+
+    @sdkOperation envelope.canAccessEnvelope
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
     return is_envelope_owner(profile_id, envelope) or is_envelope_recipient(profile_id, envelope)
 
@@ -192,6 +204,10 @@ def user_is_envelope_owner(profile: Profile | None, envelope: Envelope) -> bool:
 
     Returns:
         True when the envelope was created by the user's profile.
+
+    @sdkOperation envelope.userIsEnvelopeOwner
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
     return envelope.profile_id == (profile.id if profile is not None else None)
 
@@ -209,6 +225,10 @@ def user_is_envelope_recipient(profile: Profile | None, envelope: Envelope) -> b
 
     Returns:
         True when any recipient carries the user's profile ID.
+
+    @sdkOperation envelope.userIsEnvelopeRecipient
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
     if profile is None:
         return False
@@ -224,9 +244,13 @@ def envelope_is_active(envelope: Envelope) -> bool:
         envelope: The envelope to check.
 
     Returns:
-        True unless the envelope is complete, declined, or canceled.
+        True unless the envelope is complete, declined, canceled, or expired.
+
+    @sdkOperation envelope.envelopeIsActive
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
-    return envelope.status not in ("complete", "declined", "canceled")
+    return envelope.status not in ("complete", "declined", "canceled", "expired")
 
 
 def envelope_is_complete(envelope: Envelope) -> bool:
@@ -242,6 +266,10 @@ def envelope_is_complete(envelope: Envelope) -> bool:
 
     Returns:
         True when the envelope status is not complete.
+
+    @sdkOperation envelope.envelopeIsComplete
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
     return envelope.status != "complete"
 
@@ -258,6 +286,10 @@ def user_can_cancel_envelope(profile: Profile | None, envelope: Envelope) -> boo
 
     Returns:
         True when the owner can still cancel it.
+
+    @sdkOperation envelope.userCanCancelEnvelope
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
     return user_is_envelope_owner(profile, envelope) and envelope.status not in ("complete", "declined", "canceled")
 
@@ -266,7 +298,8 @@ def user_can_finish_envelope(profile: Profile | None, envelope: Envelope) -> boo
     """Check whether the user may finish the envelope.
 
     Ports js-sdk Envelopes/Permissions.ts userCanFinishEnvelope: the user must
-    own the envelope and it must not already be in an end state.
+    own the envelope and it must not already be in an end state (complete,
+    declined, canceled, or expired).
 
     Args:
         profile: The user's profile, or None when there is no session.
@@ -274,8 +307,50 @@ def user_can_finish_envelope(profile: Profile | None, envelope: Envelope) -> boo
 
     Returns:
         True when the owner can still finish it.
+
+    @sdkOperation envelope.userCanFinishEnvelope
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
-    return user_is_envelope_owner(profile, envelope) and envelope.status not in ("complete", "declined", "canceled")
+    return user_is_envelope_owner(profile, envelope) and envelope.status not in (
+        "complete",
+        "declined",
+        "canceled",
+        "expired",
+    )
+
+
+def _recipient_has_failed_auth(recipient: Recipient) -> bool:
+    states = recipient.auth_method_states or {}
+    return recipient.status == "failed" or "failed" in states.values()
+
+
+def user_can_reset_envelope(profile: Profile | None, envelope: Envelope) -> bool:
+    """Check whether the user may reset the envelope with envelopes.reset().
+
+    Ports js-sdk Envelopes/Permissions.ts userCanResetEnvelope: the user must
+    own the envelope, and it must either have expired or still be pending or
+    in progress with a recipient who failed authentication. Use it to decide
+    ahead of time whether to offer a "Reset" button.
+
+    Args:
+        profile: The user's profile, or None when there is no session.
+        envelope: The envelope to check.
+
+    Returns:
+        True when the owner can reset it.
+
+    @sdkOperation envelope.userCanResetEnvelope
+    @sdkGroup Envelope
+    @sdkPage Helpers
+    """
+    if not user_is_envelope_owner(profile, envelope):
+        return False
+    if envelope.status == "expired":
+        return True
+    return envelope.status in ("pending", "in progress") and any(
+        _recipient_has_failed_auth(recipient) for recipient in envelope.recipients or []
+    )
 
 
 def recipient_has_action(recipient: Recipient) -> bool:
@@ -289,8 +364,31 @@ def recipient_has_action(recipient: Recipient) -> bool:
 
     Returns:
         True unless the recipient already submitted, canceled, or declined.
+
+    @sdkOperation envelope.recipientHasAction
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
     return recipient.status not in ("submitted", "canceled", "declined")
+
+
+def is_qualified_recipient(recipient: Recipient | None) -> bool:
+    """Check whether a recipient must finish by signing with their eID (a QES).
+
+    Ports js-sdk Envelopes/Permissions.ts isQualifiedRecipient. A qualified
+    recipient signs with their eID once every recipient has submitted.
+
+    Args:
+        recipient: The recipient to check, or None.
+
+    Returns:
+        True when the recipient's signature level is "qualified".
+
+    @sdkOperation envelope.isQualifiedRecipient
+    @sdkGroup Envelope
+    @sdkPage Helpers
+    """
+    return recipient is not None and recipient.signature_level == "qualified"
 
 
 def get_recipients_with_actions(envelope: Envelope) -> list[Recipient]:
@@ -306,8 +404,12 @@ def get_recipients_with_actions(envelope: Envelope) -> list[Recipient]:
     Returns:
         The pending recipients, or an empty list when the envelope is in an
         end state.
+
+    @sdkOperation envelope.getRecipientsWithActions
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
-    if envelope.status in ("complete", "declined", "canceled"):
+    if envelope.status in ("complete", "declined", "canceled", "expired"):
         return []
     return [recipient for recipient in envelope.recipients or [] if recipient_has_action(recipient)]
 
@@ -325,6 +427,10 @@ def recipient_can_act(recipient: Recipient, recipients_with_actions: list[Recipi
 
     Returns:
         True when the recipient is in the currently acting sequence.
+
+    @sdkOperation envelope.recipientCanAct
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
     return bool(recipients_with_actions) and recipient.sequence == recipients_with_actions[0].sequence
 
@@ -342,6 +448,10 @@ def get_my_recipient(session: UserSession | SigningSession | None, envelope: Env
 
     Returns:
         The matching recipient, or None.
+
+    @sdkOperation envelope.getMyRecipient
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
     email = session.email if session is not None else None
     return next((recipient for recipient in envelope.recipients or [] if recipient.email == email), None)
@@ -360,6 +470,10 @@ def user_can_act(email: str, recipients_with_actions: list[Recipient]) -> bool:
 
     Returns:
         True when a matching recipient is in the currently acting sequence.
+
+    @sdkOperation envelope.userCanAct
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
     recipient = next((r for r in recipients_with_actions if _lower(r.email) == _lower(email)), None)
     return recipient is not None and recipient.sequence == recipients_with_actions[0].sequence
@@ -377,6 +491,10 @@ def get_recipient(email: str, envelope: Envelope) -> Recipient | None:
 
     Returns:
         The matching recipient, or None.
+
+    @sdkOperation envelope.getRecipient
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
     return next((r for r in envelope.recipients or [] if _lower(r.email) == _lower(email)), None)
 
@@ -395,6 +513,10 @@ def get_recipient_with_actions(email: str, envelope: Envelope) -> bool:
     Returns:
         True when a matching pending recipient is in the currently acting
         sequence.
+
+    @sdkOperation envelope.getRecipientWithActions
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
     recipients_with_actions = get_recipients_with_actions(envelope)
     recipient = next((r for r in recipients_with_actions if _lower(r.email) == _lower(email)), None)
@@ -416,6 +538,10 @@ def user_can_sign_now(profile: Profile | None, envelope: Envelope) -> bool:
     Returns:
         True when the user is an envelope recipient in the currently acting
         sequence of an active envelope.
+
+    @sdkOperation envelope.userCanSignNow
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
     if profile is None:
         return False
@@ -444,6 +570,10 @@ def get_next_recipient(envelope: Envelope) -> Recipient | None:
 
     Returns:
         The first pending recipient, or None.
+
+    @sdkOperation envelope.getNextRecipient
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
     recipients_with_actions = get_recipients_with_actions(envelope)
     return recipients_with_actions[0] if recipients_with_actions else None
@@ -463,6 +593,10 @@ def user_is_template_creator(profile: Profile | None, template: Template) -> boo
 
     Returns:
         True when the template was created by the user's profile.
+
+    @sdkOperation template.userIsTemplateCreator
+    @sdkGroup Template
+    @sdkPage Helpers
     """
     return profile is not None and template is not None and profile.id == template.profile_id
 
@@ -479,6 +613,10 @@ def user_has_shared_template(profile: Profile | None, template: Template) -> boo
 
     Returns:
         True when the template is org-shared with the user.
+
+    @sdkOperation template.userHasSharedTemplate
+    @sdkGroup Template
+    @sdkPage Helpers
     """
     return (
         profile is not None
@@ -498,6 +636,10 @@ def user_can_create_personal_template(profile: Profile | None) -> bool:
 
     Returns:
         True when the user holds template:creator:create:personal.
+
+    @sdkOperation template.userCanCreatePersonalTemplate
+    @sdkGroup Template
+    @sdkPage Helpers
     """
     return user_has_permissions(profile, ["template:creator:create:personal"])
 
@@ -512,6 +654,10 @@ def user_can_create_org_template(profile: Profile | None) -> bool:
 
     Returns:
         True when the user holds template:creator:create:org.
+
+    @sdkOperation template.userCanCreateOrgTemplate
+    @sdkGroup Template
+    @sdkPage Helpers
     """
     return user_has_permissions(profile, ["template:creator:create:org"])
 
@@ -526,6 +672,10 @@ def user_can_create_public_template(profile: Profile | None) -> bool:
 
     Returns:
         True when the user holds template:creator:create:public.
+
+    @sdkOperation template.userCanCreatePublicTemplate
+    @sdkGroup Template
+    @sdkPage Helpers
     """
     return user_has_permissions(profile, ["template:creator:create:public"])
 
@@ -544,6 +694,10 @@ def user_can_read_template(profile: Profile | None, template: Template) -> bool:
 
     Returns:
         True when the user may view the template.
+
+    @sdkOperation template.userCanReadTemplate
+    @sdkGroup Template
+    @sdkPage Helpers
     """
     return (
         template.is_public
@@ -565,6 +719,10 @@ def user_can_update_template(profile: Profile | None, template: Template) -> boo
 
     Returns:
         True when the user may update the template.
+
+    @sdkOperation template.userCanUpdateTemplate
+    @sdkGroup Template
+    @sdkPage Helpers
     """
     return user_is_template_creator(profile, template) or (
         user_has_shared_template(profile, template)
@@ -585,6 +743,10 @@ def user_can_make_template_private(profile: Profile | None, template: Template) 
 
     Returns:
         True when the user may change the template to private.
+
+    @sdkOperation template.userCanMakeTemplatePrivate
+    @sdkGroup Template
+    @sdkPage Helpers
     """
     if user_is_template_creator(profile, template):
         return user_has_permissions(profile, ["template:creator:create:personal"])
@@ -604,6 +766,10 @@ def user_can_make_template_shared(profile: Profile | None, template: Template) -
 
     Returns:
         True when the user may change the template to shared.
+
+    @sdkOperation template.userCanMakeTemplateShared
+    @sdkGroup Template
+    @sdkPage Helpers
     """
     if user_is_template_creator(profile, template):
         return user_has_permissions(profile, ["template:creator:create:org"])
@@ -623,6 +789,10 @@ def user_can_make_template_public(profile: Profile | None, template: Template) -
 
     Returns:
         True when the user may change the template to public.
+
+    @sdkOperation template.userCanMakeTemplatePublic
+    @sdkGroup Template
+    @sdkPage Helpers
     """
     if user_is_template_creator(profile, template):
         return user_has_permissions(profile, ["template:creator:create:public"])
@@ -641,6 +811,10 @@ def user_can_change_org_visibility(profile: Profile | None, template: Template) 
 
     Returns:
         True when the user may change the org visibility.
+
+    @sdkOperation template.userCanChangeOrgVisibility
+    @sdkGroup Template
+    @sdkPage Helpers
     """
     return user_is_template_creator(profile, template) and user_has_permissions(
         profile, ["template:creator:create:personal"]
@@ -659,6 +833,10 @@ def user_can_delete_template(profile: Profile | None, template: Template) -> boo
 
     Returns:
         True when the user may delete the template.
+
+    @sdkOperation template.userCanDeleteTemplate
+    @sdkGroup Template
+    @sdkPage Helpers
     """
     if user_is_template_creator(profile, template):
         return user_has_permissions(profile, ["template:creator:delete"])
@@ -681,6 +859,10 @@ def user_can_send_template(profile: Profile | None, template: Template) -> bool 
         True or False for the known visibility values; for unknown visibility,
         False when roles or fields are missing and None otherwise (the js-sdk
         returns undefined there).
+
+    @sdkOperation template.userCanSendTemplate
+    @sdkGroup Template
+    @sdkPage Helpers
     """
     if template.visibility == "private":
         return user_is_template_creator(profile, template)
@@ -712,6 +894,10 @@ def user_can_create_template(profile: Profile | None) -> bool:
 
     Returns:
         True when the user holds any of the template creation permissions.
+
+    @sdkOperation template.userCanCreateTemplate
+    @sdkGroup Template
+    @sdkPage Helpers
     """
     return (
         user_can_create_personal_template(profile)
@@ -733,6 +919,10 @@ def user_can_build_template(profile: Profile | None, template: Template) -> bool
 
     Returns:
         True when the user may open the template in the builder.
+
+    @sdkOperation template.userCanBuildTemplate
+    @sdkGroup Template
+    @sdkPage Helpers
     """
     return (
         user_can_update_template(profile, template)
@@ -751,6 +941,10 @@ def get_fields_for_role(template: Template, role_name: str) -> list[TemplateFiel
 
     Returns:
         The fields whose role_name matches.
+
+    @sdkOperation template.getFieldsForRole
+    @sdkGroup Template
+    @sdkPage Helpers
     """
     return [field for field in template.fields or [] if field.role_name == role_name]
 
@@ -768,6 +962,10 @@ def user_can_preview_template(profile: Profile | None, template: Template) -> bo
 
     Returns:
         True when the template can be previewed by the user.
+
+    @sdkOperation template.userCanPreviewTemplate
+    @sdkGroup Template
+    @sdkPage Helpers
     """
     has_permission = user_can_read_template(profile, template)
     signers = [role for role in template.roles or [] if role.type == "signer"]
@@ -807,6 +1005,10 @@ def can_perform_template_action(
     Returns:
         A TemplateActionCheck with can_perform and, when denied, a message
         explaining why.
+
+    @sdkOperation template.canPerformTemplateAction
+    @sdkGroup Template
+    @sdkPage Helpers
     """
     if template is None and "create" not in action:
         return TemplateActionCheck(can_perform=False, message="Missing required template object")
@@ -887,6 +1089,10 @@ def has_required_permissions(profile: Profile | None, permissions: list[Permissi
 
     Returns:
         True when every requested permission is directly held.
+
+    @sdkOperation template.hasRequiredPermissions
+    @sdkGroup Template
+    @sdkPage Helpers
     """
     held = profile.permissions if profile is not None else []
     return all(permission in held for permission in permissions)

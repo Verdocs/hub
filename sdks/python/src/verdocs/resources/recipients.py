@@ -1,27 +1,38 @@
 """Recipient and signing-session operations (js-sdk: Envelopes/Recipients.ts).
 
-The signing-side calls here (agree, decline, submit, verify_signer) expect a
-signing session on the endpoint, minted by start_signing_session or taken
-from get_in_person_link; the endpoint sends signing tokens under the header
-the deployed API expects. The creator-side calls (update, remind, reset,
-get_in_person_link) expect a user session.
+The signing-side calls here (agree, decline, submit, verify_signer, and the
+QES calls) expect a signing session on the endpoint, minted by
+start_signing_session or taken from get_in_person_link; the endpoint sends
+signing tokens under the header the deployed API expects. The creator-side
+calls (update, remind, reset, get_in_person_link) expect a user session.
+
+The js-sdk's getQesReturnUrl and consumeQesResult read and rewrite the
+browser's address bar. There is no address bar here, so get_qes_return_url and
+consume_qes_result take the URL as an argument and return the cleaned one.
 """
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
-from urllib.parse import quote
+from typing import TYPE_CHECKING, Any, TypeGuard, get_args
+from urllib.parse import parse_qsl, quote, quote_plus, urlsplit, urlunsplit
 
+from ..errors import VerdocsAPIError
+from ..models.base import QesResult
 from ..models.core import Recipient
 from ..models.envelopes import (
     InPersonLinkResponse,
+    QesSessionStartParams,
+    QesSessionStartResponse,
+    QesStateResponse,
     RecipientAgreeParams,
     RecipientDelegateParams,
     RecipientSubmitParams,
     RecipientUpdateParams,
+    RecipientVerifyIdParams,
     RecipientVerifyParams,
     SignerTokenResponse,
 )
+from .envelopes import _async_multipart_request, _file_part, _multipart_request
 
 if TYPE_CHECKING:
     from .._endpoint import AsyncVerdocsEndpoint, VerdocsEndpoint
@@ -46,6 +57,141 @@ def _verify_body(params: RecipientVerifyParams) -> dict[str, Any]:
     # exclude_none rather than exclude_unset: the auth_method tag has a
     # default, and dropping unset fields would drop the tag with them.
     return params.model_dump(mode="json", exclude_none=True)
+
+
+# GBG checks the photos while the request waits, which regularly takes close
+# to a minute, so ID verification gets at least three minutes like the js-sdk
+# gives it. An endpoint already configured for longer keeps its own timeout.
+_ID_VERIFY_TIMEOUT = 180.0
+
+
+def _id_verify_parts(params: RecipientVerifyIdParams) -> tuple[dict[str, Any], list[tuple[str, Any]]]:
+    data = {"auth_method": "id", "country_code": params.country_code, "document_type": params.document_type}
+    files = [("front_image", _file_part(params.front_image))]
+    if params.back_image is not None:
+        files.append(("back_image", _file_part(params.back_image)))
+    files.append(("face_image", _file_part(params.face_image)))
+    return data, files
+
+
+def is_id_retake_required(error: object) -> TypeGuard[VerdocsAPIError]:
+    """Check whether an exception is an ID verification attempt whose photos need retaking.
+
+    verify_signer raises a 400 VerdocsAPIError whose body lists each photo to
+    retake and why, so the signer can be shown exactly what to fix. Parse the
+    body with IdRetakeResponse to read it.
+
+    Example:
+        from verdocs import IdRetakeResponse, RecipientVerifyIdParams, VerdocsError, is_id_retake_required
+
+        try:
+            endpoint.recipients.verify_signer(
+                RecipientVerifyIdParams(
+                    country_code="USA",
+                    document_type="driverLicense",
+                    front_image="front.jpg",
+                    back_image="back.jpg",
+                    face_image="selfie.jpg",
+                )
+            )
+        except VerdocsError as error:
+            if is_id_retake_required(error):
+                retake = IdRetakeResponse.model_validate(error.body)
+                # e.g. [IdImageErrors(image="face_image", errors=["Poor Quality Selfie"])]
+                show_retake_prompts(retake.images)
+
+    Args:
+        error: Any object, usually a caught exception.
+
+    Returns:
+        True if error is a 400 with code "id_retake" and an images list,
+        narrowing its type to VerdocsAPIError for checkers.
+
+    @sdkOperation recipient.isIdRetakeRequired
+    @sdkGroup Recipient
+    @sdkPage Helpers
+    """
+    if not isinstance(error, VerdocsAPIError) or error.status_code != 400:
+        return False
+    body = error.body
+    return isinstance(body, dict) and body.get("code") == "id_retake" and isinstance(body.get("images"), list)
+
+
+_QES_RESULTS: tuple[QesResult, ...] = get_args(QesResult)
+
+
+def _form_encode(value: str) -> str:
+    # URLSearchParams writes application/x-www-form-urlencoded: spaces become
+    # "+", and everything but letters, digits, and *-._ is escaped. Python's
+    # quote_plus leaves "~" alone and escapes "*", so we patch both.
+    return quote_plus(value, safe="*").replace("~", "%7E")
+
+
+def _without_qes_result(url: str) -> tuple[str | None, str]:
+    # Like the js-sdk's searchParams.delete, this rewrites the whole query
+    # string even when there was no qes_result, so "?a=b%20c" comes back as
+    # "?a=b+c", and an emptied query loses its "?".
+    parts = urlsplit(url)
+    pairs = parse_qsl(parts.query, keep_blank_values=True)
+    found = next((value for key, value in pairs if key == "qes_result"), None)
+    query = "&".join(f"{_form_encode(key)}={_form_encode(value)}" for key, value in pairs if key != "qes_result")
+    return found, urlunsplit((parts.scheme, parts.netloc, parts.path, query, parts.fragment))
+
+
+def get_qes_return_url(current_url: str) -> str:
+    """Get the return_url to pass to start_qes_session: the signer's current page minus any old qes_result.
+
+    Adapts js-sdk getQesReturnUrl, which reads the browser's address bar.
+    Pass the URL of the signing page the signer is on, so eID Easy sends
+    them back to the same session.
+
+    Example:
+        return_url = get_qes_return_url(request.url)
+        start = endpoint.recipients.start_qes_session(QesSessionStartParams(return_url=return_url))
+
+    Args:
+        current_url: The page the signer is on, as an absolute URL.
+
+    Returns:
+        The same URL with qes_result removed from its query string.
+
+    @sdkOperation recipient.getQesReturnUrl
+    @sdkGroup Recipient
+    @sdkPage Helpers
+    """
+    return _without_qes_result(current_url)[1]
+
+
+def consume_qes_result(url: str) -> tuple[QesResult | None, str]:
+    """Read the qes_result a signer came back from eID Easy with, and get the URL without it.
+
+    Adapts js-sdk consumeQesResult, which reads the browser's address bar and
+    rewrites it so a reload doesn't act on the result twice. Redirect the
+    signer to the returned URL to get the same effect. A "signed" result
+    still needs get_qes_state to confirm the signature.
+
+    Example:
+        result, clean_url = consume_qes_result(request.url)
+        if result == "signed":
+            state = endpoint.recipients.get_qes_state()
+
+    Args:
+        url: The URL the signer landed on, as an absolute URL.
+
+    Returns:
+        The result ("signed", "fail", or "cancel"), or None when there isn't
+        a recognized one, plus the URL with qes_result removed. With no
+        qes_result at all, the URL comes back unchanged.
+
+    @sdkOperation recipient.consumeQesResult
+    @sdkGroup Recipient
+    @sdkPage Helpers
+    """
+    found, cleaned = _without_qes_result(url)
+    if not found:
+        return None, url
+    result = next((known for known in _QES_RESULTS if known == found), None)
+    return result, cleaned
 
 
 class Recipients:
@@ -232,22 +378,40 @@ class Recipients:
                 RecipientVerifyPasscodeParams(code="1234")
             )
 
+        ID verification sends the photos as multipart/form-data and can take
+        up to a minute while GBG checks them, so it allows at least three
+        minutes.
+        When a photo can't be used it raises a 400 that is_id_retake_required()
+        recognizes.
+
         Args:
             params: The verification step being completed: passcode, email,
-                sms, or kba.
+                sms, kba, or id.
 
         Returns:
             The updated signing session.
 
         Raises:
-            VerdocsAPIError: The verification failed.
+            VerdocsAPIError: The verification failed, or ID photos need
+                retaking (see is_id_retake_required).
             VerdocsConnectionError: The request never reached the API.
 
         @sdkOperation recipient.verifySigner
         @sdkGroup Recipient
         @sdkPage Endpoints
         """
-        response = self._endpoint._request("POST", f"{_SIGN_PATH}/verify", json=_verify_body(params))
+        if isinstance(params, RecipientVerifyIdParams):
+            data, files = _id_verify_parts(params)
+            response = _multipart_request(
+                self._endpoint,
+                "POST",
+                f"{_SIGN_PATH}/verify",
+                data=data,
+                files=files,
+                timeout=max(_ID_VERIFY_TIMEOUT, self._endpoint.timeout),
+            )
+        else:
+            response = self._endpoint._request("POST", f"{_SIGN_PATH}/verify", json=_verify_body(params))
         return SignerTokenResponse.model_validate(response.json())
 
     def delegate(self, envelope_id: str, role_name: str, params: RecipientDelegateParams) -> Recipient:
@@ -406,6 +570,93 @@ class Recipients:
         self._endpoint._request(
             "POST", f"{_recipient_path(envelope_id, role_name)}/ask-question", json={"question": question}
         )
+
+    def request_fresh_signing_link(self, envelope_id: str, role_name: str, key: str) -> None:
+        """Ask for a new signing link via POST /v2/sign/unauth/{envelope_id}/{role_name}/{key}/fresh-link.
+
+        When a link has expired, start_signing_session fails with a 410 whose
+        error is invite_expired. This issues a new link if the recipient is
+        still eligible (not declined, envelope still active, and so on), or
+        fails with a 400. It's rate-limited to once a minute; the 429 body
+        carries retry_after in seconds, handy for a countdown on a disabled
+        button. No session is needed. Mirrors js-sdk requestFreshSigningLink,
+        whose status marker nothing reads, so this returns None.
+
+        Args:
+            envelope_id: The envelope the link was for.
+            role_name: The role requesting the link.
+            key: The access key from the link the signer followed, even if it expired.
+
+        Raises:
+            RateLimitError: A link was requested less than a minute ago.
+            VerdocsAPIError: The recipient isn't eligible for a new link.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation recipient.requestFreshSigningLink
+        @sdkGroup Recipient
+        @sdkPage Endpoints
+        """
+        self._endpoint._request(
+            "POST", f"{_SIGN_PATH}/unauth/{envelope_id}/{quote(role_name, safe='')}/{key}/fresh-link"
+        )
+
+    def start_qes_session(self, params: QesSessionStartParams | None = None) -> QesSessionStartResponse:
+        """Start a QES signing session for a 'qualified' recipient via POST /v2/sign/qes/start.
+
+        A qualified electronic signature only holds once every Verdocs field
+        is done, so this is for after every recipient has submitted. Check
+        get_qes_state first: this is rejected unless the signer's qes_state
+        is "ready" or "in_progress". eID Easy sends the signer back to
+        params.return_url (or their signing link) with qes_result set to
+        "signed", "fail", or "cancel"; read it with consume_qes_result. A
+        "signed" return still needs get_qes_state to confirm the signature.
+        Needs a signing session. Mirrors js-sdk startQesSession.
+
+        Example:
+            start = endpoint.recipients.start_qes_session(
+                QesSessionStartParams(return_url="https://example.com/sign/return")
+            )
+            # send the signer's whole window to start.signing_page_url
+
+        Args:
+            params: Where eID Easy sends the signer back to. Omit to use their signing link.
+
+        Returns:
+            The eID Easy page to send the signer to.
+
+        Raises:
+            VerdocsAPIError: The signer isn't ready for QES, or the API rejected the request.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation recipient.startQesSession
+        @sdkGroup Recipient
+        @sdkPage Endpoints
+        """
+        body = params.model_dump(mode="json", exclude_none=True) if params is not None else {}
+        response = self._endpoint._request("POST", f"{_SIGN_PATH}/qes/start", json=body)
+        return QesSessionStartResponse.model_validate(response.json())
+
+    def get_qes_state(self) -> QesStateResponse:
+        """Get where the signer stands in the envelope's QES phase via GET /v2/sign/qes/state.
+
+        Poll this after the signer submits (to see "waiting" become "ready")
+        and after they come back from eID Easy (to see "in_progress" become
+        "signed" once the signature is processed). Needs a signing session.
+        Mirrors js-sdk getQesState.
+
+        Returns:
+            The signer's QES state, None for recipients who aren't 'qualified'.
+
+        Raises:
+            VerdocsAPIError: The API returned a non-2xx status.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation recipient.getQesState
+        @sdkGroup Recipient
+        @sdkPage Endpoints
+        """
+        response = self._endpoint._request("GET", f"{_SIGN_PATH}/qes/state")
+        return QesStateResponse.model_validate(response.json())
 
 
 class AsyncRecipients:
@@ -574,18 +825,36 @@ class AsyncRecipients:
                 RecipientVerifyPasscodeParams(code="1234")
             )
 
+        ID verification sends the photos as multipart/form-data and can take
+        up to a minute while GBG checks them, so it allows at least three
+        minutes.
+        When a photo can't be used it raises a 400 that is_id_retake_required()
+        recognizes.
+
         Args:
             params: The verification step being completed: passcode, email,
-                sms, or kba.
+                sms, kba, or id.
 
         Returns:
             The updated signing session.
 
         Raises:
-            VerdocsAPIError: The verification failed.
+            VerdocsAPIError: The verification failed, or ID photos need
+                retaking (see is_id_retake_required).
             VerdocsConnectionError: The request never reached the API.
         """
-        response = await self._endpoint._request("POST", f"{_SIGN_PATH}/verify", json=_verify_body(params))
+        if isinstance(params, RecipientVerifyIdParams):
+            data, files = _id_verify_parts(params)
+            response = await _async_multipart_request(
+                self._endpoint,
+                "POST",
+                f"{_SIGN_PATH}/verify",
+                data=data,
+                files=files,
+                timeout=max(_ID_VERIFY_TIMEOUT, self._endpoint.timeout),
+            )
+        else:
+            response = await self._endpoint._request("POST", f"{_SIGN_PATH}/verify", json=_verify_body(params))
         return SignerTokenResponse.model_validate(response.json())
 
     async def delegate(self, envelope_id: str, role_name: str, params: RecipientDelegateParams) -> Recipient:
@@ -728,3 +997,90 @@ class AsyncRecipients:
         await self._endpoint._request(
             "POST", f"{_recipient_path(envelope_id, role_name)}/ask-question", json={"question": question}
         )
+
+    async def request_fresh_signing_link(self, envelope_id: str, role_name: str, key: str) -> None:
+        """Ask for a new signing link via POST /v2/sign/unauth/{envelope_id}/{role_name}/{key}/fresh-link.
+
+        When a link has expired, start_signing_session fails with a 410 whose
+        error is invite_expired. This issues a new link if the recipient is
+        still eligible (not declined, envelope still active, and so on), or
+        fails with a 400. It's rate-limited to once a minute; the 429 body
+        carries retry_after in seconds, handy for a countdown on a disabled
+        button. No session is needed. Mirrors js-sdk requestFreshSigningLink,
+        whose status marker nothing reads, so this returns None.
+
+        Args:
+            envelope_id: The envelope the link was for.
+            role_name: The role requesting the link.
+            key: The access key from the link the signer followed, even if it expired.
+
+        Raises:
+            RateLimitError: A link was requested less than a minute ago.
+            VerdocsAPIError: The recipient isn't eligible for a new link.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation recipient.requestFreshSigningLink
+        @sdkGroup Recipient
+        @sdkPage Endpoints
+        """
+        await self._endpoint._request(
+            "POST", f"{_SIGN_PATH}/unauth/{envelope_id}/{quote(role_name, safe='')}/{key}/fresh-link"
+        )
+
+    async def start_qes_session(self, params: QesSessionStartParams | None = None) -> QesSessionStartResponse:
+        """Start a QES signing session for a 'qualified' recipient via POST /v2/sign/qes/start.
+
+        A qualified electronic signature only holds once every Verdocs field
+        is done, so this is for after every recipient has submitted. Check
+        get_qes_state first: this is rejected unless the signer's qes_state
+        is "ready" or "in_progress". eID Easy sends the signer back to
+        params.return_url (or their signing link) with qes_result set to
+        "signed", "fail", or "cancel"; read it with consume_qes_result. A
+        "signed" return still needs get_qes_state to confirm the signature.
+        Needs a signing session. Mirrors js-sdk startQesSession.
+
+        Example:
+            start = await endpoint.recipients.start_qes_session(
+                QesSessionStartParams(return_url="https://example.com/sign/return")
+            )
+            # send the signer's whole window to start.signing_page_url
+
+        Args:
+            params: Where eID Easy sends the signer back to. Omit to use their signing link.
+
+        Returns:
+            The eID Easy page to send the signer to.
+
+        Raises:
+            VerdocsAPIError: The signer isn't ready for QES, or the API rejected the request.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation recipient.startQesSession
+        @sdkGroup Recipient
+        @sdkPage Endpoints
+        """
+        body = params.model_dump(mode="json", exclude_none=True) if params is not None else {}
+        response = await self._endpoint._request("POST", f"{_SIGN_PATH}/qes/start", json=body)
+        return QesSessionStartResponse.model_validate(response.json())
+
+    async def get_qes_state(self) -> QesStateResponse:
+        """Get where the signer stands in the envelope's QES phase via GET /v2/sign/qes/state.
+
+        Poll this after the signer submits (to see "waiting" become "ready")
+        and after they come back from eID Easy (to see "in_progress" become
+        "signed" once the signature is processed). Needs a signing session.
+        Mirrors js-sdk getQesState.
+
+        Returns:
+            The signer's QES state, None for recipients who aren't 'qualified'.
+
+        Raises:
+            VerdocsAPIError: The API returned a non-2xx status.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation recipient.getQesState
+        @sdkGroup Recipient
+        @sdkPage Endpoints
+        """
+        response = await self._endpoint._request("GET", f"{_SIGN_PATH}/qes/state")
+        return QesStateResponse.model_validate(response.json())

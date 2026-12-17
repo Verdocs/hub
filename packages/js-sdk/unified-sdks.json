@@ -2,66 +2,6 @@
   "$schema": "./sdk-unified.schema.json",
   "operations": [
     {
-      "operationId": "ungrouped.consumeQesResult",
-      "group": "Ungrouped",
-      "page": "Helpers",
-      "gettingStarted": false,
-      "summary": "Browser only. Read the qes_result the signer came back from eID Easy with, and remove it from the address bar so a\nreload doesn't act on it again. Returns null when there isn't one, or outside a browser. A 'signed' result still needs\ngetQesState to confirm the signature.",
-      "variants": [
-        {
-          "language": "typescript",
-          "signature": "consumeQesResult(): TQesResult | null",
-          "deprecated": false,
-          "returns": {
-            "type": "TQesResult | null"
-          }
-        }
-      ]
-    },
-    {
-      "operationId": "ungrouped.getQesReturnUrl",
-      "group": "Ungrouped",
-      "page": "Helpers",
-      "gettingStarted": false,
-      "summary": "Browser only. The return_url to pass to startQesSession: the current page, without the qes_result from an earlier\nattempt, so the signer lands back in the same session. Returns undefined outside a browser.",
-      "variants": [
-        {
-          "language": "typescript",
-          "signature": "getQesReturnUrl(): string | undefined",
-          "deprecated": false,
-          "returns": {
-            "type": "string | undefined"
-          }
-        }
-      ]
-    },
-    {
-      "operationId": "ungrouped.isQualifiedRecipient",
-      "group": "Ungrouped",
-      "page": "Helpers",
-      "gettingStarted": false,
-      "summary": "Check whether a recipient must finish by signing with their eID (a QES), once every recipient has submitted.",
-      "variants": [
-        {
-          "language": "typescript",
-          "signature": "isQualifiedRecipient(recipient: IRecipient | null | undefined): boolean",
-          "params": [
-            {
-              "name": "recipient",
-              "type": "IRecipient | null | undefined",
-              "optional": false,
-              "default": null,
-              "description": ""
-            }
-          ],
-          "deprecated": false,
-          "returns": {
-            "type": "boolean"
-          }
-        }
-      ]
-    },
-    {
       "operationId": "kba.getKbaStep",
       "group": "KBA",
       "page": "Endpoints",
@@ -3104,6 +3044,85 @@
             "language": "typescript",
             "code": "import {addBrandAppDomain} from '@verdocs/js-sdk';\n\nconst brand = await addBrandAppDomain(endpoint, organizationId, brandId, {subdomain: 'sign.acme.com'});"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<Brand> AddAppDomainAsync(string organizationId, string brandId, AddBrandAppDomainRequest request, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The organization's unique ID."
+            },
+            {
+              "name": "brandId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The brand's unique ID."
+            },
+            {
+              "name": "request",
+              "type": "AddBrandAppDomainRequest",
+              "optional": false,
+              "default": null,
+              "description": "The subdomain to serve Verdocs from."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<Brand>",
+            "description": "The updated brand with its app domain configuration."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var brand = await endpoint.Brands.AddAppDomainAsync(organizationId, brandId,\n    new AddBrandAppDomainRequest { Subdomain = \"sign.acme.com\" });"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "add_app_domain(organization_id: str, brand_id: str, params: BrandAppDomainAddParams) -> Brand",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "ID of the organization. Must be the caller's own."
+            },
+            {
+              "name": "brand_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "ID of the brand."
+            },
+            {
+              "name": "params",
+              "type": "BrandAppDomainAddParams",
+              "optional": false,
+              "default": null,
+              "description": "The subdomain to serve signing links from."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Brand",
+            "description": "The updated brand with its app domain configuration."
+          },
+          "example": {
+            "language": "python",
+            "code": "brand = endpoint.brands.add_app_domain(\n    organization_id, brand_id, BrandAppDomainAddParams(subdomain=\"sign.acme.com\")\n)"
+          }
         }
       ]
     },
@@ -3660,6 +3679,67 @@
           "returns": {
             "type": "Promise<IBrand>"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<Brand> RemoveAppDomainAsync(string organizationId, string brandId, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The organization's unique ID."
+            },
+            {
+              "name": "brandId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The brand's unique ID."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<Brand>",
+            "description": "The updated brand with the app domain removed."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var brand = await endpoint.Brands.RemoveAppDomainAsync(organizationId, brandId);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "remove_app_domain(organization_id: str, brand_id: str) -> Brand",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "ID of the organization. Must be the caller's own."
+            },
+            {
+              "name": "brand_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "ID of the brand."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Brand",
+            "description": "The updated brand with the app domain removed."
+          }
         }
       ]
     },
@@ -4212,6 +4292,67 @@
           "deprecated": false,
           "returns": {
             "type": "Promise<IBrand>"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<Brand> VerifyAppDomainAsync(string organizationId, string brandId, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The organization's unique ID."
+            },
+            {
+              "name": "brandId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The brand's unique ID."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<Brand>",
+            "description": "The updated brand with its current verification status."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var brand = await endpoint.Brands.VerifyAppDomainAsync(organizationId, brandId);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "verify_app_domain(organization_id: str, brand_id: str) -> Brand",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "ID of the organization. Must be the caller's own."
+            },
+            {
+              "name": "brand_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "ID of the brand."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Brand",
+            "description": "The brand with its current verification status."
           }
         }
       ]
@@ -4991,6 +5132,85 @@
           "returns": {
             "type": "Promise<IDataCatalog>"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<DataCatalog> ApplyUpdateAsync(string organizationId, string catalogId, IReadOnlyDictionary<string, string>? resolutions = null, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The organization's unique ID."
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The imported catalog."
+            },
+            {
+              "name": "resolutions",
+              "type": "IReadOnlyDictionary<string, string>?",
+              "optional": true,
+              "default": "null",
+              "description": "By key, \"source\" or \"local\". Null sends an empty set."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<DataCatalog>",
+            "description": "The updated catalog and its entries."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var catalog = await endpoint.DataCatalogs.ApplyUpdateAsync(organizationId, catalogId,\n    new Dictionary<string, string> { [\"applicant.full_name\"] = \"local\" });"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "apply_update(organization_id: str, catalog_id: str, resolutions: dict[str, DataCatalogResolution] | None = None) -> DataCatalog",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The organization that owns the catalog."
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The imported catalog to update."
+            },
+            {
+              "name": "resolutions",
+              "type": "dict[str, DataCatalogResolution] | None",
+              "optional": true,
+              "default": "None",
+              "description": "By key, \"source\" or \"local\". Omit when nothing conflicts."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "DataCatalog",
+            "description": "The updated catalog and its entries."
+          },
+          "example": {
+            "language": "python",
+            "code": "catalog = endpoint.data_catalogs.apply_update(\n    organization_id, catalog_id, {\"applicant.full_name\": \"local\"}\n)"
+          }
         }
       ]
     },
@@ -5035,6 +5255,71 @@
             "language": "typescript",
             "code": "import {createDataCatalog} from '@verdocs/js-sdk';\n\nconst catalog = await createDataCatalog(VerdocsEndpoint.getDefault(), organizationId, {\n  name: 'Applicants',\n  import: {format: 'json_sample', content: {applicant: {full_name: 'Jordan Rivera'}}},\n});"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<DataCatalog> CreateAsync(string organizationId, CreateDataCatalogRequest request, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The organization's unique ID."
+            },
+            {
+              "name": "request",
+              "type": "CreateDataCatalogRequest",
+              "optional": false,
+              "default": null,
+              "description": "The catalog's name and where its entries come from."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<DataCatalog>",
+            "description": "The new catalog."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var catalog = await endpoint.DataCatalogs.CreateAsync(organizationId, new CreateDataCatalogRequest\n{\n    Name = \"Applicants\",\n    Import = new DataCatalogImport\n    {\n        Format = \"json_sample\",\n        Content = new { applicant = new { full_name = \"Jordan Rivera\" } },\n    },\n});"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "create(organization_id: str, params: DataCatalogCreateParams) -> DataCatalog",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The organization to create the catalog in."
+            },
+            {
+              "name": "params",
+              "type": "DataCatalogCreateParams",
+              "optional": false,
+              "default": null,
+              "description": "The name and at most one of import_, entries, or from_catalog_id."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "DataCatalog",
+            "description": "The new catalog."
+          },
+          "example": {
+            "language": "python",
+            "code": "catalog = endpoint.data_catalogs.create(\n    organization_id,\n    DataCatalogCreateParams(\n        name=\"Applicants\",\n        import_=DataCatalogImport(\n            format=\"json_sample\", content={\"applicant\": {\"full_name\": \"Jordan Rivera\"}}\n        ),\n    ),\n)"
+          }
         }
       ]
     },
@@ -5074,6 +5359,66 @@
           "deprecated": false,
           "returns": {
             "type": "Promise<object>"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task DeleteAsync(string organizationId, string catalogId, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The organization's unique ID."
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The catalog to delete."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task",
+            "description": "A task that completes when the catalog is deleted."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "await endpoint.DataCatalogs.DeleteAsync(organizationId, catalogId);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "delete(organization_id: str, catalog_id: str) -> None",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The organization that owns the catalog."
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The catalog to delete."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "None"
           }
         }
       ]
@@ -5122,6 +5467,80 @@
           "returns": {
             "type": "Promise<object>"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task DeleteEntryAsync(string organizationId, string catalogId, string key, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The organization's unique ID."
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The catalog the entry belongs to."
+            },
+            {
+              "name": "key",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The entry's key."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task",
+            "description": "A task that completes when the entry is removed."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "await endpoint.DataCatalogs.DeleteEntryAsync(organizationId, catalogId, \"applicant.full_name\");"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "delete_entry(organization_id: str, catalog_id: str, key: str) -> None",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The organization that owns the catalog."
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The catalog the entry is in."
+            },
+            {
+              "name": "key",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The entry's data key."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "None"
+          }
         }
       ]
     },
@@ -5161,6 +5580,67 @@
           "deprecated": false,
           "returns": {
             "type": "Promise<IDataCatalog>"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<DataCatalog> GetAsync(string organizationId, string catalogId, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The organization's unique ID."
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The catalog to get."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<DataCatalog>",
+            "description": "The catalog with its entries and newest marketplace submission."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var catalog = await endpoint.DataCatalogs.GetAsync(organizationId, catalogId);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "get(organization_id: str, catalog_id: str) -> DataCatalog",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The organization that owns the catalog."
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The catalog to get."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "DataCatalog",
+            "description": "The catalog, its entries, and its newest marketplace submission."
           }
         }
       ]
@@ -5202,6 +5682,67 @@
           "returns": {
             "type": "Promise<IDataCatalogListingPreview>"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<DataCatalogListingPreview> GetListingAsync(string organizationId, string catalogId, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The organization's unique ID."
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The marketplace catalog's ID."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<DataCatalogListingPreview>",
+            "description": "The catalog and its keys."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var preview = await endpoint.DataCatalogs.GetListingAsync(organizationId, marketplaceCatalogId);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "get_listing(organization_id: str, catalog_id: str) -> DataCatalogListingPreview",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The organization that would import."
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The marketplace catalog's ID."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "DataCatalogListingPreview",
+            "description": "The catalog and its keys."
+          }
         }
       ]
     },
@@ -5242,6 +5783,67 @@
           "returns": {
             "type": "Promise<IDataCatalogListing[]>"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<IReadOnlyList<DataCatalogListing>> ListMarketplaceAsync(string organizationId, string? q = null, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The organization's unique ID."
+            },
+            {
+              "name": "q",
+              "type": "string?",
+              "optional": true,
+              "default": "null",
+              "description": "Text to search catalog names, descriptions, publishers, and keys for, or null for every catalog."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<IReadOnlyList<DataCatalogListing>>",
+            "description": "The catalogs available to import."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var listings = await endpoint.DataCatalogs.ListMarketplaceAsync(organizationId, \"mortgage\");"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "list_marketplace(organization_id: str, q: str | None = None) -> list[DataCatalogListing]",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The organization that would import."
+            },
+            {
+              "name": "q",
+              "type": "str | None",
+              "optional": true,
+              "default": "None",
+              "description": "Text to search catalog names, descriptions, publishers, and keys for."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "list[DataCatalogListing]",
+            "description": "The catalogs available to import."
+          }
         }
       ]
     },
@@ -5278,6 +5880,57 @@
           "example": {
             "language": "typescript",
             "code": "import {getDataCatalogs} from '@verdocs/js-sdk';\n\nconst catalogs = await getDataCatalogs(VerdocsEndpoint.getDefault(), organizationId);"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<IReadOnlyList<DataCatalog>> ListAsync(string organizationId, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The organization's unique ID."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<IReadOnlyList<DataCatalog>>",
+            "description": "The organization's catalogs, without their entries."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var catalogs = await endpoint.DataCatalogs.ListAsync(organizationId);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "list(organization_id: str) -> list[DataCatalog]",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The organization whose catalogs to list."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "list[DataCatalog]",
+            "description": "The organization's catalogs, without their entries."
+          },
+          "example": {
+            "language": "python",
+            "code": "catalogs = endpoint.data_catalogs.list(organization_id)"
           }
         }
       ]
@@ -5319,6 +5972,67 @@
           "returns": {
             "type": "Promise<IDataCatalogUpdate>"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<DataCatalogUpdate> GetUpdateAsync(string organizationId, string catalogId, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The organization's unique ID."
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The imported catalog."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<DataCatalogUpdate>",
+            "description": "The changes, empty when there's nothing to apply."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var update = await endpoint.DataCatalogs.GetUpdateAsync(organizationId, catalogId);\nvar conflicts = update.Changes.Where(change => change.Kind == \"conflict\");"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "get_update(organization_id: str, catalog_id: str) -> DataCatalogUpdate",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The organization that owns the catalog."
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The imported catalog to check."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "DataCatalogUpdate",
+            "description": "The changes, empty when there's nothing to apply."
+          }
         }
       ]
     },
@@ -5358,6 +6072,67 @@
           "deprecated": false,
           "returns": {
             "type": "Promise<IDataCatalogVersion[]>"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<IReadOnlyList<DataCatalogVersion>> ListVersionsAsync(string organizationId, string catalogId, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The organization's unique ID."
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The catalog whose versions to list."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<IReadOnlyList<DataCatalogVersion>>",
+            "description": "The versions, newest first."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var versions = await endpoint.DataCatalogs.ListVersionsAsync(organizationId, catalogId);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "list_versions(organization_id: str, catalog_id: str) -> list[DataCatalogVersion]",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The organization that owns the catalog."
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The catalog whose versions to list."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "list[DataCatalogVersion]",
+            "description": "The versions, newest first."
           }
         }
       ]
@@ -5406,6 +6181,81 @@
           "returns": {
             "type": "Promise<IDataCatalogVersion>"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<DataCatalogVersion> ReleaseVersionAsync(string organizationId, string catalogId, string? notes = null, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The organization's unique ID."
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The catalog to release."
+            },
+            {
+              "name": "notes",
+              "type": "string?",
+              "optional": true,
+              "default": "null",
+              "description": "What changed in this version, or null."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<DataCatalogVersion>",
+            "description": "The released version."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var version = await endpoint.DataCatalogs.ReleaseVersionAsync(organizationId, catalogId, \"Adds co-applicant keys.\");"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "release_version(organization_id: str, catalog_id: str, notes: str | None = None) -> DataCatalogVersion",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The organization that owns the catalog."
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The catalog to release."
+            },
+            {
+              "name": "notes",
+              "type": "str | None",
+              "optional": true,
+              "default": "None",
+              "description": "What changed in this version."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "DataCatalogVersion",
+            "description": "The released version."
+          }
         }
       ]
     },
@@ -5452,6 +6302,85 @@
           "deprecated": false,
           "returns": {
             "type": "Promise<IDataCatalogEntry[]>"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<IReadOnlyList<DataCatalogEntry>> SaveEntriesAsync(string organizationId, string catalogId, IReadOnlyList<SaveDataCatalogEntry> entries, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The organization's unique ID."
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The catalog to add to."
+            },
+            {
+              "name": "entries",
+              "type": "IReadOnlyList<SaveDataCatalogEntry>",
+              "optional": false,
+              "default": null,
+              "description": "Up to 500 entries. Each key may appear only once."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<IReadOnlyList<DataCatalogEntry>>",
+            "description": "The saved entries."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var saved = await endpoint.DataCatalogs.SaveEntriesAsync(organizationId, catalogId,\n[\n    new SaveDataCatalogEntry { Key = \"applicant.full_name\", Label = \"Applicant name\" },\n]);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "save_entries(organization_id: str, catalog_id: str, entries: list[DataCatalogEntrySaveParams]) -> list[DataCatalogEntry]",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The organization that owns the catalog."
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The catalog to save into."
+            },
+            {
+              "name": "entries",
+              "type": "list[DataCatalogEntrySaveParams]",
+              "optional": false,
+              "default": null,
+              "description": "Up to 500 entries. Each key may appear only once."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "list[DataCatalogEntry]",
+            "description": "The saved entries."
+          },
+          "example": {
+            "language": "python",
+            "code": "saved = endpoint.data_catalogs.save_entries(\n    organization_id,\n    catalog_id,\n    [DataCatalogEntrySaveParams(key=\"applicant.full_name\", label=\"Applicant name\")],\n)"
           }
         }
       ]
@@ -5500,6 +6429,81 @@
           "returns": {
             "type": "Promise<IDataCatalogSubmission>"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<DataCatalogSubmission> SubmitAsync(string organizationId, string catalogId, string? notes = null, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The organization's unique ID."
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The catalog to submit."
+            },
+            {
+              "name": "notes",
+              "type": "string?",
+              "optional": true,
+              "default": "null",
+              "description": "What reviewers should know about this catalog, or null."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<DataCatalogSubmission>",
+            "description": "The submission, in review."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var submission = await endpoint.DataCatalogs.SubmitAsync(organizationId, catalogId);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "submit(organization_id: str, catalog_id: str, notes: str | None = None) -> DataCatalogSubmission",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The organization that owns the catalog."
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The catalog to submit."
+            },
+            {
+              "name": "notes",
+              "type": "str | None",
+              "optional": true,
+              "default": "None",
+              "description": "What reviewers should know about this catalog."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "DataCatalogSubmission",
+            "description": "The submission, in review."
+          }
         }
       ]
     },
@@ -5546,6 +6550,81 @@
           "deprecated": false,
           "returns": {
             "type": "Promise<IDataCatalog>"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<DataCatalog> UpdateAsync(string organizationId, string catalogId, UpdateDataCatalogRequest request, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The organization's unique ID."
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The catalog to change."
+            },
+            {
+              "name": "request",
+              "type": "UpdateDataCatalogRequest",
+              "optional": false,
+              "default": null,
+              "description": "The changes."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<DataCatalog>",
+            "description": "The updated catalog."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var catalog = await endpoint.DataCatalogs.UpdateAsync(organizationId, catalogId, new UpdateDataCatalogRequest { Sharing = \"shared\" });"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "update(organization_id: str, catalog_id: str, params: DataCatalogUpdateParams) -> DataCatalog",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The organization that owns the catalog."
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The catalog to change."
+            },
+            {
+              "name": "params",
+              "type": "DataCatalogUpdateParams",
+              "optional": false,
+              "default": null,
+              "description": "The changes; unset fields are left alone."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "DataCatalog",
+            "description": "The updated catalog."
           }
         }
       ]
@@ -5601,6 +6680,95 @@
           "returns": {
             "type": "Promise<IDataCatalogEntry>"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<DataCatalogEntry> UpdateEntryAsync(string organizationId, string catalogId, string key, UpdateDataCatalogEntryRequest request, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The organization's unique ID."
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The catalog the entry belongs to."
+            },
+            {
+              "name": "key",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The entry's key."
+            },
+            {
+              "name": "request",
+              "type": "UpdateDataCatalogEntryRequest",
+              "optional": false,
+              "default": null,
+              "description": "The changes."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<DataCatalogEntry>",
+            "description": "The updated entry."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var entry = await endpoint.DataCatalogs.UpdateEntryAsync(organizationId, catalogId, \"applicant.full_name\",\n    new UpdateDataCatalogEntryRequest { Status = \"active\" });"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "update_entry(organization_id: str, catalog_id: str, key: str, params: DataCatalogEntryUpdateParams) -> DataCatalogEntry",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The organization that owns the catalog."
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The catalog the entry is in."
+            },
+            {
+              "name": "key",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The entry's data key, such as \"applicant.full_name\"."
+            },
+            {
+              "name": "params",
+              "type": "DataCatalogEntryUpdateParams",
+              "optional": false,
+              "default": null,
+              "description": "The changes; unset fields are left alone."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "DataCatalogEntry",
+            "description": "The updated entry."
+          }
         }
       ]
     },
@@ -5640,6 +6808,67 @@
           "deprecated": false,
           "returns": {
             "type": "Promise<IDataCatalogSubmission>"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<DataCatalogSubmission> WithdrawSubmissionAsync(string organizationId, string catalogId, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "organizationId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The organization's unique ID."
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The catalog whose submission to withdraw."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<DataCatalogSubmission>",
+            "description": "The withdrawn submission."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var submission = await endpoint.DataCatalogs.WithdrawSubmissionAsync(organizationId, catalogId);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "withdraw_submission(organization_id: str, catalog_id: str) -> DataCatalogSubmission",
+          "params": [
+            {
+              "name": "organization_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The organization that owns the catalog."
+            },
+            {
+              "name": "catalog_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The catalog whose submission to withdraw."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "DataCatalogSubmission",
+            "description": "The withdrawn submission."
           }
         }
       ]
@@ -5684,6 +6913,71 @@
           "example": {
             "language": "typescript",
             "code": "import {arrangeTemplateRoles} from '@verdocs/js-sdk';\n\nconst roles = await arrangeTemplateRoles(VerdocsEndpoint.getDefault(), template_id, [\n  {name: 'Seller', sequence: 1},\n  {name: 'Buyer', sequence: 2},\n]);"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<IReadOnlyList<Role>> ArrangeAsync(string templateId, IReadOnlyList<RolePosition> roles, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "templateId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The template the roles belong to."
+            },
+            {
+              "name": "roles",
+              "type": "IReadOnlyList<RolePosition>",
+              "optional": false,
+              "default": null,
+              "description": "The roles to move, each with its new step and optionally its place within the step."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<IReadOnlyList<Role>>",
+            "description": "All of the template's roles, in workflow order."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var roles = await endpoint.TemplateRoles.ArrangeAsync(templateId,\n[\n    new RolePosition { Name = \"Seller\", Sequence = 1 },\n    new RolePosition { Name = \"Buyer\", Sequence = 2 },\n]);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "arrange(template_id: str, roles: list[RolePosition]) -> list[Role]",
+          "params": [
+            {
+              "name": "template_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The template whose roles to move."
+            },
+            {
+              "name": "roles",
+              "type": "list[RolePosition]",
+              "optional": false,
+              "default": null,
+              "description": "The roles to move, each with its new step (sequence) and\noptionally its place within the step (order)."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "list[Role]",
+            "description": "All of the template's roles, in workflow order."
+          },
+          "example": {
+            "language": "python",
+            "code": "roles = endpoint.template_roles.arrange(\n    template_id, [RolePosition(name=\"Seller\", sequence=1), RolePosition(name=\"Buyer\", sequence=2)]\n)"
           }
         }
       ]
@@ -5935,6 +7229,64 @@
             "language": "typescript",
             "code": "import {renumberRoles} from '@verdocs/js-sdk';\n\nrenumberRoles([{name: 'Buyer', sequence: 1, order: 1}, {name: 'Seller', sequence: 3, order: 1}]);\n// Seller is now at sequence 2"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "IReadOnlyList<Role> Renumber(IReadOnlyList<Role> roles, IReadOnlyList<string>? first = null)",
+          "params": [
+            {
+              "name": "roles",
+              "type": "IReadOnlyList<Role>",
+              "optional": false,
+              "default": null,
+              "description": "The roles to renumber. The list is not changed."
+            },
+            {
+              "name": "first",
+              "type": "IReadOnlyList<string>?",
+              "optional": true,
+              "default": "null",
+              "description": "Role names that win ties, in priority order, or null for none."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "IReadOnlyList<Role>",
+            "description": "Copies of the roles in workflow order with their new sequence and order."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var renumbered = TemplateRoles.Renumber([buyer with { Sequence = 1, Order = 1 }, seller with { Sequence = 3, Order = 1 }]);\n// Seller is now at sequence 2."
+          }
+        },
+        {
+          "language": "python",
+          "signature": "renumber_roles(roles: Sequence[_RoleT], first: Sequence[str] = ()) -> list[_RoleT]",
+          "params": [
+            {
+              "name": "roles",
+              "type": "Sequence[_RoleT]",
+              "optional": false,
+              "default": null,
+              "description": "Roles (or any models with name, sequence, and order) to renumber."
+            },
+            {
+              "name": "first",
+              "type": "Sequence[str]",
+              "optional": true,
+              "default": "()",
+              "description": "Role names that win ties, in priority order."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "list[_RoleT]",
+            "description": "Copies of the roles in workflow order with sequence and order renumbered."
+          },
+          "example": {
+            "language": "python",
+            "code": "# Seller was just dropped onto step 1, which Buyer already holds\nroles = renumber_roles(template.roles or [], first=[\"Seller\"])"
+          }
         }
       ]
     },
@@ -6181,6 +7533,74 @@
           "deprecated": false,
           "returns": {
             "type": "None"
+          }
+        }
+      ]
+    },
+    {
+      "operationId": "recipient.consumeQesResult",
+      "group": "Recipient",
+      "page": "Helpers",
+      "gettingStarted": false,
+      "summary": "Browser only. Read the qes_result the signer came back from eID Easy with, and remove it from the address bar so a\nreload doesn't act on it again. Returns null when there isn't one, or outside a browser. A 'signed' result still needs\ngetQesState to confirm the signature.",
+      "variants": [
+        {
+          "language": "typescript",
+          "signature": "consumeQesResult(): TQesResult | null",
+          "deprecated": false,
+          "returns": {
+            "type": "TQesResult | null"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "string? ConsumeQesResult(Uri url, out Uri cleanUrl)",
+          "params": [
+            {
+              "name": "url",
+              "type": "Uri",
+              "optional": false,
+              "default": null,
+              "description": "The absolute URL the signer arrived at."
+            },
+            {
+              "name": "cleanUrl",
+              "type": "out Uri",
+              "optional": false,
+              "default": null,
+              "description": "The URL without qes_result, or the URL unchanged when it had none."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "string?",
+            "description": "The result (see QesResult), or null when there isn't one or it isn't a value we know."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var result = Recipients.ConsumeQesResult(requestUrl, out var cleanUrl);\nif (result == QesResult.Signed)\n{\n    var state = await signingEndpoint.Recipients.GetQesStateAsync();\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "consume_qes_result(url: str) -> tuple[QesResult | None, str]",
+          "params": [
+            {
+              "name": "url",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The URL the signer landed on, as an absolute URL."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "tuple[QesResult | None, str]",
+            "description": "The result (\"signed\", \"fail\", or \"cancel\"), or None when there isn't"
+          },
+          "example": {
+            "language": "python",
+            "code": "result, clean_url = consume_qes_result(request.url)\nif result == \"signed\":\n    state = endpoint.recipients.get_qes_state()"
           }
         }
       ]
@@ -6775,6 +8195,67 @@
       ]
     },
     {
+      "operationId": "recipient.getQesReturnUrl",
+      "group": "Recipient",
+      "page": "Helpers",
+      "gettingStarted": false,
+      "summary": "Browser only. The return_url to pass to startQesSession: the current page, without the qes_result from an earlier\nattempt, so the signer lands back in the same session. Returns undefined outside a browser.",
+      "variants": [
+        {
+          "language": "typescript",
+          "signature": "getQesReturnUrl(): string | undefined",
+          "deprecated": false,
+          "returns": {
+            "type": "string | undefined"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "Uri GetQesReturnUrl(Uri pageUrl)",
+          "params": [
+            {
+              "name": "pageUrl",
+              "type": "Uri",
+              "optional": false,
+              "default": null,
+              "description": "The absolute URL of the signing page."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Uri",
+            "description": "The same URL with every qes_result query parameter removed."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var returnUrl = Recipients.GetQesReturnUrl(new Uri(\"https://example.com/sign?id=1&qes_result=fail\"));\n// https://example.com/sign?id=1"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "get_qes_return_url(current_url: str) -> str",
+          "params": [
+            {
+              "name": "current_url",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The page the signer is on, as an absolute URL."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "str",
+            "description": "The same URL with qes_result removed from its query string."
+          },
+          "example": {
+            "language": "python",
+            "code": "return_url = get_qes_return_url(request.url)\nstart = endpoint.recipients.start_qes_session(QesSessionStartParams(return_url=return_url))"
+          }
+        }
+      ]
+    },
+    {
       "operationId": "recipient.getQesState",
       "group": "Recipient",
       "page": "Endpoints",
@@ -6796,6 +8277,114 @@
           "deprecated": false,
           "returns": {
             "type": "Promise<IQesStateResponse>"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<QesStateResponse> GetQesStateAsync(CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<QesStateResponse>",
+            "description": "The signer's QES state, which is null for recipients who aren't qualified."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var state = await signingEndpoint.Recipients.GetQesStateAsync();\nif (state.QesState == QesState.Ready)\n{\n    // Offer the eID signing step.\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "get_qes_state() -> QesStateResponse",
+          "deprecated": false,
+          "returns": {
+            "type": "QesStateResponse",
+            "description": "The signer's QES state, None for recipients who aren't 'qualified'."
+          }
+        }
+      ]
+    },
+    {
+      "operationId": "recipient.isIdRetakeRequired",
+      "group": "Recipient",
+      "page": "Helpers",
+      "gettingStarted": false,
+      "summary": "Type guard for an ID verification attempt whose photos need retaking. The body lists each photo to retake and why, so\nthe signer can be shown exactly what to fix.",
+      "variants": [
+        {
+          "language": "typescript",
+          "signature": "isIdRetakeRequired(e: unknown): boolean",
+          "params": [
+            {
+              "name": "e",
+              "type": "unknown",
+              "optional": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "boolean"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "bool IsIdRetakeRequired(Exception? exception, out IdRetakeResponse? retake)",
+          "params": [
+            {
+              "name": "exception",
+              "type": "Exception?",
+              "optional": false,
+              "default": null,
+              "description": "The exception a verification call threw. Anything other than a VerdocsApiException returns false."
+            },
+            {
+              "name": "retake",
+              "type": "out IdRetakeResponse?",
+              "optional": false,
+              "default": null,
+              "description": "The parsed retake body when this returns true; otherwise null."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the photos need retaking."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "catch (VerdocsApiException e) when (Recipients.IsIdRetakeRequired(e, out var retake))\n{\n    foreach (var image in retake.Images)\n    {\n        Console.WriteLine($\"{image.Image}: {string.Join(\", \", image.Errors)}\");\n    }\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "is_id_retake_required(error: object) -> TypeGuard[VerdocsAPIError]",
+          "params": [
+            {
+              "name": "error",
+              "type": "object",
+              "optional": false,
+              "default": null,
+              "description": "Any object, usually a caught exception."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "TypeGuard[VerdocsAPIError]",
+            "description": "True if error is a 400 with code \"id_retake\" and an images list,"
+          },
+          "example": {
+            "language": "python",
+            "code": "from verdocs import IdRetakeResponse, RecipientVerifyIdParams, VerdocsError, is_id_retake_required\n\ntry:\n    endpoint.recipients.verify_signer(\n        RecipientVerifyIdParams(\n            country_code=\"USA\",\n            document_type=\"driverLicense\",\n            front_image=\"front.jpg\",\n            back_image=\"back.jpg\",\n            face_image=\"selfie.jpg\",\n        )\n    )\nexcept VerdocsError as error:\n    if is_id_retake_required(error):\n        retake = IdRetakeResponse.model_validate(error.body)\n        # e.g. [IdImageErrors(image=\"face_image\", errors=[\"Poor Quality Selfie\"])]\n        show_retake_prompts(retake.images)"
           }
         }
       ]
@@ -6945,6 +8534,80 @@
           "returns": {
             "type": "Promise<object>"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task RequestFreshSigningLinkAsync(string envelopeId, string roleName, string key, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "envelopeId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The envelope to operate on."
+            },
+            {
+              "name": "roleName",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The role requesting the link."
+            },
+            {
+              "name": "key",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The access key from the link the signer followed. It may be expired."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task",
+            "description": "A task that completes when the new link is on its way."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "await endpoint.Recipients.RequestFreshSigningLinkAsync(envelopeId, roleName, key);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "request_fresh_signing_link(envelope_id: str, role_name: str, key: str) -> None",
+          "params": [
+            {
+              "name": "envelope_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The envelope the link was for."
+            },
+            {
+              "name": "role_name",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The role requesting the link."
+            },
+            {
+              "name": "key",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The access key from the link the signer followed, even if it expired."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "None"
+          }
         }
       ]
     },
@@ -7078,6 +8741,57 @@
           "deprecated": false,
           "returns": {
             "type": "Promise<IStartQesSessionResponse>"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<StartQesSessionResponse> StartQesSessionAsync(StartQesSessionRequest? request = null, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "request",
+              "type": "StartQesSessionRequest?",
+              "optional": true,
+              "default": "null",
+              "description": "Where to send the signer back to, or null for their signing link."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<StartQesSessionResponse>",
+            "description": "The eID Easy page to send the signer to."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var session = await signingEndpoint.Recipients.StartQesSessionAsync(new StartQesSessionRequest\n{\n    ReturnUrl = Recipients.GetQesReturnUrl(new Uri(currentPageUrl)).ToString(),\n});\n// Send the signer's whole window to session.SigningPageUrl."
+          }
+        },
+        {
+          "language": "python",
+          "signature": "start_qes_session(params: QesSessionStartParams | None = None) -> QesSessionStartResponse",
+          "params": [
+            {
+              "name": "params",
+              "type": "QesSessionStartParams | None",
+              "optional": true,
+              "default": "None",
+              "description": "Where eID Easy sends the signer back to. Omit to use their signing link."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "QesSessionStartResponse",
+            "description": "The eID Easy page to send the signer to."
+          },
+          "example": {
+            "language": "python",
+            "code": "start = endpoint.recipients.start_qes_session(\n    QesSessionStartParams(return_url=\"https://example.com/sign/return\")\n)\n# send the signer's whole window to start.signing_page_url"
           }
         }
       ]
@@ -7335,7 +9049,7 @@
       "group": "Recipient",
       "page": "Endpoints",
       "gettingStarted": false,
-      "summary": "Verify a recipient within a signing session. All signing sessions use an invite code at a minimum,\nbut many scenarios require more robust verification of recipients, so one or more verification\nmethods may be attached to each recipient. If an authentication method is enabled, the\nsigner must first accept the e-signature disclosures, then complete each verification step\nbefore attempting to view/display documents, complete any fields, or submit the envelope.\nThis endpoint should be called to complete each step. If the call fails an error will be\nthrown.",
+      "summary": "Verify a recipient within a signing session. All signing sessions use an invite code at a minimum,\nbut many scenarios require more robust verification of recipients, so one or more verification\nmethods may be attached to each recipient. If an authentication method is enabled, the\nsigner must first accept the e-signature disclosures, then complete each verification step\nbefore attempting to view/display documents, complete any fields, or submit the envelope.\nThis endpoint should be called to complete each step. If the call fails an error will be\nthrown.\n\nID verification sends the photos as a multipart upload and can take up to a minute while GBG checks them, so this call\nallows up to three minutes for it. When a photo can't be used, the call fails with a 400 that `isIdRetakeRequired()`\nrecognizes, listing which photos to retake and why.",
       "variants": [
         {
           "language": "typescript",
@@ -7359,6 +9073,10 @@
           "deprecated": false,
           "returns": {
             "type": "Promise<ISignerTokenResponse>"
+          },
+          "example": {
+            "language": "typescript",
+            "code": "import {verifySigner, isIdRetakeRequired, VerdocsEndpoint} from '@verdocs/js-sdk';\n\ntry {\n  await verifySigner(VerdocsEndpoint.getDefault(), {\n    auth_method: 'id',\n    country_code: 'USA',\n    document_type: 'driverLicense',\n    front_image: frontFile,\n    back_image: backFile,\n    face_image: selfieFile,\n  });\n} catch (e) {\n  if (isIdRetakeRequired(e)) {\n    // e.g. [{image: 'face_image', errors: ['Poor Quality Selfie']}]\n    showRetakePrompts(e.response.data.images);\n  }\n}"
           }
         },
         {
@@ -7399,7 +9117,7 @@
               "type": "RecipientVerifyParams",
               "optional": false,
               "default": null,
-              "description": "The verification step being completed: passcode, email,\nsms, or kba."
+              "description": "The verification step being completed: passcode, email,\nsms, kba, or id."
             }
           ],
           "deprecated": false,
@@ -8662,6 +10380,57 @@
             "language": "typescript",
             "code": "import {updateMyPreferences} from '@verdocs/js-sdk';\n\nawait updateMyPreferences(VerdocsEndpoint.getDefault(), {template_builder: 'builder'});"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<UserPreferences> UpdateMyPreferencesAsync(UpdateUserPreferencesRequest request, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "request",
+              "type": "UpdateUserPreferencesRequest",
+              "optional": false,
+              "default": null,
+              "description": "The preferences to save or remove."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<UserPreferences>",
+            "description": "The caller's preferences after the update."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var preferences = await endpoint.Users.UpdateMyPreferencesAsync(new UpdateUserPreferencesRequest { TemplateBuilder = \"builder\" });"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "update_preferences(params: UserPreferencesUpdateParams) -> UserPreferences",
+          "params": [
+            {
+              "name": "params",
+              "type": "UserPreferencesUpdateParams",
+              "optional": false,
+              "default": null,
+              "description": "The preferences to change; your own keys go in as extra keyword arguments."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "UserPreferences",
+            "description": "The caller's preferences after the update."
+          },
+          "example": {
+            "language": "python",
+            "code": "params = UserPreferencesUpdateParams(template_builder=\"builder\")\npreferences = endpoint.users.update_preferences(params)"
+          }
         }
       ]
     },
@@ -8782,6 +10551,46 @@
           "deprecated": false,
           "returns": {
             "type": "Promise<unknown>"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "string BytesToBase64(byte[] data)",
+          "params": [
+            {
+              "name": "data",
+              "type": "byte[]",
+              "optional": false,
+              "default": null,
+              "description": "The bytes to encode."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "string",
+            "description": "The base64-encoded string."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var base64 = FieldUtils.BytesToBase64(pdfBytes);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "bytes_to_base64(data: bytes) -> str",
+          "params": [
+            {
+              "name": "data",
+              "type": "bytes",
+              "optional": false,
+              "default": null,
+              "description": "The bytes to encode."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "str",
+            "description": "The base64-encoded string."
           }
         }
       ]
@@ -9029,6 +10838,59 @@
           "returns": {
             "type": "number"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "double GetRLeft(double x, double ratio)",
+          "params": [
+            {
+              "name": "x",
+              "type": "double",
+              "optional": false,
+              "default": null,
+              "description": "The field's PDF x position."
+            },
+            {
+              "name": "ratio",
+              "type": "double",
+              "optional": false,
+              "default": null,
+              "description": "Pixels per document unit on the x axis."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "double",
+            "description": "The left offset in pixels."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var left = FieldUtils.GetRLeft(72, 1.5);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "get_r_left(x: float, ratio: float) -> float",
+          "params": [
+            {
+              "name": "x",
+              "type": "float",
+              "optional": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "ratio",
+              "type": "float",
+              "optional": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "float"
+          }
         }
       ]
     },
@@ -9076,6 +10938,88 @@
           "returns": {
             "type": "number"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "double GetRTop(double y, double fieldHeight, double iTextHeight, double yRatio)",
+          "params": [
+            {
+              "name": "y",
+              "type": "double",
+              "optional": false,
+              "default": null,
+              "description": "The field's PDF y position (bottom edge)."
+            },
+            {
+              "name": "fieldHeight",
+              "type": "double",
+              "optional": false,
+              "default": null,
+              "description": "The field's height in document units."
+            },
+            {
+              "name": "iTextHeight",
+              "type": "double",
+              "optional": false,
+              "default": null,
+              "description": "The rendered page height in pixels."
+            },
+            {
+              "name": "yRatio",
+              "type": "double",
+              "optional": false,
+              "default": null,
+              "description": "Pixels per document unit on the y axis."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "double",
+            "description": "The top offset in pixels."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var top = FieldUtils.GetRTop(120, 24, 792, 1.5);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "get_r_top(y: float, field_height: float, i_text_height: float, y_ratio: float) -> float",
+          "params": [
+            {
+              "name": "y",
+              "type": "float",
+              "optional": false,
+              "default": null,
+              "description": "The field's PDF y position (bottom edge)."
+            },
+            {
+              "name": "field_height",
+              "type": "float",
+              "optional": false,
+              "default": null,
+              "description": "The field's height in document units."
+            },
+            {
+              "name": "i_text_height",
+              "type": "float",
+              "optional": false,
+              "default": null,
+              "description": "The rendered page height in pixels."
+            },
+            {
+              "name": "y_ratio",
+              "type": "float",
+              "optional": false,
+              "default": null,
+              "description": "Pixels per document unit on the y axis."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "float",
+            "description": "The top offset in pixels."
+          }
         }
       ]
     },
@@ -9109,6 +11053,59 @@
           "returns": {
             "type": "number"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "double GetRValue(double y, double ratio)",
+          "params": [
+            {
+              "name": "y",
+              "type": "double",
+              "optional": false,
+              "default": null,
+              "description": "The value in document units."
+            },
+            {
+              "name": "ratio",
+              "type": "double",
+              "optional": false,
+              "default": null,
+              "description": "Pixels per document unit."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "double",
+            "description": "The value in pixels."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var value = FieldUtils.GetRValue(48, 1.5);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "get_r_value(y: float, ratio: float) -> float",
+          "params": [
+            {
+              "name": "y",
+              "type": "float",
+              "optional": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "ratio",
+              "type": "float",
+              "optional": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "float"
+          }
         }
       ]
     },
@@ -9141,6 +11138,59 @@
           "deprecated": false,
           "returns": {
             "type": "number"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "double Rescale(double r, double n)",
+          "params": [
+            {
+              "name": "r",
+              "type": "double",
+              "optional": false,
+              "default": null,
+              "description": "The value to scale."
+            },
+            {
+              "name": "n",
+              "type": "double",
+              "optional": false,
+              "default": null,
+              "description": "The ratio to scale by."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "double",
+            "description": "The scaled value."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var scaled = FieldUtils.Rescale(100, 1.5);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "rescale(r: float, n: float) -> float",
+          "params": [
+            {
+              "name": "r",
+              "type": "float",
+              "optional": false,
+              "default": null,
+              "description": ""
+            },
+            {
+              "name": "n",
+              "type": "float",
+              "optional": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "float"
           }
         }
       ]
@@ -9329,6 +11379,31 @@
           "example": {
             "language": "csharp",
             "code": "if (EnvelopePermissions.CanAccessEnvelope(profile.Id, envelope))\n{\n    // ...\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "can_access_envelope(profile_id: str | None, envelope: Envelope) -> bool",
+          "params": [
+            {
+              "name": "profile_id",
+              "type": "str | None",
+              "optional": false,
+              "default": null,
+              "description": "The profile ID to test, or None."
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "optional": false,
+              "default": null,
+              "description": "The envelope to check against."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the profile owns the envelope or appears as a recipient."
           }
         }
       ]
@@ -9748,6 +11823,24 @@
             "language": "csharp",
             "code": "if (EnvelopePermissions.EnvelopeIsActive(envelope))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "envelope_is_active(envelope: Envelope) -> bool",
+          "params": [
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "optional": false,
+              "default": null,
+              "description": "The envelope to check."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True unless the envelope is complete, declined, canceled, or expired."
+          }
         }
       ]
     },
@@ -9796,6 +11889,24 @@
             "language": "csharp",
             "code": "if (EnvelopePermissions.EnvelopeIsComplete(envelope))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "envelope_is_complete(envelope: Envelope) -> bool",
+          "params": [
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "optional": false,
+              "default": null,
+              "description": "The envelope to check."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the envelope status is not complete."
+          }
         }
       ]
     },
@@ -9832,6 +11943,64 @@
           "example": {
             "language": "typescript",
             "code": "import {formatFieldNumber} from '@verdocs/js-sdk';\n\nformatFieldNumber({style: 'number', locale: 'de-DE', decimals: 2}, '12450.5'); // '12.450,50'"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "string FormatFieldNumber(FieldNumberFormat? format, string? value)",
+          "params": [
+            {
+              "name": "format",
+              "type": "FieldNumberFormat?",
+              "optional": false,
+              "default": null,
+              "description": "The field's number format, or null to leave the value alone."
+            },
+            {
+              "name": "value",
+              "type": "string?",
+              "optional": false,
+              "default": null,
+              "description": "The stored value, a plain number like \"12450.5\"."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "string",
+            "description": "The formatted number, or the value unchanged (empty for null) when it can't be formatted."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var shown = Validators.FormatFieldNumber(\n    new FieldNumberFormat { Style = FieldNumberStyle.Number, Locale = \"de-DE\", Decimals = 2 }, \"12450.5\");\n// \"12.450,50\""
+          }
+        },
+        {
+          "language": "python",
+          "signature": "format_field_number(number_format: FieldNumberFormat | None, value: str | None) -> str",
+          "params": [
+            {
+              "name": "number_format",
+              "type": "FieldNumberFormat | None",
+              "optional": false,
+              "default": null,
+              "description": "The field's number format. Without a style, the value comes back unchanged."
+            },
+            {
+              "name": "value",
+              "type": "str | None",
+              "optional": false,
+              "default": null,
+              "description": "The stored value, a plain number like \"12450.5\"."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "str",
+            "description": "The formatted value, or the value itself (empty for None) when it can't be formatted."
+          },
+          "example": {
+            "language": "python",
+            "code": "format_field_number(FieldNumberFormat(style=\"number\", locale=\"de-DE\", decimals=2), \"12450.5\")  # \"12.450,50\""
           }
         }
       ]
@@ -9949,6 +12118,64 @@
           "example": {
             "language": "typescript",
             "code": "import {getDateFieldLimits} from '@verdocs/js-sdk';\n\n// On December 2, 2026: {min: '2026-01-01', max: '2026-12-02'}\ngetDateFieldLimits({type: 'date', allowed: 'past', min: '2026-01-01'});"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "DateFieldLimits GetDateFieldLimits(DateFieldConfig? config, DateTime? now = null)",
+          "params": [
+            {
+              "name": "config",
+              "type": "DateFieldConfig?",
+              "optional": false,
+              "default": null,
+              "description": "The date field's config, or null for no limits."
+            },
+            {
+              "name": "now",
+              "type": "DateTime?",
+              "optional": true,
+              "default": "null",
+              "description": "The signer's current local date and time, or null for Now."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "DateFieldLimits",
+            "description": "The limits; either is null when the field doesn't limit it."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var limits = Validators.GetDateFieldLimits(\n    new DateFieldConfig { Allowed = \"past\", Min = \"2026-01-01\" }, new DateTime(2026, 12, 2));\n// Min \"2026-01-01\", Max \"2026-12-02\""
+          }
+        },
+        {
+          "language": "python",
+          "signature": "get_date_field_limits(config: DateFieldConfig | None, now: date | None = None) -> DateFieldLimits",
+          "params": [
+            {
+              "name": "config",
+              "type": "DateFieldConfig | None",
+              "optional": false,
+              "default": null,
+              "description": "The date field's config, or None."
+            },
+            {
+              "name": "now",
+              "type": "date | None",
+              "optional": true,
+              "default": "None",
+              "description": "The day to count from. Defaults to today in local time."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "DateFieldLimits",
+            "description": "The limits, with None for a side the field doesn't limit."
+          },
+          "example": {
+            "language": "python",
+            "code": "# On December 2, 2026: DateFieldLimits(min=\"2026-01-01\", max=\"2026-12-02\")\nget_date_field_limits(DateFieldConfig(type=\"date\", allowed=\"past\", min=\"2026-01-01\"))"
           }
         }
       ]
@@ -10677,6 +12904,64 @@
             "language": "typescript",
             "code": "import {getFieldFormatProblem} from '@verdocs/js-sdk';\n\ngetFieldFormatProblem({...field, validator: 'email'}, 'jordan@example'); // 'format'\ngetFieldFormatProblem({...field, config: {type: 'textbox', input_mask: '(___) ___-____'}}, '(555) 012-3456'); // null"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "string? GetFieldFormatProblem(EnvelopeField field, string value)",
+          "params": [
+            {
+              "name": "field",
+              "type": "EnvelopeField",
+              "optional": false,
+              "default": null,
+              "description": "The field the value is for. Only its validator and a TextFieldConfig matter."
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The value to check."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "string?",
+            "description": "The first failed check, or null when the value passes."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var problem = Validators.GetFieldFormatProblem(field with { Validator = \"email\" }, \"jordan@example\");\n// \"format\""
+          }
+        },
+        {
+          "language": "python",
+          "signature": "get_field_format_problem(field: EnvelopeField, value: str) -> FieldFormatProblem | None",
+          "params": [
+            {
+              "name": "field",
+              "type": "EnvelopeField",
+              "optional": false,
+              "default": null,
+              "description": "The field whose validator and config to check against."
+            },
+            {
+              "name": "value",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The value to check, usually trimmed."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "FieldFormatProblem | None",
+            "description": "\"format\", \"range\", \"mask\", \"pattern\", or \"length\", or None when the value passes."
+          },
+          "example": {
+            "language": "python",
+            "code": "get_field_format_problem(field.model_copy(update={\"validator\": \"email\"}), \"jordan@example\")  # \"format\""
+          }
         }
       ]
     },
@@ -10739,6 +13024,31 @@
             "language": "csharp",
             "code": "var myRecipient = EnvelopePermissions.GetMyRecipient(session, envelope);"
           }
+        },
+        {
+          "language": "python",
+          "signature": "get_my_recipient(session: UserSession | SigningSession | None, envelope: Envelope) -> Recipient | None",
+          "params": [
+            {
+              "name": "session",
+              "type": "UserSession | SigningSession | None",
+              "optional": false,
+              "default": null,
+              "description": "The active session, or None."
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "optional": false,
+              "default": null,
+              "description": "The envelope to search."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Recipient | None",
+            "description": "The matching recipient, or None."
+          }
         }
       ]
     },
@@ -10786,6 +13096,24 @@
           "example": {
             "language": "csharp",
             "code": "var next = EnvelopePermissions.GetNextRecipient(envelope);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "get_next_recipient(envelope: Envelope) -> Recipient | None",
+          "params": [
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "optional": false,
+              "default": null,
+              "description": "The envelope to inspect."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Recipient | None",
+            "description": "The first pending recipient, or None."
           }
         }
       ]
@@ -10849,6 +13177,31 @@
             "language": "csharp",
             "code": "var recipient = EnvelopePermissions.GetRecipient(email, envelope);"
           }
+        },
+        {
+          "language": "python",
+          "signature": "get_recipient(email: str, envelope: Envelope) -> Recipient | None",
+          "params": [
+            {
+              "name": "email",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The email address to look for."
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "optional": false,
+              "default": null,
+              "description": "The envelope to search."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Recipient | None",
+            "description": "The matching recipient, or None."
+          }
         }
       ]
     },
@@ -10896,6 +13249,24 @@
           "example": {
             "language": "csharp",
             "code": "var pending = EnvelopePermissions.GetRecipientsWithActions(envelope);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "get_recipients_with_actions(envelope: Envelope) -> list[Recipient]",
+          "params": [
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "optional": false,
+              "default": null,
+              "description": "The envelope to inspect."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "list[Recipient]",
+            "description": "The pending recipients, or an empty list when the envelope is in an"
           }
         }
       ]
@@ -10959,6 +13330,31 @@
             "language": "csharp",
             "code": "if (EnvelopePermissions.GetRecipientWithActions(email, envelope))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "get_recipient_with_actions(email: str, envelope: Envelope) -> bool",
+          "params": [
+            {
+              "name": "email",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The email address to look for."
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "optional": false,
+              "default": null,
+              "description": "The envelope to search."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when a matching pending recipient is in the currently acting"
+          }
         }
       ]
     },
@@ -11020,6 +13416,31 @@
           "example": {
             "language": "csharp",
             "code": "if (EnvelopePermissions.IsEnvelopeOwner(profile.Id, envelope))\n{\n    // ...\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "is_envelope_owner(profile_id: str | None, envelope: Envelope) -> bool",
+          "params": [
+            {
+              "name": "profile_id",
+              "type": "str | None",
+              "optional": false,
+              "default": null,
+              "description": "The profile ID to test, or None."
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "optional": false,
+              "default": null,
+              "description": "The envelope to check against."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the envelope was created by that profile."
           }
         }
       ]
@@ -11083,6 +13504,31 @@
             "language": "csharp",
             "code": "if (EnvelopePermissions.IsEnvelopeRecipient(profile.Id, envelope))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "is_envelope_recipient(profile_id: str | None, envelope: Envelope) -> bool",
+          "params": [
+            {
+              "name": "profile_id",
+              "type": "str | None",
+              "optional": false,
+              "default": null,
+              "description": "The profile ID to test, or None."
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "optional": false,
+              "default": null,
+              "description": "The envelope to check against."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when any recipient carries that profile ID."
+          }
         }
       ]
     },
@@ -11144,6 +13590,31 @@
           "example": {
             "language": "csharp",
             "code": "if (Validators.IsFieldFilled(field, allRecipientFields))\n{\n    // ...\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "is_field_filled(field: EnvelopeField, all_recipient_fields: list[EnvelopeField]) -> bool",
+          "params": [
+            {
+              "name": "field",
+              "type": "EnvelopeField",
+              "optional": false,
+              "default": null,
+              "description": "The field to check."
+            },
+            {
+              "name": "all_recipient_fields",
+              "type": "list[EnvelopeField]",
+              "optional": false,
+              "default": null,
+              "description": "Every field belonging to the same recipient,\nused to resolve radio groups."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the field holds a submitted value."
           }
         }
       ]
@@ -11207,6 +13678,97 @@
             "language": "csharp",
             "code": "if (Validators.IsFieldValid(field, allRecipientFields))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "is_field_valid(field: EnvelopeField, all_recipient_fields: list[EnvelopeField]) -> bool",
+          "params": [
+            {
+              "name": "field",
+              "type": "EnvelopeField",
+              "optional": false,
+              "default": null,
+              "description": "The field to check."
+            },
+            {
+              "name": "all_recipient_fields",
+              "type": "list[EnvelopeField]",
+              "optional": false,
+              "default": null,
+              "description": "Every field belonging to the same recipient,\nused to resolve radio groups."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the field may be submitted."
+          }
+        }
+      ]
+    },
+    {
+      "operationId": "envelope.isQualifiedRecipient",
+      "group": "Envelope",
+      "page": "Helpers",
+      "gettingStarted": false,
+      "summary": "Check whether a recipient must finish by signing with their eID (a QES), once every recipient has submitted.",
+      "variants": [
+        {
+          "language": "typescript",
+          "signature": "isQualifiedRecipient(recipient: IRecipient | null | undefined): boolean",
+          "params": [
+            {
+              "name": "recipient",
+              "type": "IRecipient | null | undefined",
+              "optional": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "boolean"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "bool IsQualifiedRecipient(Recipient? recipient)",
+          "params": [
+            {
+              "name": "recipient",
+              "type": "Recipient?",
+              "optional": false,
+              "default": null,
+              "description": "The recipient to check, or null."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the recipient's signature level is qualified."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "if (EnvelopePermissions.IsQualifiedRecipient(recipient))\n{\n    var state = await signingEndpoint.Recipients.GetQesStateAsync();\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "is_qualified_recipient(recipient: Recipient | None) -> bool",
+          "params": [
+            {
+              "name": "recipient",
+              "type": "Recipient | None",
+              "optional": false,
+              "default": null,
+              "description": "The recipient to check, or None."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the recipient's signature level is \"qualified\"."
+          }
         }
       ]
     },
@@ -11244,6 +13806,64 @@
             "language": "typescript",
             "code": "import {parseFieldNumber} from '@verdocs/js-sdk';\n\nparseFieldNumber({style: 'number', locale: 'de-DE'}, '12.450,50'); // 12450.5"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "double? ParseFieldNumber(FieldNumberFormat? format, string? text)",
+          "params": [
+            {
+              "name": "format",
+              "type": "FieldNumberFormat?",
+              "optional": false,
+              "default": null,
+              "description": "The field's number format, or null for en-US."
+            },
+            {
+              "name": "text",
+              "type": "string?",
+              "optional": false,
+              "default": null,
+              "description": "The text to read."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "double?",
+            "description": "The number, or null when the text isn't a number or the locale is unknown."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var number = Validators.ParseFieldNumber(new FieldNumberFormat { Style = FieldNumberStyle.Number, Locale = \"de-DE\" }, \"12.450,50\");\n// 12450.5"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "parse_field_number(number_format: FieldNumberFormat | None, text: str | None) -> float | None",
+          "params": [
+            {
+              "name": "number_format",
+              "type": "FieldNumberFormat | None",
+              "optional": false,
+              "default": null,
+              "description": "The field's number format, or None for en-US."
+            },
+            {
+              "name": "text",
+              "type": "str | None",
+              "optional": false,
+              "default": null,
+              "description": "What the signer typed."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "float | None",
+            "description": "The number, or None when the text isn't one or the locale tag is malformed."
+          },
+          "example": {
+            "language": "python",
+            "code": "parse_field_number(FieldNumberFormat(style=\"number\", locale=\"de-DE\"), \"12.450,50\")  # 12450.5"
+          }
         }
       ]
     },
@@ -11280,6 +13900,57 @@
           "example": {
             "language": "typescript",
             "code": "import {previewEnvelope} from '@verdocs/js-sdk/Envelopes';\n\nconst {fields, prefill_result} = await previewEnvelope(VerdocsEndpoint.getDefault(), request);"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<EnvelopeDryRun> PreviewAsync(CreateEnvelopeRequest request, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "request",
+              "type": "CreateEnvelopeRequest",
+              "optional": false,
+              "default": null,
+              "description": "The envelope that would be created."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<EnvelopeDryRun>",
+            "description": "The fields the envelope would have, with their starting values and what happened to the prefill data."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var preview = await endpoint.Envelopes.PreviewAsync(request);\nforeach (var unused in preview.PrefillResult?.UnusedKeys ?? [])\n{\n    Console.WriteLine($\"No field uses {unused}\");\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "preview(params: EnvelopeCreateParams) -> EnvelopeDryRun",
+          "params": [
+            {
+              "name": "params",
+              "type": "EnvelopeCreateParams",
+              "optional": false,
+              "default": null,
+              "description": "The same request create() would take."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "EnvelopeDryRun",
+            "description": "The fields the envelope would include with their starting values,"
+          },
+          "example": {
+            "language": "python",
+            "code": "preview = endpoint.envelopes.preview(params)\nif preview.prefill_result and preview.prefill_result.unused_keys:\n    print(\"Unused keys:\", preview.prefill_result.unused_keys)"
           }
         }
       ]
@@ -11343,6 +14014,31 @@
             "language": "csharp",
             "code": "var pending = EnvelopePermissions.GetRecipientsWithActions(envelope);\nif (EnvelopePermissions.RecipientCanAct(recipient, pending))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "recipient_can_act(recipient: Recipient, recipients_with_actions: list[Recipient]) -> bool",
+          "params": [
+            {
+              "name": "recipient",
+              "type": "Recipient",
+              "optional": false,
+              "default": null,
+              "description": "The recipient to check."
+            },
+            {
+              "name": "recipients_with_actions",
+              "type": "list[Recipient]",
+              "optional": false,
+              "default": null,
+              "description": "The pending recipients, from\nget_recipients_with_actions."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the recipient is in the currently acting sequence."
+          }
         }
       ]
     },
@@ -11391,6 +14087,24 @@
             "language": "csharp",
             "code": "if (EnvelopePermissions.RecipientHasAction(recipient))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "recipient_has_action(recipient: Recipient) -> bool",
+          "params": [
+            {
+              "name": "recipient",
+              "type": "Recipient",
+              "optional": false,
+              "default": null,
+              "description": "The recipient to check."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True unless the recipient already submitted, canceled, or declined."
+          }
         }
       ]
     },
@@ -11430,6 +14144,67 @@
           "deprecated": false,
           "returns": {
             "type": "Promise<IEnvelope>"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<Envelope> ResetAsync(string envelopeId, DateTimeOffset? expiresAt = null, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "envelopeId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The envelope to reset."
+            },
+            {
+              "name": "expiresAt",
+              "type": "DateTimeOffset?",
+              "optional": true,
+              "default": "null",
+              "description": "A new expiration date, which must be in the future, or null to extend by the envelope's original lifetime."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<Envelope>",
+            "description": "The updated envelope. The response omits relations such as recipients, so those properties are null here."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var envelope = await endpoint.Envelopes.ResetAsync(envelopeId, DateTimeOffset.UtcNow.AddDays(14));"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "reset(envelope_id: str, expires_at: datetime | None = None) -> Envelope",
+          "params": [
+            {
+              "name": "envelope_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "ID of the envelope to reset."
+            },
+            {
+              "name": "expires_at",
+              "type": "datetime | None",
+              "optional": true,
+              "default": "None",
+              "description": "The new expiration, which must be in the future. Omit\nto extend the envelope by its original lifetime."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Envelope",
+            "description": "The updated envelope."
           }
         }
       ]
@@ -11479,6 +14254,24 @@
             "language": "csharp",
             "code": "Envelopes.SortDocuments(documents);"
           }
+        },
+        {
+          "language": "python",
+          "signature": "sort_documents(documents: list[EnvelopeDocument]) -> list[EnvelopeDocument]",
+          "params": [
+            {
+              "name": "documents",
+              "type": "list[EnvelopeDocument]",
+              "optional": false,
+              "default": null,
+              "description": "Envelope documents to sort."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "list[EnvelopeDocument]",
+            "description": "The input list, sorted."
+          }
         }
       ]
     },
@@ -11527,6 +14320,24 @@
             "language": "csharp",
             "code": "Envelopes.SortFields(fields);"
           }
+        },
+        {
+          "language": "python",
+          "signature": "sort_fields(fields: list[_FieldT]) -> list[_FieldT]",
+          "params": [
+            {
+              "name": "fields",
+              "type": "list[_FieldT]",
+              "optional": false,
+              "default": null,
+              "description": "Envelope or template fields to sort."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "list[_FieldT]",
+            "description": "The input list, sorted."
+          }
         }
       ]
     },
@@ -11574,6 +14385,24 @@
           "example": {
             "language": "csharp",
             "code": "Envelopes.SortRecipients(recipients);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "sort_recipients(recipients: list[Recipient] | None) -> list[Recipient] | None",
+          "params": [
+            {
+              "name": "recipients",
+              "type": "list[Recipient] | None",
+              "optional": false,
+              "default": null,
+              "description": "Recipients to sort, or None."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "list[Recipient] | None",
+            "description": "The input list, sorted, or None if None was given."
           }
         }
       ]
@@ -12103,6 +14932,31 @@
             "language": "csharp",
             "code": "var pending = EnvelopePermissions.GetRecipientsWithActions(envelope);\nif (EnvelopePermissions.UserCanAct(email, pending))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "user_can_act(email: str, recipients_with_actions: list[Recipient]) -> bool",
+          "params": [
+            {
+              "name": "email",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The email address to look for."
+            },
+            {
+              "name": "recipients_with_actions",
+              "type": "list[Recipient]",
+              "optional": false,
+              "default": null,
+              "description": "The pending recipients, from\nget_recipients_with_actions."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when a matching recipient is in the currently acting sequence."
+          }
         }
       ]
     },
@@ -12164,6 +15018,31 @@
           "example": {
             "language": "csharp",
             "code": "if (EnvelopePermissions.UserCanCancelEnvelope(profile, envelope))\n{\n    // ...\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "user_can_cancel_envelope(profile: Profile | None, envelope: Envelope) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "optional": false,
+              "default": null,
+              "description": "The envelope to check."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the owner can still cancel it."
           }
         }
       ]
@@ -12227,6 +15106,31 @@
             "language": "csharp",
             "code": "if (EnvelopePermissions.UserCanFinishEnvelope(profile, envelope))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "user_can_finish_envelope(profile: Profile | None, envelope: Envelope) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "optional": false,
+              "default": null,
+              "description": "The envelope to check."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the owner can still finish it."
+          }
         }
       ]
     },
@@ -12259,6 +15163,60 @@
           "deprecated": false,
           "returns": {
             "type": "boolean"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "bool UserCanResetEnvelope(Profile? profile, Envelope envelope)",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile?",
+              "optional": false,
+              "default": null,
+              "description": "The profile to check, or null for no session."
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "optional": false,
+              "default": null,
+              "description": "The envelope to check, with its recipients loaded."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the user may reset the envelope."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "if (EnvelopePermissions.UserCanResetEnvelope(profile, envelope))\n{\n    await endpoint.Envelopes.ResetAsync(envelope.Id);\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "user_can_reset_envelope(profile: Profile | None, envelope: Envelope) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "optional": false,
+              "default": null,
+              "description": "The envelope to check."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the owner can reset it."
           }
         }
       ]
@@ -12322,6 +15280,31 @@
             "language": "csharp",
             "code": "if (EnvelopePermissions.UserCanSignNow(profile, envelope))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "user_can_sign_now(profile: Profile | None, envelope: Envelope) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "optional": false,
+              "default": null,
+              "description": "The envelope to check."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the user is an envelope recipient in the currently acting"
+          }
         }
       ]
     },
@@ -12384,6 +15367,31 @@
             "language": "csharp",
             "code": "if (EnvelopePermissions.UserIsEnvelopeOwner(profile, envelope))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "user_is_envelope_owner(profile: Profile | None, envelope: Envelope) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "optional": false,
+              "default": null,
+              "description": "The envelope to check against."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the envelope was created by the user's profile."
+          }
         }
       ]
     },
@@ -12445,6 +15453,31 @@
           "example": {
             "language": "csharp",
             "code": "if (EnvelopePermissions.UserIsEnvelopeRecipient(profile, envelope))\n{\n    // ...\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "user_is_envelope_recipient(profile: Profile | None, envelope: Envelope) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            },
+            {
+              "name": "envelope",
+              "type": "Envelope",
+              "optional": false,
+              "default": null,
+              "description": "The envelope to check against."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when any recipient carries the user's profile ID."
           }
         }
       ]
@@ -12521,6 +15554,38 @@
           "example": {
             "language": "csharp",
             "code": "var (canPerform, message) = TemplatePermissions.CanPerformTemplateAction(profile, TemplateAction.Delete, template);\nif (!canPerform)\n{\n    Console.WriteLine(message);\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "can_perform_template_action(profile: Profile | None, action: TemplateAction, template: Template | None = None) -> TemplateActionCheck",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            },
+            {
+              "name": "action",
+              "type": "TemplateAction",
+              "optional": false,
+              "default": null,
+              "description": "The template action to check."
+            },
+            {
+              "name": "template",
+              "type": "Template | None",
+              "optional": true,
+              "default": "None",
+              "description": "The template acted on; only optional for the create actions."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "TemplateActionCheck",
+            "description": "A TemplateActionCheck with can_perform and, when denied, a message"
           }
         }
       ]
@@ -12660,6 +15725,57 @@
           "example": {
             "language": "typescript",
             "code": "import {createTemplateAnalysis} from '@verdocs/js-sdk/Templates';\n\nconst {id} = await createTemplateAnalysis(VerdocsEndpoint.getDefault(), templateId);"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<TemplateAnalysis> CreateAnalysisAsync(string templateId, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "templateId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The template to analyze."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<TemplateAnalysis>",
+            "description": "The new analysis, queued, or the one already running."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var analysis = await endpoint.Templates.CreateAnalysisAsync(templateId);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "create_analysis(template_id: str) -> TemplateAnalysis",
+          "params": [
+            {
+              "name": "template_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The template to analyze."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "TemplateAnalysis",
+            "description": "The new analysis, queued, or the one already running."
+          },
+          "example": {
+            "language": "python",
+            "code": "analysis = endpoint.templates.create_analysis(template_id)"
           }
         }
       ]
@@ -12995,6 +16111,31 @@
             "language": "csharp",
             "code": "var fields = TemplatePermissions.GetFieldsForRole(template, \"Signer1\");"
           }
+        },
+        {
+          "language": "python",
+          "signature": "get_fields_for_role(template: Template, role_name: str) -> list[TemplateField]",
+          "params": [
+            {
+              "name": "template",
+              "type": "Template",
+              "optional": false,
+              "default": null,
+              "description": "The template to inspect."
+            },
+            {
+              "name": "role_name",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The role name to filter by."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "list[TemplateField]",
+            "description": "The fields whose role_name matches."
+          }
         }
       ]
     },
@@ -13116,6 +16257,53 @@
             "language": "typescript",
             "code": "import {getTemplateAnalyses} from '@verdocs/js-sdk/Templates';\n\nconst [latest] = await getTemplateAnalyses(VerdocsEndpoint.getDefault(), templateId);"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<IReadOnlyList<TemplateAnalysis>> ListAnalysesAsync(string templateId, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "templateId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The template's unique ID."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<IReadOnlyList<TemplateAnalysis>>",
+            "description": "The newest analyses first."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var analyses = await endpoint.Templates.ListAnalysesAsync(templateId);\nvar latest = analyses.FirstOrDefault();"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "list_analyses(template_id: str) -> list[TemplateAnalysis]",
+          "params": [
+            {
+              "name": "template_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The template whose analyses to list."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "list[TemplateAnalysis]",
+            "description": "The newest analyses first, without their results."
+          }
         }
       ]
     },
@@ -13160,6 +16348,67 @@
             "language": "typescript",
             "code": "import {getTemplateAnalysis} from '@verdocs/js-sdk/Templates';\n\nconst analysis = await getTemplateAnalysis(VerdocsEndpoint.getDefault(), templateId, analysisId);"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<TemplateAnalysis> GetAnalysisAsync(string templateId, string analysisId, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "templateId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The template's unique ID."
+            },
+            {
+              "name": "analysisId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The analysis to get."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<TemplateAnalysis>",
+            "description": "The analysis and its suggestions."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var analysis = await endpoint.Templates.GetAnalysisAsync(templateId, analysisId);\nif (analysis.Status == TemplateAnalysisStatus.Complete)\n{\n    foreach (var page in analysis.Result?.Pages ?? [])\n    {\n        // ...\n    }\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "get_analysis(template_id: str, analysis_id: str) -> TemplateAnalysis",
+          "params": [
+            {
+              "name": "template_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The template that was analyzed."
+            },
+            {
+              "name": "analysis_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The analysis to get."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "TemplateAnalysis",
+            "description": "The analysis and, once complete, its suggestions."
+          }
         }
       ]
     },
@@ -13196,6 +16445,57 @@
           "example": {
             "language": "typescript",
             "code": "import {getTemplateDataContract} from '@verdocs/js-sdk/Templates';\n\nconst {keys, contract_hash} = await getTemplateDataContract(VerdocsEndpoint.getDefault(), templateId);"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<DataContract> GetDataContractAsync(string templateId, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "templateId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The template's unique ID."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<DataContract>",
+            "description": "The data keys the template reads."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var contract = await endpoint.Templates.GetDataContractAsync(templateId);\nConsole.WriteLine($\"{contract.Keys.Count} keys, hash {contract.ContractHash}\");"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "get_data_contract(template_id: str) -> DataContract",
+          "params": [
+            {
+              "name": "template_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The template to describe."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "DataContract",
+            "description": "The data keys the template reads."
+          },
+          "example": {
+            "language": "python",
+            "code": "contract = endpoint.templates.get_data_contract(template_id)\nkeys = [entry.key for entry in contract.keys]"
           }
         }
       ]
@@ -13347,6 +16647,31 @@
             "language": "csharp",
             "code": "if (TemplatePermissions.HasRequiredPermissions(profile, new[] { TemplatePermission.MemberWrite }))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "has_required_permissions(profile: Profile | None, permissions: list[Permission]) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The profile to check, or None when there is no session."
+            },
+            {
+              "name": "permissions",
+              "type": "list[Permission]",
+              "optional": false,
+              "default": null,
+              "description": "The permissions that must all be present."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when every requested permission is directly held."
+          }
         }
       ]
     },
@@ -13390,6 +16715,70 @@
           "example": {
             "language": "typescript",
             "code": "import {sendTemplateFeedback} from '@verdocs/js-sdk/Templates';\n\nawait sendTemplateFeedback(VerdocsEndpoint.getDefault(), templateId, {comments: 'The date fields on page 2 were missed.', page: 2});"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task SendFeedbackAsync(string templateId, TemplateFeedbackRequest request, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "templateId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The template the feedback is about."
+            },
+            {
+              "name": "request",
+              "type": "TemplateFeedbackRequest",
+              "optional": false,
+              "default": null,
+              "description": "The feedback and where the sender was."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task",
+            "description": "A task that completes when the feedback is sent."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "await endpoint.Templates.SendFeedbackAsync(templateId, new TemplateFeedbackRequest\n{\n    Comments = \"The date fields on page 2 were missed.\",\n    Page = 2,\n});"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "send_feedback(template_id: str, params: TemplateFeedbackParams) -> None",
+          "params": [
+            {
+              "name": "template_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The template the feedback is about."
+            },
+            {
+              "name": "params",
+              "type": "TemplateFeedbackParams",
+              "optional": false,
+              "default": null,
+              "description": "The feedback and where it came from."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "None"
+          },
+          "example": {
+            "language": "python",
+            "code": "endpoint.templates.send_feedback(\n    template_id, TemplateFeedbackParams(comments=\"The date fields on page 2 were missed.\", page=2)\n)"
           }
         }
       ]
@@ -13642,6 +17031,31 @@
             "language": "csharp",
             "code": "if (TemplatePermissions.UserCanBuildTemplate(profile, template))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "user_can_build_template(profile: Profile | None, template: Template) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "optional": false,
+              "default": null,
+              "description": "The template to check."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the user may open the template in the builder."
+          }
         }
       ]
     },
@@ -13704,6 +17118,31 @@
             "language": "csharp",
             "code": "if (TemplatePermissions.UserCanChangeOrgVisibility(profile, template))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "user_can_change_org_visibility(profile: Profile | None, template: Template) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "optional": false,
+              "default": null,
+              "description": "The template to check."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the user may change the org visibility."
+          }
         }
       ]
     },
@@ -13751,6 +17190,24 @@
           "example": {
             "language": "csharp",
             "code": "if (TemplatePermissions.UserCanCreateOrgTemplate(profile))\n{\n    // ...\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "user_can_create_org_template(profile: Profile | None) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the user holds template:creator:create:org."
           }
         }
       ]
@@ -13800,6 +17257,24 @@
             "language": "csharp",
             "code": "if (TemplatePermissions.UserCanCreatePersonalTemplate(profile))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "user_can_create_personal_template(profile: Profile | None) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the user holds template:creator:create:personal."
+          }
         }
       ]
     },
@@ -13848,6 +17323,24 @@
             "language": "csharp",
             "code": "if (TemplatePermissions.UserCanCreatePublicTemplate(profile))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "user_can_create_public_template(profile: Profile | None) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the user holds template:creator:create:public."
+          }
         }
       ]
     },
@@ -13895,6 +17388,24 @@
           "example": {
             "language": "csharp",
             "code": "if (TemplatePermissions.UserCanCreateTemplate(profile))\n{\n    // ...\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "user_can_create_template(profile: Profile | None) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the user holds any of the template creation permissions."
           }
         }
       ]
@@ -13958,6 +17469,31 @@
             "language": "csharp",
             "code": "if (TemplatePermissions.UserCanDeleteTemplate(profile, template))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "user_can_delete_template(profile: Profile | None, template: Template) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "optional": false,
+              "default": null,
+              "description": "The template to check."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the user may delete the template."
+          }
         }
       ]
     },
@@ -14019,6 +17555,31 @@
           "example": {
             "language": "csharp",
             "code": "if (TemplatePermissions.UserCanMakeTemplatePrivate(profile, template))\n{\n    // ...\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "user_can_make_template_private(profile: Profile | None, template: Template) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "optional": false,
+              "default": null,
+              "description": "The template to check."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the user may change the template to private."
           }
         }
       ]
@@ -14082,6 +17643,31 @@
             "language": "csharp",
             "code": "if (TemplatePermissions.UserCanMakeTemplatePublic(profile, template))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "user_can_make_template_public(profile: Profile | None, template: Template) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "optional": false,
+              "default": null,
+              "description": "The template to check."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the user may change the template to public."
+          }
         }
       ]
     },
@@ -14143,6 +17729,31 @@
           "example": {
             "language": "csharp",
             "code": "if (TemplatePermissions.UserCanMakeTemplateShared(profile, template))\n{\n    // ...\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "user_can_make_template_shared(profile: Profile | None, template: Template) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "optional": false,
+              "default": null,
+              "description": "The template to check."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the user may change the template to shared."
           }
         }
       ]
@@ -14206,6 +17817,31 @@
             "language": "csharp",
             "code": "if (TemplatePermissions.UserCanPreviewTemplate(profile, template))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "user_can_preview_template(profile: Profile | None, template: Template) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "optional": false,
+              "default": null,
+              "description": "The template to check."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the template can be previewed by the user."
+          }
         }
       ]
     },
@@ -14267,6 +17903,31 @@
           "example": {
             "language": "csharp",
             "code": "if (TemplatePermissions.UserCanReadTemplate(profile, template))\n{\n    // ...\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "user_can_read_template(profile: Profile | None, template: Template) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "optional": false,
+              "default": null,
+              "description": "The template to check."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the user may view the template."
           }
         }
       ]
@@ -14330,6 +17991,31 @@
             "language": "csharp",
             "code": "if (TemplatePermissions.UserCanSendTemplate(profile, template))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "user_can_send_template(profile: Profile | None, template: Template) -> bool | None",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "optional": false,
+              "default": null,
+              "description": "The template to check."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool | None",
+            "description": "True or False for the known visibility values; for unknown visibility,"
+          }
         }
       ]
     },
@@ -14391,6 +18077,31 @@
           "example": {
             "language": "csharp",
             "code": "if (TemplatePermissions.UserCanUpdateTemplate(profile, template))\n{\n    // ...\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "user_can_update_template(profile: Profile | None, template: Template) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "optional": false,
+              "default": null,
+              "description": "The template to check."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the user may update the template."
           }
         }
       ]
@@ -14454,6 +18165,31 @@
             "language": "csharp",
             "code": "if (TemplatePermissions.UserHasSharedTemplate(profile, template))\n{\n    // ...\n}"
           }
+        },
+        {
+          "language": "python",
+          "signature": "user_has_shared_template(profile: Profile | None, template: Template) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "optional": false,
+              "default": null,
+              "description": "The template to check against."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the template is org-shared with the user."
+          }
         }
       ]
     },
@@ -14515,6 +18251,31 @@
           "example": {
             "language": "csharp",
             "code": "if (TemplatePermissions.UserIsTemplateCreator(profile, template))\n{\n    // ...\n}"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "user_is_template_creator(profile: Profile | None, template: Template) -> bool",
+          "params": [
+            {
+              "name": "profile",
+              "type": "Profile | None",
+              "optional": false,
+              "default": null,
+              "description": "The user's profile, or None when there is no session."
+            },
+            {
+              "name": "template",
+              "type": "Template",
+              "optional": false,
+              "default": null,
+              "description": "The template to check against."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool",
+            "description": "True when the template was created by the user's profile."
           }
         }
       ]
@@ -17634,6 +21395,57 @@
             "language": "typescript",
             "code": "import {resetOrganizationMemberMFA} from '@verdocs/js-sdk';\n\nawait resetOrganizationMemberMFA(VerdocsEndpoint.getDefault(), profileId);"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<Profile> ResetMfaAsync(string profileId, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "profileId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The member's profile ID."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<Profile>",
+            "description": "The member's profile with the joined user record."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var profile = await endpoint.Members.ResetMfaAsync(\"d2338742-f3a1-465b-8592-806587413cc1\");"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "reset_mfa(profile_id: str) -> Profile",
+          "params": [
+            {
+              "name": "profile_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The member's profile."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Profile",
+            "description": "The member's profile."
+          },
+          "example": {
+            "language": "python",
+            "code": "profile = endpoint.members.reset_mfa(profile_id)"
+          }
         }
       ]
     },
@@ -19447,6 +23259,71 @@
             "language": "typescript",
             "code": "import {updateTemplateDocument} from '@verdocs/js-sdk/Templates';\n\nawait updateTemplateDocument(VerdocsEndpoint.getDefault(), documentID, {order: 1});"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<Template> UpdateAsync(string documentId, UpdateTemplateDocumentRequest request, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "documentId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The document's unique ID."
+            },
+            {
+              "name": "request",
+              "type": "UpdateTemplateDocumentRequest",
+              "optional": false,
+              "default": null,
+              "description": "The new name, position, or both."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<Template>",
+            "description": "The template, with its documents in their new order."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var template = await endpoint.TemplateDocuments.UpdateAsync(documentId, new UpdateTemplateDocumentRequest { Order = 1 });"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "update(document_id: str, params: TemplateDocumentUpdateParams) -> Template",
+          "params": [
+            {
+              "name": "document_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The document to change."
+            },
+            {
+              "name": "params",
+              "type": "TemplateDocumentUpdateParams",
+              "optional": false,
+              "default": null,
+              "description": "The new name, the new 1-based position, or both."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Template",
+            "description": "The template, with its documents in their new order."
+          },
+          "example": {
+            "language": "python",
+            "code": "template = endpoint.template_documents.update(document_id, TemplateDocumentUpdateParams(order=1))"
+          }
         }
       ]
     },
@@ -19986,6 +23863,41 @@
           "example": {
             "language": "typescript",
             "code": "import {endCurrentSession, VerdocsEndpoint} from '@verdocs/js-sdk';\n\nconst endpoint = VerdocsEndpoint.getDefault();\nawait endCurrentSession(endpoint);\nendpoint.clearSession();"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<EndSessionResponse> EndCurrentSessionAsync(CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<EndSessionResponse>",
+            "description": "Whether a session was ended."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "await endpoint.Sessions.EndCurrentSessionAsync();\nendpoint.ClearSession();"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "end_current() -> EndSessionResponse",
+          "deprecated": false,
+          "returns": {
+            "type": "EndSessionResponse",
+            "description": "Whether a session was ended; False when there was none to end."
+          },
+          "example": {
+            "language": "python",
+            "code": "endpoint.sessions.end_current()\nendpoint.clear_session()"
           }
         }
       ]
@@ -20606,6 +24518,24 @@
             "language": "csharp",
             "code": "var country = Locales.GetCountryByCode(\"+33\");"
           }
+        },
+        {
+          "language": "python",
+          "signature": "get_country_by_code(code: str) -> Country | None",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The display code to look up."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Country | None",
+            "description": "The matching Country, or None."
+          }
         }
       ]
     },
@@ -20668,6 +24598,31 @@
             "language": "csharp",
             "code": "var count = Locales.GetMatchingCountry(\"+1\", 2);"
           }
+        },
+        {
+          "language": "python",
+          "signature": "get_matching_country(code: str, substrings: int) -> int",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The phone code to match."
+            },
+            {
+              "name": "substrings",
+              "type": "int",
+              "optional": false,
+              "default": null,
+              "description": "How many leading characters to compare (clamped at zero,\nlike the JS substring bound)."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "int",
+            "description": "How many COUNTRIES rows carry exactly that code prefix."
+          }
         }
       ]
     },
@@ -20715,6 +24670,24 @@
           "example": {
             "language": "csharp",
             "code": "var country = Locales.GetPlusOneCountry(\"+1242\");"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "get_plus_one_country(code: str) -> Country | None",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The phone code; the first five characters decide the match, so\nthe literal \"+1\" (nothing after it) yields a Country with an\nempty name."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Country | None",
+            "description": "The matching Country, or None for unrecognized prefixes."
           }
         }
       ]
@@ -20764,6 +24737,23 @@
             "language": "csharp",
             "code": "var isAmericanSamoa = Locales.IsAmericanSamoa(\"+1684\");"
           }
+        },
+        {
+          "language": "python",
+          "signature": "is_american_samoa(code: str) -> bool",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool"
+          }
         }
       ]
     },
@@ -20811,6 +24801,23 @@
           "example": {
             "language": "csharp",
             "code": "var isCanada = Locales.IsCanada(\"+1416\");"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "is_canada(code: str) -> bool",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool"
           }
         }
       ]
@@ -20860,6 +24867,23 @@
             "language": "csharp",
             "code": "var isDominicanRepublic = Locales.IsDominicanRepublic(\"+1809\");"
           }
+        },
+        {
+          "language": "python",
+          "signature": "is_dominican_republic(code: str) -> bool",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool"
+          }
         }
       ]
     },
@@ -20907,6 +24931,23 @@
           "example": {
             "language": "csharp",
             "code": "var isFrenchGuiana = Locales.IsFrenchGuiana(\"+594\");"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "is_french_guiana(code: str) -> bool",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool"
           }
         }
       ]
@@ -20956,6 +24997,23 @@
             "language": "csharp",
             "code": "var isGuadeloupe = Locales.IsGuadeloupe(\"+590\");"
           }
+        },
+        {
+          "language": "python",
+          "signature": "is_guadeloupe(code: str) -> bool",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool"
+          }
         }
       ]
     },
@@ -21003,6 +25061,23 @@
           "example": {
             "language": "csharp",
             "code": "var isMartinique = Locales.IsMartinique(\"+596\");"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "is_martinique(code: str) -> bool",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool"
           }
         }
       ]
@@ -21052,6 +25127,23 @@
             "language": "csharp",
             "code": "var isMayotte = Locales.IsMayotte(\"+262\");"
           }
+        },
+        {
+          "language": "python",
+          "signature": "is_mayotte(code: str) -> bool",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool"
+          }
         }
       ]
     },
@@ -21099,6 +25191,23 @@
           "example": {
             "language": "csharp",
             "code": "var isPuertoRico = Locales.IsPuertoRico(\"+\");"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "is_puerto_rico(code: str) -> bool",
+          "params": [
+            {
+              "name": "code",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": ""
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "bool"
           }
         }
       ]
@@ -21148,6 +25257,24 @@
             "language": "csharp",
             "code": "var hex = Colors.GetRgb(\"rgba(255, 193, 7, 0.4)\");"
           }
+        },
+        {
+          "language": "python",
+          "signature": "get_rgb(rgba: str) -> str",
+          "params": [
+            {
+              "name": "rgba",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "A CSS rgba() string, e.g. \"rgba(255, 193, 7, 0.4)\"."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "str",
+            "description": "The lowercase hex color, e.g. \"#ffe69c\"."
+          }
         }
       ]
     },
@@ -21195,6 +25322,24 @@
           "example": {
             "language": "csharp",
             "code": "var color = Colors.GetRgba(2);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "get_rgba(role_index: int) -> str",
+          "params": [
+            {
+              "name": "role_index",
+              "type": "int",
+              "optional": false,
+              "default": null,
+              "description": "Zero-based index of the role in the template's role list."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "str",
+            "description": "A CSS rgba() string."
           }
         }
       ]
@@ -21272,6 +25417,38 @@
             "language": "csharp",
             "code": "var color = Colors.GetRoleColor(\"Seller\", new[] { \"Buyer\", \"Seller\" });"
           }
+        },
+        {
+          "language": "python",
+          "signature": "get_role_color(name: str, roles: Sequence[str] | None, index: int | None = None) -> str | None",
+          "params": [
+            {
+              "name": "name",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The role name to color."
+            },
+            {
+              "name": "roles",
+              "type": "Sequence[str] | None",
+              "optional": false,
+              "default": null,
+              "description": "The template's role names, in order. May be None or empty."
+            },
+            {
+              "name": "index",
+              "type": "int | None",
+              "optional": true,
+              "default": "None",
+              "description": "Explicit role index. The js-sdk checks truthiness, so 0 falls\nthrough to the roles lookup; we keep that quirk."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "str | None",
+            "description": "A CSS rgba() string, or None when only an empty name is available."
+          }
         }
       ]
     },
@@ -21319,6 +25496,24 @@
           "example": {
             "language": "csharp",
             "code": "var color = Colors.NameToRgba(\"Signer 1\");"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "name_to_rgba(name: str | None) -> str | None",
+          "params": [
+            {
+              "name": "name",
+              "type": "str | None",
+              "optional": false,
+              "default": null,
+              "description": "The role name. Names ending in a digit get extra hash input so\n\"Signer 1\" and \"Signer 2\" land on visibly different colors."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "str | None",
+            "description": "A CSS rgba() string, or None for an empty name (the js-sdk returns"
           }
         }
       ]
@@ -21801,6 +25996,57 @@
             "language": "typescript",
             "code": "import {getWebhookDeliveries} from '@verdocs/js-sdk';\n\nconst {count, deliveries} = await getWebhookDeliveries(VerdocsEndpoint.getDefault(), {status: 'failed'});"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<WebhookDeliveryList> ListDeliveriesAsync(ListWebhookDeliveriesOptions? options = null, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "options",
+              "type": "ListWebhookDeliveriesOptions?",
+              "optional": true,
+              "default": "null",
+              "description": "Filters and paging, or null for the first page of everything."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<WebhookDeliveryList>",
+            "description": "One page of deliveries with the total count."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var page = await endpoint.Webhooks.ListDeliveriesAsync(new ListWebhookDeliveriesOptions { Status = WebhookDeliveryStatus.Failed });"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "list_deliveries(params: WebhookDeliveryListParams | None = None) -> WebhookDeliveryList",
+          "params": [
+            {
+              "name": "params",
+              "type": "WebhookDeliveryListParams | None",
+              "optional": true,
+              "default": "None",
+              "description": "Filters and paging. Omit for the newest 25."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "WebhookDeliveryList",
+            "description": "One page of deliveries plus the total count."
+          },
+          "example": {
+            "language": "python",
+            "code": "page = endpoint.webhooks.list_deliveries(WebhookDeliveryListParams(status=\"failed\", rows=50))"
+          }
         }
       ]
     },
@@ -21838,6 +26084,53 @@
             "language": "typescript",
             "code": "import {getWebhookDelivery} from '@verdocs/js-sdk';\n\nconst delivery = await getWebhookDelivery(VerdocsEndpoint.getDefault(), deliveryId);"
           }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<WebhookDeliveryDetail> GetDeliveryAsync(string deliveryId, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "deliveryId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The delivery to get."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<WebhookDeliveryDetail>",
+            "description": "The delivery with its payload and last response."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var delivery = await endpoint.Webhooks.GetDeliveryAsync(deliveryId);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "get_delivery(delivery_id: str) -> WebhookDeliveryDetail",
+          "params": [
+            {
+              "name": "delivery_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The delivery to get."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "WebhookDeliveryDetail",
+            "description": "The delivery with its payload (body) and the receiver's last answer."
+          }
         }
       ]
     },
@@ -21874,6 +26167,53 @@
           "example": {
             "language": "typescript",
             "code": "import {getWebhookDeliveryStats} from '@verdocs/js-sdk';\n\nconst days = await getWebhookDeliveryStats(VerdocsEndpoint.getDefault(), 14);"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<IReadOnlyList<WebhookDeliveryStats>> GetDeliveryStatsAsync(int? days = null, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "days",
+              "type": "int?",
+              "optional": true,
+              "default": "null",
+              "description": "How many days to include, up to 90, or null for the server default of 30."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<IReadOnlyList<WebhookDeliveryStats>>",
+            "description": "One entry per day, oldest first."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var days = await endpoint.Webhooks.GetDeliveryStatsAsync(14);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "get_delivery_stats(days: int | None = None) -> list[WebhookDeliveryStats]",
+          "params": [
+            {
+              "name": "days",
+              "type": "int | None",
+              "optional": true,
+              "default": "None",
+              "description": "How many days to include, up to 90. The server defaults to 30."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "list[WebhookDeliveryStats]",
+            "description": "One entry per day."
           }
         }
       ]
@@ -21972,6 +26312,53 @@
           "example": {
             "language": "typescript",
             "code": "import {resendWebhookDelivery} from '@verdocs/js-sdk';\n\nconst {status} = await resendWebhookDelivery(VerdocsEndpoint.getDefault(), deliveryId);"
+          }
+        },
+        {
+          "language": "csharp",
+          "signature": "Task<WebhookDelivery> ResendDeliveryAsync(string deliveryId, CancellationToken cancellationToken = default)",
+          "params": [
+            {
+              "name": "deliveryId",
+              "type": "string",
+              "optional": false,
+              "default": null,
+              "description": "The delivery to send again."
+            },
+            {
+              "name": "cancellationToken",
+              "type": "CancellationToken",
+              "optional": true,
+              "default": "default",
+              "description": "Token to cancel the operation."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "Task<WebhookDelivery>",
+            "description": "The delivery after the attempt."
+          },
+          "example": {
+            "language": "csharp",
+            "code": "var delivery = await endpoint.Webhooks.ResendDeliveryAsync(deliveryId);"
+          }
+        },
+        {
+          "language": "python",
+          "signature": "resend_delivery(delivery_id: str) -> WebhookDelivery",
+          "params": [
+            {
+              "name": "delivery_id",
+              "type": "str",
+              "optional": false,
+              "default": null,
+              "description": "The delivery to send again."
+            }
+          ],
+          "deprecated": false,
+          "returns": {
+            "type": "WebhookDelivery",
+            "description": "The delivery after the attempt."
           }
         }
       ]
@@ -22125,203 +26512,6 @@
           "example": {
             "language": "python",
             "code": "webhook = endpoint.webhooks.set(\n    WebhookSetParams(\n        url=\"https://example.com/hooks/verdocs\",\n        active=True,\n        events={\"envelope_created\": True, \"envelope_completed\": True},\n    )\n)"
-          }
-        }
-      ]
-    },
-    {
-      "operationId": "fieldUtil.getRTop",
-      "group": "FieldUtils",
-      "page": "Helpers",
-      "gettingStarted": false,
-      "summary": "Returns the rendered top offset for a field. Flips the y axis: PDF y grows upward from the page bottom, screen y grows downward from the top.",
-      "variants": [
-        {
-          "language": "csharp",
-          "signature": "double GetRTop(double y, double fieldHeight, double iTextHeight, double yRatio)",
-          "params": [
-            {
-              "name": "y",
-              "type": "double",
-              "optional": false,
-              "default": null,
-              "description": "The field's PDF y position (bottom edge)."
-            },
-            {
-              "name": "fieldHeight",
-              "type": "double",
-              "optional": false,
-              "default": null,
-              "description": "The field's height in document units."
-            },
-            {
-              "name": "iTextHeight",
-              "type": "double",
-              "optional": false,
-              "default": null,
-              "description": "The rendered page height in pixels."
-            },
-            {
-              "name": "yRatio",
-              "type": "double",
-              "optional": false,
-              "default": null,
-              "description": "Pixels per document unit on the y axis."
-            }
-          ],
-          "deprecated": false,
-          "returns": {
-            "type": "double",
-            "description": "The top offset in pixels."
-          },
-          "example": {
-            "language": "csharp",
-            "code": "var top = FieldUtils.GetRTop(120, 24, 792, 1.5);"
-          }
-        }
-      ]
-    },
-    {
-      "operationId": "fieldUtil.getRLeft",
-      "group": "FieldUtils",
-      "page": "Helpers",
-      "gettingStarted": false,
-      "summary": "Returns the rendered left offset for a field: its PDF x scaled to pixels.",
-      "variants": [
-        {
-          "language": "csharp",
-          "signature": "double GetRLeft(double x, double ratio)",
-          "params": [
-            {
-              "name": "x",
-              "type": "double",
-              "optional": false,
-              "default": null,
-              "description": "The field's PDF x position."
-            },
-            {
-              "name": "ratio",
-              "type": "double",
-              "optional": false,
-              "default": null,
-              "description": "Pixels per document unit on the x axis."
-            }
-          ],
-          "deprecated": false,
-          "returns": {
-            "type": "double",
-            "description": "The left offset in pixels."
-          },
-          "example": {
-            "language": "csharp",
-            "code": "var left = FieldUtils.GetRLeft(72, 1.5);"
-          }
-        }
-      ]
-    },
-    {
-      "operationId": "fieldUtil.getRValue",
-      "group": "FieldUtils",
-      "page": "Helpers",
-      "gettingStarted": false,
-      "summary": "Returns a document-space value scaled to rendered pixels.",
-      "variants": [
-        {
-          "language": "csharp",
-          "signature": "double GetRValue(double y, double ratio)",
-          "params": [
-            {
-              "name": "y",
-              "type": "double",
-              "optional": false,
-              "default": null,
-              "description": "The value in document units."
-            },
-            {
-              "name": "ratio",
-              "type": "double",
-              "optional": false,
-              "default": null,
-              "description": "Pixels per document unit."
-            }
-          ],
-          "deprecated": false,
-          "returns": {
-            "type": "double",
-            "description": "The value in pixels."
-          },
-          "example": {
-            "language": "csharp",
-            "code": "var value = FieldUtils.GetRValue(48, 1.5);"
-          }
-        }
-      ]
-    },
-    {
-      "operationId": "fieldUtil.rescale",
-      "group": "FieldUtils",
-      "page": "Helpers",
-      "gettingStarted": false,
-      "summary": "Returns a value scaled by a ratio.",
-      "variants": [
-        {
-          "language": "csharp",
-          "signature": "double Rescale(double r, double n)",
-          "params": [
-            {
-              "name": "r",
-              "type": "double",
-              "optional": false,
-              "default": null,
-              "description": "The value to scale."
-            },
-            {
-              "name": "n",
-              "type": "double",
-              "optional": false,
-              "default": null,
-              "description": "The ratio to scale by."
-            }
-          ],
-          "deprecated": false,
-          "returns": {
-            "type": "double",
-            "description": "The scaled value."
-          },
-          "example": {
-            "language": "csharp",
-            "code": "var scaled = FieldUtils.Rescale(100, 1.5);"
-          }
-        }
-      ]
-    },
-    {
-      "operationId": "fieldUtil.blobToBase64",
-      "group": "FieldUtils",
-      "page": "Helpers",
-      "gettingStarted": false,
-      "summary": "Encodes raw bytes as a base64 string. Adapted from the js-sdk's blobToBase64, which reads a browser Blob through FileReader and resolves a data URL. A byte array carries no MIME type, so this returns the bare base64 payload; use BytesToDataUrl when the \"data:<type>;base64,\" prefix is needed.",
-      "variants": [
-        {
-          "language": "csharp",
-          "signature": "string BytesToBase64(byte[] data)",
-          "params": [
-            {
-              "name": "data",
-              "type": "byte[]",
-              "optional": false,
-              "default": null,
-              "description": "The bytes to encode."
-            }
-          ],
-          "deprecated": false,
-          "returns": {
-            "type": "string",
-            "description": "The base64-encoded string."
-          },
-          "example": {
-            "language": "csharp",
-            "code": "var base64 = FieldUtils.BytesToBase64(pdfBytes);"
           }
         }
       ]

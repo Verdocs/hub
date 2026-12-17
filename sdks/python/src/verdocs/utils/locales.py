@@ -338,6 +338,10 @@ def get_country_by_code(code: str) -> Country | None:
 
     Returns:
         The matching Country, or None.
+
+    @sdkOperation locale.getCountryByCode
+    @sdkGroup Locale
+    @sdkPage Helpers
     """
     for country in COUNTRIES:
         if country.code == code:
@@ -356,22 +360,42 @@ def get_country_by_code(code: str) -> Country | None:
 
 
 def is_french_guiana(code: str) -> bool:
-    """Whether the code starts with French Guiana's +594 prefix."""
+    """Whether the code starts with French Guiana's +594 prefix.
+
+    @sdkOperation locale.isFrenchGuiana
+    @sdkGroup Locale
+    @sdkPage Helpers
+    """
     return code[:4] == "+594"
 
 
 def is_guadeloupe(code: str) -> bool:
-    """Whether the code starts with Guadeloupe's +590 prefix."""
+    """Whether the code starts with Guadeloupe's +590 prefix.
+
+    @sdkOperation locale.isGuadeloupe
+    @sdkGroup Locale
+    @sdkPage Helpers
+    """
     return code[:4] == "+590"
 
 
 def is_martinique(code: str) -> bool:
-    """Whether the code starts with Martinique's +596 prefix."""
+    """Whether the code starts with Martinique's +596 prefix.
+
+    @sdkOperation locale.isMartinique
+    @sdkGroup Locale
+    @sdkPage Helpers
+    """
     return code[:4] == "+596"
 
 
 def is_mayotte(code: str) -> bool:
-    """Whether the code starts with the Mayotte/Reunion +262 prefix."""
+    """Whether the code starts with the Mayotte/Reunion +262 prefix.
+
+    @sdkOperation locale.isMayotte
+    @sdkGroup Locale
+    @sdkPage Helpers
+    """
     return code[:4] == "+262"
 
 
@@ -385,6 +409,10 @@ def get_plus_one_country(code: str) -> Country | None:
 
     Returns:
         The matching Country, or None for unrecognized prefixes.
+
+    @sdkOperation locale.getPlusOneCountry
+    @sdkGroup Locale
+    @sdkPage Helpers
     """
     name = _PLUS_ONE_PREFIXES.get(code[:5])
     if name is None:
@@ -393,18 +421,33 @@ def get_plus_one_country(code: str) -> Country | None:
 
 
 def is_canada(code: str) -> bool:
-    """Whether a "+1" code carries a Canadian area code."""
+    """Whether a "+1" code carries a Canadian area code.
+
+    @sdkOperation locale.isCanada
+    @sdkGroup Locale
+    @sdkPage Helpers
+    """
     prefix = code[:5]
     return any("+1" + area == prefix for area in _CANADIAN_AREA_CODES)
 
 
 def is_american_samoa(code: str) -> bool:
-    """Whether the code starts with American Samoa's +1684 prefix."""
+    """Whether the code starts with American Samoa's +1684 prefix.
+
+    @sdkOperation locale.isAmericanSamoa
+    @sdkGroup Locale
+    @sdkPage Helpers
+    """
     return code[:5] == "+1684"
 
 
 def is_dominican_republic(code: str) -> bool:
-    """Whether the code starts with a Dominican Republic prefix (+1809/+1829/+1849)."""
+    """Whether the code starts with a Dominican Republic prefix (+1809/+1829/+1849).
+
+    @sdkOperation locale.isDominicanRepublic
+    @sdkGroup Locale
+    @sdkPage Helpers
+    """
     return code[:5] == "+1809" or code[:5] == "+1829" or code[:5] == "+1849"
 
 
@@ -414,6 +457,10 @@ def is_puerto_rico(code: str) -> bool:
     The js-sdk compares against "+" twice where the real prefixes are +1787
     and +1939, so this returns True only for the literal string "+". Kept
     as-is per the true-up policy of porting quirks rather than fixing them.
+
+    @sdkOperation locale.isPuertoRico
+    @sdkGroup Locale
+    @sdkPage Helpers
     """
     return code[:5] == "+"
 
@@ -431,6 +478,10 @@ def get_matching_country(code: str, substrings: int) -> int:
 
     Returns:
         How many COUNTRIES rows carry exactly that code prefix.
+
+    @sdkOperation locale.getMatchingCountry
+    @sdkGroup Locale
+    @sdkPage Helpers
     """
     to_match = code[: max(0, substrings)]
     return sum(1 for country in COUNTRIES if country.code == to_match)
