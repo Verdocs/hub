@@ -28905,11 +28905,15 @@
                   },
                   "dob": {
                     "type": "string",
-                    "description": "If KBA-based authentication is used, the recipient's date of birth to prefill. May only be changed if the recipient has not already completed KBA-based auth."
+                    "description": "The recipient's date of birth, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true. May only be changed if the recipient has not already completed KBA-based auth."
                   },
                   "ssn_last_4": {
                     "type": "string",
-                    "description": "If KBA-based authentication is used, the recipient's SSN-last-4 to prefill. May only be changed if the recipient has not already completed KBA-based auth."
+                    "description": "The last 4 digits of the recipient's SSN, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true. May only be changed if the recipient has not already completed KBA-based auth."
+                  },
+                  "match_identifiers": {
+                    "type": "boolean",
+                    "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries. May only be changed if the recipient has not already completed KBA-based auth."
                   }
                 }
               }
@@ -35658,7 +35662,7 @@
           },
           "dob": {
             "type": "string",
-            "description": "Pre-fill KBA date-of-birth for the recipient, if known."
+            "description": "The recipient's date of birth, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true."
           },
           "email": {
             "type": "string",
@@ -35667,6 +35671,10 @@
           "first_name": {
             "type": "string",
             "description": "The name of the recipient as it will be displayed in reports and queries, e.g. 'Paige Turner'."
+          },
+          "match_identifiers": {
+            "type": "boolean",
+            "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries."
           },
           "message": {
             "type": "string",
@@ -35702,7 +35710,7 @@
           },
           "ssn_last_4": {
             "type": "string",
-            "description": "Pre-fill KBA SSN-Last-4 for the recipient, if known."
+            "description": "The last 4 digits of the recipient's SSN, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true."
           },
           "state": {
             "type": "string",
@@ -35744,7 +35752,7 @@
           },
           "dob": {
             "type": "string",
-            "description": "Pre-fill KBA date-of-birth for the recipient, if known."
+            "description": "The recipient's date of birth, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true."
           },
           "email": {
             "type": "string",
@@ -35753,6 +35761,10 @@
           "first_name": {
             "type": "string",
             "description": "The name of the recipient as it will be displayed in reports and queries, e.g. 'Paige Turner'."
+          },
+          "match_identifiers": {
+            "type": "boolean",
+            "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries."
           },
           "message": {
             "type": "string",
@@ -35780,7 +35792,7 @@
           },
           "ssn_last_4": {
             "type": "string",
-            "description": "Pre-fill KBA SSN-Last-4 for the recipient, if known."
+            "description": "The last 4 digits of the recipient's SSN, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true."
           },
           "state": {
             "type": "string",
@@ -37751,7 +37763,7 @@
           },
           "dob": {
             "type": "string",
-            "description": "Date of birth. Only used in KBA workflows."
+            "description": "Date of birth. Only used in KBA workflows. Not returned to the signer."
           },
           "full_name": {
             "type": "string",
@@ -37772,6 +37784,10 @@
           "locale": {
             "type": "string",
             "description": "The long-form timezone."
+          },
+          "match_identifiers": {
+            "type": "boolean",
+            "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries."
           },
           "order": {
             "type": "integer",
@@ -37795,7 +37811,7 @@
           },
           "ssn_last_4": {
             "type": "string",
-            "description": "Last 4 digits of SSN. Only used in KBA workflows."
+            "description": "Last 4 digits of SSN. Only used in KBA workflows. Not returned to the signer."
           },
           "state": {
             "type": "string",
@@ -39105,7 +39121,7 @@
           },
           "dob": {
             "type": "string",
-            "description": "If KBA-based authentication is used, the recipient's date of birth to prefill. May only be changed if the recipient has not already completed KBA-based auth."
+            "description": "The recipient's date of birth, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true. May only be changed if the recipient has not already completed KBA-based auth."
           },
           "email": {
             "type": "string",
@@ -39114,6 +39130,10 @@
           "first_name": {
             "type": "string",
             "description": "The name of the recipient as it will be displayed in reports and queries, e.g. 'Paige Turner'."
+          },
+          "match_identifiers": {
+            "type": "boolean",
+            "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries. May only be changed if the recipient has not already completed KBA-based auth."
           },
           "message": {
             "type": "string",
@@ -39133,7 +39153,7 @@
           },
           "ssn_last_4": {
             "type": "string",
-            "description": "If KBA-based authentication is used, the recipient's SSN-Last-4 to prefill. May only be changed if the recipient has not already completed KBA-based auth."
+            "description": "The last 4 digits of the recipient's SSN, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true. May only be changed if the recipient has not already completed KBA-based auth."
           },
           "state": {
             "type": "string",
