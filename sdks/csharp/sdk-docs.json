@@ -1,7 +1,7 @@
 {
   "language": "csharp",
   "package": "Verdocs.Sdk",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "groups": {
     "envelope": {
       "id": "envelope",
@@ -4733,7 +4733,7 @@
           "gettingStarted": false,
           "resource": "function",
           "signature": "Task\u003CClickwrapAcceptanceList\u003E ListAcceptancesAsync(ListClickwrapAcceptancesOptions options, CancellationToken cancellationToken = default)",
-          "summary": "Finds recorded acceptances and declines, newest first. Search by UserId, or by one metadata key and value.",
+          "summary": "Finds recorded acceptances and declines, newest first. Search by AgreementId, by UserId, or by one metadata key and value.",
           "params": [
             {
               "name": "options",
