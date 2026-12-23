@@ -165,6 +165,10 @@ export interface IOrganization {
   timezone?: string | null;
   /** If set, the organization may not be deleted. Must be set to false before calling DELETE. Defaults to true (protected). */
   deletion_protected: boolean;
+  /** How many KBA attempts each signer gets, 1 to 3. Null uses the parent organization's setting, or 1 at the top level. */
+  recipient_kba_attempts?: number | null;
+  /** Protect existing orgs from the required recipient matching update. */
+  readonly require_recipient_match?: boolean | null;
   created_at: string;
   updated_at: string;
 
@@ -956,6 +960,8 @@ export interface IRecipient {
   auth_methods?: TRecipientAuthMethod[] | null;
   /** The status of each auth method enabled. */
   auth_method_states?: Record<TRecipientAuthMethod, 'complete' | 'failed' | 'challenge' | 'questions' | 'differentiator' | null> | null;
+  /** KBA attempts this signer has started. Each one asks a new set of questions. Resets to 0 when the sender resets the recipient. */
+  kba_attempts?: number;
   /**
    * If auth_method is set to "passcode" this is the passcode required. For security reasons, this
    * field will only be visible to the creator of the envelope.
