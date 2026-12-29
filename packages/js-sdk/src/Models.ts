@@ -167,7 +167,7 @@ export interface IOrganization {
   deletion_protected: boolean;
   /** How many KBA attempts each signer gets, 1 to 3. Null uses the parent organization's setting, or 1 at the top level. */
   recipient_kba_attempts?: number | null;
-  /** Protect existing orgs from the required recipient matching update. */
+  /** Whether KBA and ID check recipients must match the date of birth and SSN last 4 set by the sender. */
   readonly require_recipient_match?: boolean | null;
   created_at: string;
   updated_at: string;
@@ -913,7 +913,7 @@ export interface IRecipient {
   disclosures_accepted_at?: string | null;
   /** Date of birth. Only used in KBA workflows. Not returned to the signer. */
   dob?: string | null;
-  /** If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries. */
+  /** If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Requires both values, and KBA or ID check as an auth method. A mismatch gets three tries. */
   match_identifiers?: boolean;
   /**
    * The sequence number indicates the order in which Recipients act. Multiple recipients may have the same sequence

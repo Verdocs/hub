@@ -77,7 +77,7 @@ export interface ICreateEnvelopeRecipientFromTemplate {
   dob?: string;
   /** The last 4 digits of the recipient's SSN, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true. */
   ssn_last_4?: string;
-  /** If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries. */
+  /** If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Requires both values, and KBA or ID check as an auth method. A mismatch gets three tries. */
   match_identifiers?: boolean;
 }
 
@@ -156,7 +156,7 @@ export interface ICreateEnvelopeRecipientDirectly {
   dob?: string;
   /** The last 4 digits of the recipient's SSN, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true. */
   ssn_last_4?: string;
-  /** If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries. */
+  /** If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Requires both values, and KBA or ID check as an auth method. A mismatch gets three tries. */
   match_identifiers?: boolean;
 }
 export interface IRecipientDisclosureAgreeBody {
@@ -299,7 +299,7 @@ export interface IUpdateRecipientParams {
   dob?: string;
   /** The last 4 digits of the recipient's SSN, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true. May only be changed if the recipient has not already completed KBA-based auth. */
   ssn_last_4?: string;
-  /** If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries. May only be changed if the recipient has not already completed KBA-based auth. */
+  /** If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Requires both values, and KBA or ID check as an auth method. A mismatch gets three tries. May only be changed if the recipient has not already completed KBA-based auth. */
   match_identifiers?: boolean;
   /** If set, the recipient will not be allowed to change their legal name. */
   name_locked?: string;
@@ -611,6 +611,8 @@ export interface IAuthenticateRecipientViaKBARequest {
   dob?: string;
   /** For organizations in the KBA sandbox, whether to pass, fail, or ask the sandbox questions (the default). */
   sandbox_test_type?: 'pass' | 'fail' | 'questions';
+  /** Send true with every KBA request if your signing UI can show challenge questions and let the signer try again. Without it, the signer gets one attempt and no challenge questions. */
+  supports_retries?: boolean;
   responses?: IKBAResponse[];
 }
 
