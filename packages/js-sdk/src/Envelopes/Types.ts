@@ -73,10 +73,12 @@ export interface ICreateEnvelopeRecipientFromTemplate {
   state?: string;
   /** Pre-fill KBA zip for the recipient, if known. */
   zip?: string;
-  /** Pre-fill KBA date-of-birth for the recipient, if known. */
+  /** The recipient's date of birth, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true. */
   dob?: string;
-  /** Pre-fill KBA SSN-Last-4 for the recipient, if known. */
+  /** The last 4 digits of the recipient's SSN, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true. */
   ssn_last_4?: string;
+  /** If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries. */
+  match_identifiers?: boolean;
 }
 
 export interface ICreateEnvelopeRecipientDirectly {
@@ -150,10 +152,12 @@ export interface ICreateEnvelopeRecipientDirectly {
   state?: string;
   /** Pre-fill KBA zip for the recipient, if known. */
   zip?: string;
-  /** Pre-fill KBA date-of-birth for the recipient, if known. */
+  /** The recipient's date of birth, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true. */
   dob?: string;
-  /** Pre-fill KBA SSN-Last-4 for the recipient, if known. */
+  /** The last 4 digits of the recipient's SSN, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true. */
   ssn_last_4?: string;
+  /** If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries. */
+  match_identifiers?: boolean;
 }
 export interface IRecipientDisclosureAgreeBody {
   locale?: string | null;
@@ -291,10 +295,12 @@ export interface IUpdateRecipientParams {
   state?: string;
   /** If KBA-based authentication is used, the recipient's zip code to prefill. May only be changed if the recipient has not already completed KBA-based auth. */
   zip?: string;
-  /** If KBA-based authentication is used, the recipient's date of birth to prefill. May only be changed if the recipient has not already completed KBA-based auth. */
+  /** The recipient's date of birth, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true. May only be changed if the recipient has not already completed KBA-based auth. */
   dob?: string;
-  /** If KBA-based authentication is used, the recipient's SSN-Last-4 to prefill. May only be changed if the recipient has not already completed KBA-based auth. */
+  /** The last 4 digits of the recipient's SSN, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true. May only be changed if the recipient has not already completed KBA-based auth. */
   ssn_last_4?: string;
+  /** If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries. May only be changed if the recipient has not already completed KBA-based auth. */
+  match_identifiers?: boolean;
   /** If set, the recipient will not be allowed to change their legal name. */
   name_locked?: string;
 }
