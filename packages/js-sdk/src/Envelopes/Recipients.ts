@@ -363,7 +363,7 @@ export const delegateRecipient = (
  * @apiBody string zip? If KBA-based authentication is used, the recipient's zip code to prefill. May only be changed if the recipient has not already completed KBA-based auth.
  * @apiBody string dob? The recipient's date of birth, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true. May only be changed if the recipient has not already completed KBA-based auth.
  * @apiBody string ssn_last_4? The last 4 digits of the recipient's SSN, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true. May only be changed if the recipient has not already completed KBA-based auth.
- * @apiBody boolean match_identifiers? If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Requires both values, and KBA or ID check as an auth method. A mismatch gets three tries. May only be changed if the recipient has not already completed KBA-based auth.
+ * @apiBody boolean match_identifiers? If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Requires both values, and KBA as an auth method. A mismatch gets three tries. May only be changed if the recipient has not already completed KBA-based auth.
  * @apiSuccess IRecipient . The updated Recipient.
  *
  * @sdkOperation recipient.updateRecipient
