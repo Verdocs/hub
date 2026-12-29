@@ -1,3 +1,4 @@
+/// <reference types="node" /> 
 // NOTE: This logic will probably be moving to the generator. (aka js-sdk)
 import { readFile, writeFile } from 'node:fs/promises';
 import fs from 'node:fs'

@@ -43,6 +43,12 @@ public static class EventName
     /// <summary>A recipient was invited to sign.</summary>
     public const string RecipientInvited = "recipient:invited";
 
+    /// <summary>A qualified recipient was invited to sign through eID Easy with a QES.</summary>
+    public const string RecipientQesInvited = "recipient:qes_invited";
+
+    /// <summary>An advanced recipient was invited to sign through eID Easy with an AES.</summary>
+    public const string RecipientAesInvited = "recipient:aes_invited";
+
     /// <summary>An envelope was canceled.</summary>
     public const string EnvelopeCanceled = "envelope:canceled";
 

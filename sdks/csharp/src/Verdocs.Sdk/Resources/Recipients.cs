@@ -227,6 +227,66 @@ public sealed class Recipients
     }
 
     /// <summary>
+    /// Starts an AES/QES signing session on eID Easy for an "advanced" or "qualified" recipient
+    /// and returns the page to send them to. Requires a signing session. This is the last step,
+    /// after every recipient has signed and submitted their Verdocs fields: all "advanced" signers
+    /// go first, then all "qualified" signers. Check <see cref="GetCertificateStateAsync"/> first,
+    /// because the API rejects this unless the signer's state is "ready" or "in_progress". eID Easy
+    /// sends the signer back to the return URL with certificate_result set to "signed", "fail" or
+    /// "cancel"; a "signed" return still needs <see cref="GetCertificateStateAsync"/> to confirm
+    /// the signature.
+    ///
+    /// <example>
+    /// <code>
+    /// var session = await endpoint.Recipients.StartCertificateSessionAsync(new StartCertificateSessionRequest
+    /// {
+    ///     ReturnUrl = "https://example.com/sign",
+    /// });
+    /// // Redirect the signer's browser to session.SigningPageUrl
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="request">Where eID Easy sends the signer back to. Null uses the signer's signing link.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The eID Easy signing page to send the signer to.</returns>
+    /// <exception cref="VerdocsApiException">The call failed, for example because the recipient isn't "advanced" or "qualified", or it isn't their turn yet.</exception>
+    /// <sdkOperation>recipient.startCertificateSession</sdkOperation>
+    /// <sdkGroup>Recipient</sdkGroup>
+    /// <sdkPage>Endpoints</sdkPage>
+    public Task<StartCertificateSessionResponse> StartCertificateSessionAsync(
+        StartCertificateSessionRequest? request = null,
+        CancellationToken cancellationToken = default) =>
+        _endpoint.SendAsync<StartCertificateSessionResponse>(
+            HttpMethod.Post,
+            "/v2/sign/certificate/start",
+            request ?? new StartCertificateSessionRequest(),
+            cancellationToken);
+
+    /// <summary>
+    /// Gets where the signer stands in the envelope's AES/QES phase. Requires a signing session.
+    /// Poll it after the signer submits (to see "waiting" become "ready") and after they return
+    /// from eID Easy (to see "in_progress" become "signed" once the signature is processed).
+    ///
+    /// <example>
+    /// <code>
+    /// var state = await endpoint.Recipients.GetCertificateStateAsync();
+    /// if (state.CertificateState == CertificateState.Ready)
+    /// {
+    ///     // Offer the eID Easy step
+    /// }
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The signer's state, which is null for recipients who aren't "advanced" or "qualified".</returns>
+    /// <exception cref="VerdocsApiException">The call failed, for example because the session is not a signing session.</exception>
+    /// <sdkOperation>recipient.getCertificateState</sdkOperation>
+    /// <sdkGroup>Recipient</sdkGroup>
+    /// <sdkPage>Endpoints</sdkPage>
+    public Task<CertificateStateResponse> GetCertificateStateAsync(CancellationToken cancellationToken = default) =>
+        _endpoint.SendAsync<CertificateStateResponse>(HttpMethod.Get, "/v2/sign/certificate/state", null, cancellationToken);
+
+    /// <summary>
     /// Delegates the recipient's signing responsibility to someone else. The envelope sender
     /// must have enabled delegation, and only the recipient may call this (a signing session).
     /// The original role is renamed to record the delegation and a new recipient with the same

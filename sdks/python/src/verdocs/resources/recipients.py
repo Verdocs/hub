@@ -1,9 +1,9 @@
 """Recipient and signing-session operations (js-sdk: Envelopes/Recipients.ts).
 
-The signing-side calls here (agree, decline, submit, verify_signer) expect a
-signing session on the endpoint, minted by start_signing_session or taken
-from get_in_person_link; the endpoint sends signing tokens under the header
-the deployed API expects. The creator-side calls (update, remind, reset,
+The signing-side calls here (agree, decline, submit, verify_signer, and the
+AES/QES certificate calls) expect a signing session on the endpoint, minted
+by start_signing_session or taken from get_in_person_link; the endpoint sends
+signing tokens under the header the deployed API expects. The creator-side calls (update, remind, reset,
 get_in_person_link) expect a user session.
 """
 
@@ -14,6 +14,9 @@ from urllib.parse import quote
 
 from ..models.core import Recipient
 from ..models.envelopes import (
+    CertificateSessionStartParams,
+    CertificateSessionStartResponse,
+    CertificateStateResponse,
     InPersonLinkResponse,
     RecipientAgreeParams,
     RecipientDelegateParams,
@@ -249,6 +252,71 @@ class Recipients:
         """
         response = self._endpoint._request("POST", f"{_SIGN_PATH}/verify", json=_verify_body(params))
         return SignerTokenResponse.model_validate(response.json())
+
+    def start_certificate_session(
+        self, params: CertificateSessionStartParams | None = None
+    ) -> CertificateSessionStartResponse:
+        """Start an AES/QES signing session on eID Easy for an 'advanced' or 'qualified' recipient.
+
+        Calls POST /v2/sign/certificate/start with a signing session. This is
+        the last step, after every recipient has signed and submitted their
+        Verdocs fields: all 'advanced' signers go first, then all 'qualified'
+        signers. Check get_certificate_state first, because the API rejects
+        this unless the signer's certificate_state is 'ready' or
+        'in_progress'. eID Easy sends the signer back to return_url with
+        certificate_result set to 'signed', 'fail' or 'cancel'; a 'signed'
+        return still needs get_certificate_state to confirm the signature.
+        Mirrors js-sdk startCertificateSession.
+
+        Example:
+            session = endpoint.recipients.start_certificate_session(
+                CertificateSessionStartParams(return_url="https://example.com/sign")
+            )
+            # Send the signer's browser to session.signing_page_url
+
+        Args:
+            params: Where eID Easy sends the signer back to. Defaults to the
+                signer's signing link.
+
+        Returns:
+            The eID Easy signing page to send the signer to.
+
+        Raises:
+            AuthenticationError: The endpoint has no valid signing session.
+            VerdocsAPIError: The recipient isn't 'advanced' or 'qualified', or
+                it isn't their turn yet.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation recipient.startCertificateSession
+        @sdkGroup Recipient
+        @sdkPage Endpoints
+        """
+        body = params.model_dump(mode="json", exclude_unset=True) if params is not None else {}
+        response = self._endpoint._request("POST", f"{_SIGN_PATH}/certificate/start", json=body)
+        return CertificateSessionStartResponse.model_validate(response.json())
+
+    def get_certificate_state(self) -> CertificateStateResponse:
+        """Get where the signer stands in the envelope's AES/QES phase.
+
+        Calls GET /v2/sign/certificate/state with a signing session. Poll
+        this after the signer submits (to see 'waiting' become 'ready') and
+        after they return from eID Easy (to see 'in_progress' become 'signed'
+        once the signature is processed). Mirrors js-sdk getCertificateState.
+
+        Returns:
+            The signer's certificate_state, which is None for recipients who
+            aren't 'advanced' or 'qualified'.
+
+        Raises:
+            AuthenticationError: The endpoint has no valid signing session.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation recipient.getCertificateState
+        @sdkGroup Recipient
+        @sdkPage Endpoints
+        """
+        response = self._endpoint._request("GET", f"{_SIGN_PATH}/certificate/state")
+        return CertificateStateResponse.model_validate(response.json())
 
     def delegate(self, envelope_id: str, role_name: str, params: RecipientDelegateParams) -> Recipient:
         """Delegate this recipient's signing responsibility to someone else.
@@ -587,6 +655,63 @@ class AsyncRecipients:
         """
         response = await self._endpoint._request("POST", f"{_SIGN_PATH}/verify", json=_verify_body(params))
         return SignerTokenResponse.model_validate(response.json())
+
+    async def start_certificate_session(
+        self, params: CertificateSessionStartParams | None = None
+    ) -> CertificateSessionStartResponse:
+        """Start an AES/QES signing session on eID Easy for an 'advanced' or 'qualified' recipient.
+
+        Calls POST /v2/sign/certificate/start with a signing session. This is
+        the last step, after every recipient has signed and submitted their
+        Verdocs fields: all 'advanced' signers go first, then all 'qualified'
+        signers. Check get_certificate_state first, because the API rejects
+        this unless the signer's certificate_state is 'ready' or
+        'in_progress'. eID Easy sends the signer back to return_url with
+        certificate_result set to 'signed', 'fail' or 'cancel'; a 'signed'
+        return still needs get_certificate_state to confirm the signature.
+        Mirrors js-sdk startCertificateSession.
+
+        Example:
+            session = await endpoint.recipients.start_certificate_session(
+                CertificateSessionStartParams(return_url="https://example.com/sign")
+            )
+            # Send the signer's browser to session.signing_page_url
+
+        Args:
+            params: Where eID Easy sends the signer back to. Defaults to the
+                signer's signing link.
+
+        Returns:
+            The eID Easy signing page to send the signer to.
+
+        Raises:
+            AuthenticationError: The endpoint has no valid signing session.
+            VerdocsAPIError: The recipient isn't 'advanced' or 'qualified', or
+                it isn't their turn yet.
+            VerdocsConnectionError: The request never reached the API.
+        """
+        body = params.model_dump(mode="json", exclude_unset=True) if params is not None else {}
+        response = await self._endpoint._request("POST", f"{_SIGN_PATH}/certificate/start", json=body)
+        return CertificateSessionStartResponse.model_validate(response.json())
+
+    async def get_certificate_state(self) -> CertificateStateResponse:
+        """Get where the signer stands in the envelope's AES/QES phase.
+
+        Calls GET /v2/sign/certificate/state with a signing session. Poll
+        this after the signer submits (to see 'waiting' become 'ready') and
+        after they return from eID Easy (to see 'in_progress' become 'signed'
+        once the signature is processed). Mirrors js-sdk getCertificateState.
+
+        Returns:
+            The signer's certificate_state, which is None for recipients who
+            aren't 'advanced' or 'qualified'.
+
+        Raises:
+            AuthenticationError: The endpoint has no valid signing session.
+            VerdocsConnectionError: The request never reached the API.
+        """
+        response = await self._endpoint._request("GET", f"{_SIGN_PATH}/certificate/state")
+        return CertificateStateResponse.model_validate(response.json())
 
     async def delegate(self, envelope_id: str, role_name: str, params: RecipientDelegateParams) -> Recipient:
         """Delegate this recipient's signing responsibility to someone else.

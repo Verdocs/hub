@@ -583,6 +583,32 @@ public static class SamplePayloads
         }
         """;
 
+    /// <summary>One AES/QES attempt row, as the API stores it after a confirmed QES.</summary>
+    public const string CertificateSignature = """
+        {
+          "id": "6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c9d",
+          "envelope_id": "e-1",
+          "role_name": "Recipient 1",
+          "document_id": "d-1",
+          "file_name": "contract.pdf",
+          "provider": "eideasy",
+          "provider_doc_id": "eid-doc-1",
+          "status": "signed",
+          "input_sha256": "aaaa",
+          "output_sha256": "bbbb",
+          "signing_method": "mid-signature",
+          "signature_level": "qualified",
+          "baseline_verified": "true",
+          "signer_country": "LT",
+          "signer_name": "Paige Turner",
+          "error": null,
+          "expires_at": "2026-12-12T00:00:00.000Z",
+          "signed_at": "2026-12-11T12:00:00.000Z",
+          "created_at": "2026-12-11T11:55:00.000Z",
+          "updated_at": "2026-12-11T12:00:00.000Z"
+        }
+        """;
+
     /// <summary>One entry from the GET /v2/invitations response array.</summary>
     public const string OrganizationInvitation = """
         {

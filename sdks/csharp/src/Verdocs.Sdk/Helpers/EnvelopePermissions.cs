@@ -245,6 +245,65 @@ public static class EnvelopePermissions
         !SettledRecipientStatuses.Contains(recipient.Status);
 
     /// <summary>
+    /// True when the recipient must finish by signing through eID Easy with a QES, once every
+    /// recipient has submitted. Ports the js-sdk's isQualifiedRecipient.
+    ///
+    /// <example>
+    /// <code>
+    /// var needsQes = EnvelopePermissions.IsQualifiedRecipient(recipient);
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="recipient">The recipient to check.</param>
+    /// <returns>True when the recipient's signature level is "qualified".</returns>
+    /// <sdkOperation>envelope.isQualifiedRecipient</sdkOperation>
+    /// <sdkGroup>Envelope</sdkGroup>
+    /// <sdkPage>Helpers</sdkPage>
+    public static bool IsQualifiedRecipient(Recipient? recipient) =>
+        recipient?.SignatureLevel == RecipientSignatureLevel.Qualified;
+
+    /// <summary>
+    /// True when the recipient must finish by signing through eID Easy with an AES (or a QES),
+    /// once every recipient has submitted. Use <see cref="IsCertificateRecipient"/> when either
+    /// level will do, for example to show the certificate step. Ports the js-sdk's
+    /// isAdvancedRecipient.
+    ///
+    /// <example>
+    /// <code>
+    /// var needsAes = EnvelopePermissions.IsAdvancedRecipient(recipient);
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="recipient">The recipient to check.</param>
+    /// <returns>True when the recipient's signature level is "advanced".</returns>
+    /// <sdkOperation>envelope.isAdvancedRecipient</sdkOperation>
+    /// <sdkGroup>Envelope</sdkGroup>
+    /// <sdkPage>Helpers</sdkPage>
+    public static bool IsAdvancedRecipient(Recipient? recipient) =>
+        recipient?.SignatureLevel == RecipientSignatureLevel.Advanced;
+
+    /// <summary>
+    /// True when the recipient must finish by signing through eID Easy with an AES or QES, once
+    /// every recipient has submitted. Ports the js-sdk's isCertificateRecipient.
+    ///
+    /// <example>
+    /// <code>
+    /// if (EnvelopePermissions.IsCertificateRecipient(recipient))
+    /// {
+    ///     var state = await endpoint.Recipients.GetCertificateStateAsync();
+    /// }
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="recipient">The recipient to check.</param>
+    /// <returns>True when the recipient's signature level is "advanced" or "qualified".</returns>
+    /// <sdkOperation>envelope.isCertificateRecipient</sdkOperation>
+    /// <sdkGroup>Envelope</sdkGroup>
+    /// <sdkPage>Helpers</sdkPage>
+    public static bool IsCertificateRecipient(Recipient? recipient) =>
+        IsAdvancedRecipient(recipient) || IsQualifiedRecipient(recipient);
+
+    /// <summary>
     /// The recipients who still have a pending action, in the envelope's stored order. Ports
     /// the js-sdk's getRecipientsWithActions. Not all of these recipients may be able to act
     /// yet, and a complete, declined, or canceled envelope returns an empty list.

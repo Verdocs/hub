@@ -49,6 +49,15 @@ public sealed record CreateEnvelopeRecipient
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Delegator { get; init; }
 
+    /// <summary>
+    /// "advanced" and "qualified" recipients finish by signing every document through eID Easy
+    /// (an AES or QES) once all recipients have submitted; see <see cref="RecipientSignatureLevel"/>.
+    /// "advanced" needs the organization's signature_level entitlement, and "qualified" needs
+    /// signature_level or qes_sandbox. Can't be changed after the envelope is created.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? SignatureLevel { get; init; }
+
     /// <summary>A custom message for the email or SMS invitation. Leave blank for the default message.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Message { get; init; }
