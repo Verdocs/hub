@@ -1,7 +1,7 @@
 {
   "name": "@verdocs/js-sdk",
   "private": false,
-  "version": "6.21.0",
+  "version": "6.22.0",
   "homepage": "https://github.com/Verdocs/hub/tree/main/packages/js-sdk",
   "description": "Isomorphic JS/TS SDK providing types and API wrappers for the Verdocs platform for Node and browser clients",
   "keywords": [
@@ -59,7 +59,7 @@
     "axios-mock-adapter": "^2.1.0",
     "eslint": "^9.39.4",
     "tsup": "^8.5.1",
-    "tsx": "^4.23.13",
+    "tsx": "^4.23.18",
     "typedoc": "^0.28.20",
     "typescript": "6.0.3",
     "vitest": "^5.0.1"

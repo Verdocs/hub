@@ -165,6 +165,10 @@ export interface IOrganization {
   timezone?: string | null;
   /** If set, the organization may not be deleted. Must be set to false before calling DELETE. Defaults to true (protected). */
   deletion_protected: boolean;
+  /** How many KBA attempts each signer gets, 1 to 3. Null uses the parent organization's setting, or 1 at the top level. */
+  recipient_kba_attempts?: number | null;
+  /** Whether KBA recipients must match the date of birth and SSN last 4 set by the sender. */
+  readonly require_recipient_match?: boolean | null;
   created_at: string;
   updated_at: string;
 
@@ -901,14 +905,16 @@ export interface IRecipient {
   state?: string | null;
   /** Zip code. Only used in KBA workflows. */
   zip?: string | null;
-  /** Last 4 digits of SSN. Only used in KBA workflows. */
+  /** Last 4 digits of SSN. Only used in KBA workflows. Not returned to the signer. */
   ssn_last_4?: string | null;
   /** The disclosure text the recipient accepted. */
   disclosures?: string | null;
   /** Date/time the recipient agreed to their e-signing disclosures. */
   disclosures_accepted_at?: string | null;
-  /** Date of birth. Only used in KBA workflows. */
+  /** Date of birth. Only used in KBA workflows. Not returned to the signer. */
   dob?: string | null;
+  /** If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Requires both values, and KBA as an auth method. A mismatch gets three tries. */
+  match_identifiers?: boolean;
   /**
    * The sequence number indicates the order in which Recipients act. Multiple recipients may have the same sequence
    * number, in which case they may act in parallel. (e.g. all Recipients at sequence 2 will receive invites once
@@ -955,8 +961,10 @@ export interface IRecipient {
   auth_step?: TRecipientAuthStep | null;
   /** The types of authentication/verification required for this recipient. */
   auth_methods?: TRecipientAuthMethod[] | null;
-  /** The status of each auth method enabled. 'pending' means the ID check is still waiting on a result. */
+  /** The status of each auth method enabled. */
   auth_method_states?: Record<TRecipientAuthMethod, 'complete' | 'failed' | 'pending' | 'challenge' | 'questions' | 'differentiator' | null> | null;
+  /** KBA attempts this signer has started. Each one asks a new set of questions. Resets to 0 when the sender resets the recipient. */
+  kba_attempts?: number;
   /**
    * If auth_method is set to "passcode" this is the passcode required. For security reasons, this
    * field will only be visible to the creator of the envelope.

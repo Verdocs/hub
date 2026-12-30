@@ -1,5 +1,11 @@
 # @verdocs/conformance
 
+## 6.22.0
+
+### Patch Changes
+
+- Updated dependencies: @verdocs/js-sdk@6.22.0
+
 ## 6.21.0
 
 ### Patch Changes
