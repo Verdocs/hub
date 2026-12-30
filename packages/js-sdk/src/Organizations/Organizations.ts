@@ -185,6 +185,7 @@ export const createOrganization = (
  * @apiBody string timezone? Define the long-form timezone.
  * @apiBody string locale? Define the locale code.
  * @apiBody string(enum: 'production' | 'uat' | 'development') environment? Switch the organization to another environment. Owners only. Envelopes already sent keep the environment they were created in.
+ * @apiBody integer(minimum: 1, maximum: 3) recipient_kba_attempts? How many KBA attempts each signer gets. Each attempt bills. Send null to use the parent organization's setting, or 1 at the top level.
  * @apiSuccess IOrganization . The details for the updated organization
  *
  * @sdkOperation organization.updateOrganization

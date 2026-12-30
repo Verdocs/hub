@@ -165,6 +165,10 @@ export interface IOrganization {
   timezone?: string | null;
   /** If set, the organization may not be deleted. Must be set to false before calling DELETE. Defaults to true (protected). */
   deletion_protected: boolean;
+  /** How many KBA attempts each signer gets, 1 to 3. Null uses the parent organization's setting, or 1 at the top level. */
+  recipient_kba_attempts?: number | null;
+  /** Whether KBA recipients must match the date of birth and SSN last 4 set by the sender. */
+  readonly require_recipient_match?: boolean | null;
   created_at: string;
   updated_at: string;
 
@@ -909,7 +913,7 @@ export interface IRecipient {
   disclosures_accepted_at?: string | null;
   /** Date of birth. Only used in KBA workflows. Not returned to the signer. */
   dob?: string | null;
-  /** If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries. */
+  /** If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Requires both values, and KBA as an auth method. A mismatch gets three tries. */
   match_identifiers?: boolean;
   /**
    * The sequence number indicates the order in which Recipients act. Multiple recipients may have the same sequence
@@ -958,6 +962,8 @@ export interface IRecipient {
   auth_methods?: TRecipientAuthMethod[] | null;
   /** The status of each auth method enabled. */
   auth_method_states?: Record<TRecipientAuthMethod, 'complete' | 'failed' | 'challenge' | 'questions' | 'differentiator' | null> | null;
+  /** KBA attempts this signer has started. Each one asks a new set of questions. Resets to 0 when the sender resets the recipient. */
+  kba_attempts?: number;
   /**
    * If auth_method is set to "passcode" this is the passcode required. For security reasons, this
    * field will only be visible to the creator of the envelope.

@@ -152,6 +152,46 @@ export const getInPersonLink = (endpoint: VerdocsEndpoint, envelope_id: string, 
  * This endpoint should be called to complete each step. If the call fails an error will be
  * thrown.
  *
+ * KBA takes more than one call. Start by sending the signer's name, address, zip, and date of birth. If
+ * `recipient.match_identifiers` is true, `ssn_last_4` is required too, and it and `dob` must match what the sender set. A
+ * mismatch throws, and the signer can correct their details and try again. The third mismatch locks them out.
+ *
+ * Check `recipient.auth_method_states.kba` in each response for what to do next:
+ *
+ * - `questions` or `differentiator`: ask the signer everything in `recipient.kba_questions`, and send their answers in `responses`.
+ * - `challenge`: the signer came close to passing. `recipient.kba_questions` has a new, shorter set. Ask and answer them the same way.
+ * - Empty, with `recipient.auth_step` still `kba`: that attempt failed, but the signer has another. This is a 200, not an error. Ask
+ *   for their details again, including `dob` and `ssn_last_4`, which we never send back. They'll get new questions.
+ * - `complete`: the signer passed. Move on to the next `recipient.auth_step`, if there is one.
+ *
+ * A 429 means a lookup is already running for this signer, usually from a double click. Wait a few seconds before trying again.
+ * It doesn't use up an attempt.
+ *
+ * Signers only get the challenge questions and further attempts if you send `supports_retries`. The organization's
+ * `recipient_kba_attempts` sets how many attempts they get. When the last one fails, the call throws and the signer can't
+ * continue until the sender resets them.
+ *
+ * ```typescript
+ * import {verifySigner} from '@verdocs/js-sdk';
+ *
+ * const {recipient} = await verifySigner(endpoint, {
+ *   auth_method: 'kba',
+ *   supports_retries: true,
+ *   first_name: 'Pat',
+ *   last_name: 'Signer',
+ *   address: '123 Main St',
+ *   city: 'Springfield',
+ *   state: 'IL',
+ *   zip: '62701',
+ *   dob: '01/13/1982',
+ *   ssn_last_4: '1234',
+ * });
+ *
+ * if (recipient.auth_method_states?.kba === 'questions') {
+ *   // Show recipient.kba_questions, then call verifySigner again with the signer's answers in responses
+ * }
+ * ```
+ *
  * @group Recipients
  * @api POST /v2/sign/verify signer
  * @apiBody string(enum:'passcode'|'email'|'sms'|'kba'|'id') auth_method The authentication method being completed
@@ -163,10 +203,11 @@ export const getInPersonLink = (endpoint: VerdocsEndpoint, envelope_id: string, 
  * @apiBody string city? For KBA, the recipient's city
  * @apiBody string state? For KBA, the recipient's state
  * @apiBody string zip? For KBA, the recipient's zip code
- * @apiBody string ssn_last_4? For KBA, the last 4 digits of the recipient's SSN
- * @apiBody string dob? For KBA, the recipient's date of birthx
- * @apiBody string(enum:'pass'|'fail'|'questions') sandbox? For KBA, must have sandbox functionality unlocked
- * @apiBody array(items:IKBAResponse) responses? For KBA, responses to any challenge questions presented
+ * @apiBody string ssn_last_4? For KBA, the last 4 digits of the recipient's SSN. Required if the recipient's match_identifiers is true.
+ * @apiBody string dob? For KBA, the recipient's date of birth
+ * @apiBody string(enum:'pass'|'fail'|'questions') sandbox_test_type? For organizations in the KBA sandbox, whether to pass, fail, or ask the sandbox questions (the default).
+ * @apiBody boolean supports_retries? For KBA, send true with every request if your signing UI can show challenge questions and let the signer try again. Without it, the signer gets one attempt and no challenge questions.
+ * @apiBody array(items:IKBAResponse) responses? For KBA, an answer to every question in the recipient's kba_questions
  * @apiSuccess ISignerTokenResponse . Updated signing session.
  *
  * @sdkOperation recipient.verifySigner
@@ -325,7 +366,7 @@ export const delegateRecipient = (
  * @apiBody string zip? If KBA-based authentication is used, the recipient's zip code to prefill. May only be changed if the recipient has not already completed KBA-based auth.
  * @apiBody string dob? The recipient's date of birth, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true. May only be changed if the recipient has not already completed KBA-based auth.
  * @apiBody string ssn_last_4? The last 4 digits of the recipient's SSN, for KBA. Never shown to the signer. Checked against what they enter only when match_identifiers is true. May only be changed if the recipient has not already completed KBA-based auth.
- * @apiBody boolean match_identifiers? If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries. May only be changed if the recipient has not already completed KBA-based auth.
+ * @apiBody boolean match_identifiers? If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Requires both values, and KBA as an auth method. A mismatch gets three tries. May only be changed if the recipient has not already completed KBA-based auth.
  * @apiSuccess IRecipient . The updated Recipient.
  *
  * @sdkOperation recipient.updateRecipient
