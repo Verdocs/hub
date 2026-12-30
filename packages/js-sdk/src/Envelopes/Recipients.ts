@@ -164,6 +164,9 @@ export const getInPersonLink = (endpoint: VerdocsEndpoint, envelope_id: string, 
  *   for their details again, including `dob` and `ssn_last_4`, which we never send back. They'll get new questions.
  * - `complete`: the signer passed. Move on to the next `recipient.auth_step`, if there is one.
  *
+ * A 429 means a lookup is already running for this signer, usually from a double click. Wait a few seconds before trying again.
+ * It doesn't use up an attempt.
+ *
  * Signers only get the challenge questions and further attempts if you send `supports_retries`. The organization's
  * `recipient_kba_attempts` sets how many attempts they get. When the last one fails, the call throws and the signer can't
  * continue until the sender resets them.
