@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import math
+from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, TypeVar
 from urllib.parse import quote
@@ -23,6 +24,7 @@ from ..errors import VerdocsConnectionError, api_error_from_response
 from ..models.core import Envelope, EnvelopeDocument, EnvelopeField, Recipient, TemplateField
 from ..models.envelopes import (
     EnvelopeCreateParams,
+    EnvelopeDryRun,
     EnvelopeList,
     EnvelopeListParams,
     EnvelopeUpdateParams,
@@ -52,6 +54,17 @@ def _write_body(params: EnvelopeCreateParams | EnvelopeUpdateParams) -> dict[str
     # exclude_unset rather than exclude_none: an explicit None must reach the
     # wire (null disables reminders) while untouched fields stay off it.
     return params.model_dump(mode="json", exclude_unset=True)
+
+
+def _preview_body(params: EnvelopeCreateParams) -> dict[str, Any]:
+    return {**_write_body(params), "dry_run": True}
+
+
+def _reset_body(expires_at: datetime | None) -> dict[str, Any]:
+    body: dict[str, Any] = {"action": "reset"}
+    if expires_at is not None:
+        body["expires_at"] = expires_at.isoformat()
+    return body
 
 
 def _field_path(envelope_id: str, role_name: str, field_name: str) -> str:
@@ -86,9 +99,12 @@ def _multipart_request(
     *,
     data: dict[str, Any] | None = None,
     files: list[tuple[str, Any]] | None = None,
+    timeout: float | None = None,
 ) -> httpx.Response:
+    # timeout overrides the endpoint's for this one call; None keeps the endpoint's.
+    extra: dict[str, Any] = {"timeout": timeout} if timeout is not None else {}
     try:
-        response = endpoint._client.request(method, path, data=data, files=files)
+        response = endpoint._client.request(method, path, data=data, files=files, **extra)
     except httpx.TransportError as exc:
         raise VerdocsConnectionError(f"{method} {path} failed: {exc}") from exc
     if response.status_code >= 400:
@@ -103,9 +119,12 @@ async def _async_multipart_request(
     *,
     data: dict[str, Any] | None = None,
     files: list[tuple[str, Any]] | None = None,
+    timeout: float | None = None,
 ) -> httpx.Response:
+    # timeout overrides the endpoint's for this one call; None keeps the endpoint's.
+    extra: dict[str, Any] = {"timeout": timeout} if timeout is not None else {}
     try:
-        response = await endpoint._client.request(method, path, data=data, files=files)
+        response = await endpoint._client.request(method, path, data=data, files=files, **extra)
     except httpx.TransportError as exc:
         raise VerdocsConnectionError(f"{method} {path} failed: {exc}") from exc
     if response.status_code >= 400:
@@ -268,6 +287,67 @@ class Envelopes:
         @sdkPage Endpoints
         """
         response = self._endpoint._request("PUT", f"{_ENVELOPES_PATH}/{envelope_id}", json={"action": "cancel"})
+        return Envelope.model_validate(response.json())
+
+    def preview(self, params: EnvelopeCreateParams) -> EnvelopeDryRun:
+        """Check a send without making it, via POST /v2/envelopes with dry_run set.
+
+        Runs every check create() makes (template access or the documents'
+        text tags, recipients, brand, prefill_data, and strict mode) and
+        returns the value each field would get, without creating an envelope
+        or contacting anyone. Mirrors js-sdk previewEnvelope.
+
+        Example:
+            preview = endpoint.envelopes.preview(params)
+            if preview.prefill_result and preview.prefill_result.unused_keys:
+                print("Unused keys:", preview.prefill_result.unused_keys)
+
+        Args:
+            params: The same request create() would take.
+
+        Returns:
+            The fields the envelope would include with their starting values,
+            any optional roles left out, and what happened to prefill_data.
+
+        Raises:
+            VerdocsAPIError: The API rejected the request, as create() would have.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation envelope.previewEnvelope
+        @sdkGroup Envelope
+        @sdkPage Endpoints
+        """
+        response = self._endpoint._request("POST", _ENVELOPES_PATH, json=_preview_body(params))
+        return EnvelopeDryRun.model_validate(response.json())
+
+    def reset(self, envelope_id: str, expires_at: datetime | None = None) -> Envelope:
+        """Revive an expired or stalled envelope via PUT /v2/envelopes/{envelope_id}.
+
+        An envelope stopped for a soft reason, like expiring, is reactivated.
+        A recipient with a soft failure, like too many failed authentication
+        attempts, is cleared and gets a fresh invite unless the envelope has
+        no_contact set. Hard stops (canceled, completed, or a recipient who
+        declined) can't be reset and raise instead. Check
+        user_can_reset_envelope first to decide whether to offer it. Called by
+        the envelope creator. Mirrors js-sdk resetEnvelope.
+
+        Args:
+            envelope_id: ID of the envelope to reset.
+            expires_at: The new expiration, which must be in the future. Omit
+                to extend the envelope by its original lifetime.
+
+        Returns:
+            The updated envelope.
+
+        Raises:
+            VerdocsAPIError: The envelope can't be reset.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation envelope.resetEnvelope
+        @sdkGroup Envelope
+        @sdkPage Endpoints
+        """
+        response = self._endpoint._request("PUT", f"{_ENVELOPES_PATH}/{envelope_id}", json=_reset_body(expires_at))
         return Envelope.model_validate(response.json())
 
     def get_document(self, document_id: str) -> EnvelopeDocument:
@@ -749,6 +829,69 @@ class AsyncEnvelopes:
         response = await self._endpoint._request("PUT", f"{_ENVELOPES_PATH}/{envelope_id}", json={"action": "cancel"})
         return Envelope.model_validate(response.json())
 
+    async def preview(self, params: EnvelopeCreateParams) -> EnvelopeDryRun:
+        """Check a send without making it, via POST /v2/envelopes with dry_run set.
+
+        Runs every check create() makes (template access or the documents'
+        text tags, recipients, brand, prefill_data, and strict mode) and
+        returns the value each field would get, without creating an envelope
+        or contacting anyone. Mirrors js-sdk previewEnvelope.
+
+        Example:
+            preview = await endpoint.envelopes.preview(params)
+            if preview.prefill_result and preview.prefill_result.unused_keys:
+                print("Unused keys:", preview.prefill_result.unused_keys)
+
+        Args:
+            params: The same request create() would take.
+
+        Returns:
+            The fields the envelope would include with their starting values,
+            any optional roles left out, and what happened to prefill_data.
+
+        Raises:
+            VerdocsAPIError: The API rejected the request, as create() would have.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation envelope.previewEnvelope
+        @sdkGroup Envelope
+        @sdkPage Endpoints
+        """
+        response = await self._endpoint._request("POST", _ENVELOPES_PATH, json=_preview_body(params))
+        return EnvelopeDryRun.model_validate(response.json())
+
+    async def reset(self, envelope_id: str, expires_at: datetime | None = None) -> Envelope:
+        """Revive an expired or stalled envelope via PUT /v2/envelopes/{envelope_id}.
+
+        An envelope stopped for a soft reason, like expiring, is reactivated.
+        A recipient with a soft failure, like too many failed authentication
+        attempts, is cleared and gets a fresh invite unless the envelope has
+        no_contact set. Hard stops (canceled, completed, or a recipient who
+        declined) can't be reset and raise instead. Check
+        user_can_reset_envelope first to decide whether to offer it. Called by
+        the envelope creator. Mirrors js-sdk resetEnvelope.
+
+        Args:
+            envelope_id: ID of the envelope to reset.
+            expires_at: The new expiration, which must be in the future. Omit
+                to extend the envelope by its original lifetime.
+
+        Returns:
+            The updated envelope.
+
+        Raises:
+            VerdocsAPIError: The envelope can't be reset.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation envelope.resetEnvelope
+        @sdkGroup Envelope
+        @sdkPage Endpoints
+        """
+        response = await self._endpoint._request(
+            "PUT", f"{_ENVELOPES_PATH}/{envelope_id}", json=_reset_body(expires_at)
+        )
+        return Envelope.model_validate(response.json())
+
     async def get_document(self, document_id: str) -> EnvelopeDocument:
         """Get an envelope document's metadata via GET /v2/envelope-documents/{document_id}.
 
@@ -1071,6 +1214,10 @@ def sort_fields(fields: list[_FieldT]) -> list[_FieldT]:
 
     Returns:
         The input list, sorted.
+
+    @sdkOperation envelope.sortFields
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
 
     def key(field: _FieldT) -> tuple[int, int, float]:
@@ -1091,6 +1238,10 @@ def sort_documents(documents: list[EnvelopeDocument]) -> list[EnvelopeDocument]:
 
     Returns:
         The input list, sorted.
+
+    @sdkOperation envelope.sortDocuments
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
     documents.sort(key=lambda document: (document.order, document.created_at))
     return documents
@@ -1107,6 +1258,10 @@ def sort_recipients(recipients: list[Recipient] | None) -> list[Recipient] | Non
 
     Returns:
         The input list, sorted, or None if None was given.
+
+    @sdkOperation envelope.sortRecipients
+    @sdkGroup Envelope
+    @sdkPage Helpers
     """
     if recipients is None:
         return None

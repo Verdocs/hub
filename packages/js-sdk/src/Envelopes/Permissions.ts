@@ -140,6 +140,10 @@ export const recipientHasAction = (recipient: IRecipient) => !['submitted', 'can
  * Check whether a recipient must finish by signing with their eID (a QES), once every recipient has submitted.
  *
  * @group Envelopes
+ *
+ * @sdkOperation envelope.isQualifiedRecipient
+ * @sdkGroup Envelope
+ * @sdkPage Helpers
  */
 export const isQualifiedRecipient = (recipient: IRecipient | null | undefined) => recipient?.signature_level === 'qualified';
 

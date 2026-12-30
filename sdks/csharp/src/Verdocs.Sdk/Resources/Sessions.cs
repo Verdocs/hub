@@ -83,4 +83,26 @@ public sealed class Sessions
     {
         return _endpoint.SendAsync<RevokeSessionsResponse>(HttpMethod.Delete, "/v2/users/sessions", null, cancellationToken);
     }
+
+    /// <summary>
+    /// Signs out of the session this endpoint is using. Clear the endpoint's own token
+    /// afterward with <see cref="VerdocsEndpoint.ClearSession"/>.
+    ///
+    /// <example>
+    /// <code>
+    /// await endpoint.Sessions.EndCurrentSessionAsync();
+    /// endpoint.ClearSession();
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>Whether a session was ended.</returns>
+    /// <exception cref="VerdocsApiException">The call failed.</exception>
+    /// <sdkOperation>session.endCurrentSession</sdkOperation>
+    /// <sdkGroup>Session</sdkGroup>
+    /// <sdkPage>Endpoints</sdkPage>
+    public Task<EndSessionResponse> EndCurrentSessionAsync(CancellationToken cancellationToken = default)
+    {
+        return _endpoint.SendAsync<EndSessionResponse>(HttpMethod.Delete, "/v2/users/sessions/current", null, cancellationToken);
+    }
 }

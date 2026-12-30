@@ -17,7 +17,12 @@ import httpx
 
 from ..errors import VerdocsConnectionError, api_error_from_response
 from ..models.core import Brand
-from ..models.organizations import BrandCreateParams, BrandEmailDomainAddParams, BrandUpdateParams
+from ..models.organizations import (
+    BrandAppDomainAddParams,
+    BrandCreateParams,
+    BrandEmailDomainAddParams,
+    BrandUpdateParams,
+)
 
 if TYPE_CHECKING:
     from .._endpoint import AsyncVerdocsEndpoint, VerdocsEndpoint
@@ -67,7 +72,9 @@ async def _async_multipart_patch(client: httpx.AsyncClient, path: str, files: di
     return response
 
 
-def _write_body(params: BrandCreateParams | BrandUpdateParams | BrandEmailDomainAddParams) -> dict[str, Any]:
+def _write_body(
+    params: BrandCreateParams | BrandUpdateParams | BrandEmailDomainAddParams | BrandAppDomainAddParams,
+) -> dict[str, Any]:
     return params.model_dump(mode="json", exclude_unset=True)
 
 
@@ -341,6 +348,91 @@ class Brands:
         response = self._endpoint._request("POST", f"{_brands_path(organization_id)}/{brand_id}/email-domain/verify")
         return Brand.model_validate(response.json())
 
+    def add_app_domain(self, organization_id: str, brand_id: str, params: BrandAppDomainAddParams) -> Brand:
+        """Add a custom app domain via POST /v2/organizations/{organization_id}/brands/{brand_id}/app-domain.
+
+        Custom domains let a brand's signing links open on your own
+        subdomain, e.g. "sign.mycompany.com" instead of "app.verdocs.com".
+        After adding one, create a CNAME record pointing the subdomain at
+        custom.verdocs.com. We check for the record periodically, and the
+        domain becomes active once it resolves and its certificate is issued.
+        Mirrors js-sdk addBrandAppDomain.
+
+        Example:
+            brand = endpoint.brands.add_app_domain(
+                organization_id, brand_id, BrandAppDomainAddParams(subdomain="sign.acme.com")
+            )
+
+        Args:
+            organization_id: ID of the organization. Must be the caller's own.
+            brand_id: ID of the brand.
+            params: The subdomain to serve signing links from.
+
+        Returns:
+            The updated brand with its app domain configuration.
+
+        Raises:
+            VerdocsAPIError: The API rejected the request.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation brand.addBrandAppDomain
+        @sdkGroup Brand
+        @sdkPage Endpoints
+        """
+        response = self._endpoint._request(
+            "POST", f"{_brands_path(organization_id)}/{brand_id}/app-domain", json=_write_body(params)
+        )
+        return Brand.model_validate(response.json())
+
+    def remove_app_domain(self, organization_id: str, brand_id: str) -> Brand:
+        """Remove the custom app domain via DELETE /v2/organizations/{organization_id}/brands/{brand_id}/app-domain.
+
+        This takes effect immediately, so do it only when no active envelopes
+        have invitations pointing at the custom domain, or you plan to send
+        recipients fresh links. Mirrors js-sdk removeBrandAppDomain.
+
+        Args:
+            organization_id: ID of the organization. Must be the caller's own.
+            brand_id: ID of the brand.
+
+        Returns:
+            The updated brand with the app domain removed.
+
+        Raises:
+            VerdocsAPIError: The API returned a non-2xx status.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation brand.removeBrandAppDomain
+        @sdkGroup Brand
+        @sdkPage Endpoints
+        """
+        response = self._endpoint._request("DELETE", f"{_brands_path(organization_id)}/{brand_id}/app-domain")
+        return Brand.model_validate(response.json())
+
+    def verify_app_domain(self, organization_id: str, brand_id: str) -> Brand:
+        """Check the custom app domain's registration now instead of waiting for the periodic check.
+
+        Calls POST /v2/organizations/{organization_id}/brands/{brand_id}/app-domain/verify.
+        Mirrors js-sdk verifyBrandAppDomain.
+
+        Args:
+            organization_id: ID of the organization. Must be the caller's own.
+            brand_id: ID of the brand.
+
+        Returns:
+            The brand with its current verification status.
+
+        Raises:
+            VerdocsAPIError: The API returned a non-2xx status.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation brand.verifyBrandAppDomain
+        @sdkGroup Brand
+        @sdkPage Endpoints
+        """
+        response = self._endpoint._request("POST", f"{_brands_path(organization_id)}/{brand_id}/app-domain/verify")
+        return Brand.model_validate(response.json())
+
 
 class AsyncBrands:
     """Brand calls for an async endpoint."""
@@ -570,5 +662,92 @@ class AsyncBrands:
         """
         response = await self._endpoint._request(
             "POST", f"{_brands_path(organization_id)}/{brand_id}/email-domain/verify"
+        )
+        return Brand.model_validate(response.json())
+
+    async def add_app_domain(self, organization_id: str, brand_id: str, params: BrandAppDomainAddParams) -> Brand:
+        """Add a custom app domain via POST /v2/organizations/{organization_id}/brands/{brand_id}/app-domain.
+
+        Custom domains let a brand's signing links open on your own
+        subdomain, e.g. "sign.mycompany.com" instead of "app.verdocs.com".
+        After adding one, create a CNAME record pointing the subdomain at
+        custom.verdocs.com. We check for the record periodically, and the
+        domain becomes active once it resolves and its certificate is issued.
+        Mirrors js-sdk addBrandAppDomain.
+
+        Example:
+            brand = await endpoint.brands.add_app_domain(
+                organization_id, brand_id, BrandAppDomainAddParams(subdomain="sign.acme.com")
+            )
+
+        Args:
+            organization_id: ID of the organization. Must be the caller's own.
+            brand_id: ID of the brand.
+            params: The subdomain to serve signing links from.
+
+        Returns:
+            The updated brand with its app domain configuration.
+
+        Raises:
+            VerdocsAPIError: The API rejected the request.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation brand.addBrandAppDomain
+        @sdkGroup Brand
+        @sdkPage Endpoints
+        """
+        response = await self._endpoint._request(
+            "POST", f"{_brands_path(organization_id)}/{brand_id}/app-domain", json=_write_body(params)
+        )
+        return Brand.model_validate(response.json())
+
+    async def remove_app_domain(self, organization_id: str, brand_id: str) -> Brand:
+        """Remove the custom app domain via DELETE /v2/organizations/{organization_id}/brands/{brand_id}/app-domain.
+
+        This takes effect immediately, so do it only when no active envelopes
+        have invitations pointing at the custom domain, or you plan to send
+        recipients fresh links. Mirrors js-sdk removeBrandAppDomain.
+
+        Args:
+            organization_id: ID of the organization. Must be the caller's own.
+            brand_id: ID of the brand.
+
+        Returns:
+            The updated brand with the app domain removed.
+
+        Raises:
+            VerdocsAPIError: The API returned a non-2xx status.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation brand.removeBrandAppDomain
+        @sdkGroup Brand
+        @sdkPage Endpoints
+        """
+        response = await self._endpoint._request("DELETE", f"{_brands_path(organization_id)}/{brand_id}/app-domain")
+        return Brand.model_validate(response.json())
+
+    async def verify_app_domain(self, organization_id: str, brand_id: str) -> Brand:
+        """Check the custom app domain's registration now instead of waiting for the periodic check.
+
+        Calls POST /v2/organizations/{organization_id}/brands/{brand_id}/app-domain/verify.
+        Mirrors js-sdk verifyBrandAppDomain.
+
+        Args:
+            organization_id: ID of the organization. Must be the caller's own.
+            brand_id: ID of the brand.
+
+        Returns:
+            The brand with its current verification status.
+
+        Raises:
+            VerdocsAPIError: The API returned a non-2xx status.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation brand.verifyBrandAppDomain
+        @sdkGroup Brand
+        @sdkPage Endpoints
+        """
+        response = await self._endpoint._request(
+            "POST", f"{_brands_path(organization_id)}/{brand_id}/app-domain/verify"
         )
         return Brand.model_validate(response.json())

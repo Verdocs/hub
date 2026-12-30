@@ -27,6 +27,7 @@ _RESOURCE_CLASSES: list[tuple[str, str]] = [
     ("verdocs.resources.brands", "Brands"),
     ("verdocs.resources.clickwrap", "Clickwrap"),
     ("verdocs.resources.contacts", "Contacts"),
+    ("verdocs.resources.data_catalogs", "DataCatalogs"),
     ("verdocs.resources.envelopes", "Envelopes"),
     ("verdocs.resources.groups", "Groups"),
     ("verdocs.resources.initials", "Initials"),
@@ -59,6 +60,14 @@ _HELPER_MODULES: list[str] = [
     "verdocs.utils.dates",
     "verdocs.utils.files",
     "verdocs.utils.auth",
+    "verdocs.utils.colors",
+    "verdocs.utils.fields",
+    "verdocs.utils.locales",
+    # is_id_retake_required sits beside verify_signer, like the js-sdk's isIdRetakeRequired
+    "verdocs.resources.recipients",
+    # The sort helpers live beside the envelope calls, and renumber_roles beside the role calls
+    "verdocs.resources.envelopes",
+    "verdocs.resources.template_roles",
 ]
 
 _SDK_TAG_RE = re.compile(

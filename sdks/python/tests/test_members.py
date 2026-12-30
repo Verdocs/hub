@@ -184,3 +184,20 @@ async def test_async_lock_and_unlock(async_endpoint, payloads, respx_mock, base_
     assert lock_body == {"action": "lock", "reason": "x"}
     assert unlock_body == {"action": "unlock"}
     assert locked.user is not None
+
+
+def test_reset_mfa_sends_the_action(endpoint, payloads, respx_mock, base_url):
+    route = respx_mock.put(f"{base_url}{MEMBERS_URL}/profile-1234").respond(200, json=payloads.profile())
+
+    profile = Members(endpoint).reset_mfa("profile-1234")
+
+    assert payloads.request_json(route) == {"action": "reset_mfa"}
+    assert isinstance(profile, Profile)
+
+
+async def test_async_reset_mfa(async_endpoint, payloads, respx_mock, base_url):
+    route = respx_mock.put(f"{base_url}{MEMBERS_URL}/profile-1234").respond(200, json=payloads.profile())
+
+    await AsyncMembers(async_endpoint).reset_mfa("profile-1234")
+
+    assert payloads.request_json(route) == {"action": "reset_mfa"}

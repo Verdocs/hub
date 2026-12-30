@@ -37,6 +37,7 @@ from .resources import (
     AsyncBrands,
     AsyncClickwrap,
     AsyncContacts,
+    AsyncDataCatalogs,
     AsyncEnvelopes,
     AsyncGroups,
     AsyncInitials,
@@ -60,6 +61,7 @@ from .resources import (
     Brands,
     Clickwrap,
     Contacts,
+    DataCatalogs,
     Envelopes,
     Groups,
     Initials,
@@ -262,6 +264,7 @@ class VerdocsEndpoint(_EndpointState):
         self.contacts = Contacts(self)
         self.api_keys = ApiKeys(self)
         self.brands = Brands(self)
+        self.data_catalogs = DataCatalogs(self)
         self.clickwrap = Clickwrap(self)
         self.webhooks = Webhooks(self)
         self.notification_templates = NotificationTemplates(self)
@@ -355,6 +358,7 @@ class AsyncVerdocsEndpoint(_EndpointState):
         self.contacts = AsyncContacts(self)
         self.api_keys = AsyncApiKeys(self)
         self.brands = AsyncBrands(self)
+        self.data_catalogs = AsyncDataCatalogs(self)
         self.clickwrap = AsyncClickwrap(self)
         self.webhooks = AsyncWebhooks(self)
         self.notification_templates = AsyncNotificationTemplates(self)

@@ -154,6 +154,14 @@ public sealed record Organization
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<PendingWebhook>? PendingWebhooks { get; init; }
 
+    /// <summary>The organization's default data catalog. Set it with <see cref="UpdateOrganizationRequest.DefaultDataCatalogId"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DefaultDataCatalogId { get; init; }
+
+    /// <summary>The organization's environment (see <see cref="OrganizationEnvironment"/>), or null if it has never had one. An owner sets it with <see cref="UpdateOrganizationRequest.Environment"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Environment { get; init; }
+
     /// <summary>Wire fields the model does not declare, preserved so responses round-trip losslessly.</summary>
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? AdditionalData { get; init; }

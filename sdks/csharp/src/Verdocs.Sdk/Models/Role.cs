@@ -53,6 +53,10 @@ public sealed record Role
     /// <summary>True when the recipient may not change their legal name while signing.</summary>
     public bool NameLocked { get; init; }
 
+    /// <summary>The signature level recipients in this role sign at; see <see cref="RecipientSignatureLevel"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? SignatureLevel { get; init; }
+
     /// <summary>Wire fields the model does not declare, preserved so responses round-trip losslessly.</summary>
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? AdditionalData { get; init; }

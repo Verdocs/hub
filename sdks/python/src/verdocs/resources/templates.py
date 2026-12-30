@@ -24,7 +24,12 @@ import httpx
 
 from ..errors import VerdocsConnectionError, api_error_from_response
 from ..models import Template, TemplateCreateParams, TemplateList, TemplateListParams, TemplateUpdateParams
-from ..models.templates import TemplateCreateFromSharepointParams
+from ..models.templates import (
+    DataContract,
+    TemplateAnalysis,
+    TemplateCreateFromSharepointParams,
+    TemplateFeedbackParams,
+)
 
 if TYPE_CHECKING:
     from .._endpoint import AsyncVerdocsEndpoint, VerdocsEndpoint
@@ -223,9 +228,9 @@ class Templates:
         API accepts PDF and DOCX only, judged by each part's declared content
         type.
 
-        Inline fields are not supported on either path: the deployed API
-        validates a fields array but never creates the rows, so add fields
-        with endpoint.template_fields.create() afterwards.
+        On the JSON path, params.fields carries settings for the documents'
+        text tags (FieldFromTextTag); place other fields with
+        endpoint.template_fields.create() afterwards.
 
         Example:
             template = endpoint.templates.create(
@@ -387,6 +392,149 @@ class Templates:
         response = self._endpoint._request("POST", f"{_TEMPLATES_PATH}/{template_id}/stars/toggle")
         return Template.model_validate(response.json())
 
+    def get_data_contract(self, template_id: str) -> DataContract:
+        """Get the data a template's fields can be filled with via GET /v2/templates/{template_id}/data-contract.
+
+        Each data key comes with its type, how many fields use it, whether
+        it's needed, and its options. json_schema describes the prefill_data
+        envelopes.create() accepts for this template, and contract_hash
+        changes only when the contract does, so a CI check can store it and
+        fail when it changes. Mirrors js-sdk getTemplateDataContract.
+
+        Example:
+            contract = endpoint.templates.get_data_contract(template_id)
+            keys = [entry.key for entry in contract.keys]
+
+        Args:
+            template_id: The template to describe.
+
+        Returns:
+            The data keys the template reads.
+
+        Raises:
+            NotFoundError: No visible template has that ID.
+            VerdocsAPIError: The API returned another non-2xx status.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation template.getTemplateDataContract
+        @sdkGroup Template
+        @sdkPage Endpoints
+        """
+        response = self._endpoint._request("GET", f"{_TEMPLATES_PATH}/{template_id}/data-contract")
+        return DataContract.model_validate(response.json())
+
+    def create_analysis(self, template_id: str) -> TemplateAnalysis:
+        """Ask a model to suggest a cleanup of a template's fields via POST /v2/templates/{template_id}/analyses.
+
+        It suggests cleaner field names, labels, types, and formats, radio
+        groups, conditional rules, and each page's signer; on a template with
+        no fields yet, it suggests fields to place instead. It runs in the
+        background, about a minute for every five pages, and changes nothing
+        on the template, so poll get_analysis until its status is "complete"
+        or "failed". The organization needs an active envelope plan and its
+        ai_field_suggestions pipeline setting turned on, and only people who
+        can edit the template can ask. While one analysis is running, asking
+        again returns it. Mirrors js-sdk createTemplateAnalysis.
+
+        Example:
+            analysis = endpoint.templates.create_analysis(template_id)
+
+        Args:
+            template_id: The template to analyze.
+
+        Returns:
+            The new analysis, queued, or the one already running.
+
+        Raises:
+            VerdocsAPIError: The API refused, for example without the pipeline setting.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation template.createTemplateAnalysis
+        @sdkGroup Template
+        @sdkPage Endpoints
+        """
+        response = self._endpoint._request("POST", f"{_TEMPLATES_PATH}/{template_id}/analyses")
+        return TemplateAnalysis.model_validate(response.json())
+
+    def list_analyses(self, template_id: str) -> list[TemplateAnalysis]:
+        """List a template's ten newest analyses via GET /v2/templates/{template_id}/analyses.
+
+        The list leaves out each analysis's suggestions; get_analysis has
+        them. Mirrors js-sdk getTemplateAnalyses.
+
+        Args:
+            template_id: The template whose analyses to list.
+
+        Returns:
+            The newest analyses first, without their results.
+
+        Raises:
+            VerdocsAPIError: The API returned a non-2xx status.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation template.getTemplateAnalyses
+        @sdkGroup Template
+        @sdkPage Endpoints
+        """
+        response = self._endpoint._request("GET", f"{_TEMPLATES_PATH}/{template_id}/analyses")
+        return [TemplateAnalysis.model_validate(item) for item in response.json()]
+
+    def get_analysis(self, template_id: str, analysis_id: str) -> TemplateAnalysis:
+        """Get one template analysis via GET /v2/templates/{template_id}/analyses/{analysis_id}.
+
+        Once it's complete, result holds the suggestions page by page.
+        Mirrors js-sdk getTemplateAnalysis.
+
+        Args:
+            template_id: The template that was analyzed.
+            analysis_id: The analysis to get.
+
+        Returns:
+            The analysis and, once complete, its suggestions.
+
+        Raises:
+            NotFoundError: No such analysis for the template.
+            VerdocsAPIError: The API returned another non-2xx status.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation template.getTemplateAnalysis
+        @sdkGroup Template
+        @sdkPage Endpoints
+        """
+        response = self._endpoint._request("GET", f"{_TEMPLATES_PATH}/{template_id}/analyses/{analysis_id}")
+        return TemplateAnalysis.model_validate(response.json())
+
+    def send_feedback(self, template_id: str, params: TemplateFeedbackParams) -> None:
+        """Send feedback about a template to the Verdocs team via POST /v2/templates/{template_id}/feedback.
+
+        Meant for template maintainers reporting field auto-detection and
+        formatting issues, not for signers. Verdocs makes no response or
+        routing commitment for these. Mirrors js-sdk sendTemplateFeedback,
+        whose status marker nothing reads, so this returns None.
+
+        Example:
+            endpoint.templates.send_feedback(
+                template_id, TemplateFeedbackParams(comments="The date fields on page 2 were missed.", page=2)
+            )
+
+        Args:
+            template_id: The template the feedback is about.
+            params: The feedback and where it came from.
+
+        Raises:
+            VerdocsAPIError: The API rejected the request.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation template.sendTemplateFeedback
+        @sdkGroup Template
+        @sdkPage Endpoints
+        """
+        self._endpoint._request(
+            "POST",
+            f"{_TEMPLATES_PATH}/{template_id}/feedback",
+            json=params.model_dump(mode="json", exclude_none=True),
+        )
+
 
 class AsyncTemplates:
     """Template calls for an async endpoint."""
@@ -447,9 +595,9 @@ class AsyncTemplates:
         API accepts PDF and DOCX only, judged by each part's declared content
         type.
 
-        Inline fields are not supported on either path: the deployed API
-        validates a fields array but never creates the rows, so add fields
-        with endpoint.template_fields.create() afterwards.
+        On the JSON path, params.fields carries settings for the documents'
+        text tags (FieldFromTextTag); place other fields with
+        endpoint.template_fields.create() afterwards.
 
         Example:
             template = await endpoint.templates.create(
@@ -585,3 +733,146 @@ class AsyncTemplates:
         """
         response = await self._endpoint._request("POST", f"{_TEMPLATES_PATH}/{template_id}/stars/toggle")
         return Template.model_validate(response.json())
+
+    async def get_data_contract(self, template_id: str) -> DataContract:
+        """Get the data a template's fields can be filled with via GET /v2/templates/{template_id}/data-contract.
+
+        Each data key comes with its type, how many fields use it, whether
+        it's needed, and its options. json_schema describes the prefill_data
+        envelopes.create() accepts for this template, and contract_hash
+        changes only when the contract does, so a CI check can store it and
+        fail when it changes. Mirrors js-sdk getTemplateDataContract.
+
+        Example:
+            contract = await endpoint.templates.get_data_contract(template_id)
+            keys = [entry.key for entry in contract.keys]
+
+        Args:
+            template_id: The template to describe.
+
+        Returns:
+            The data keys the template reads.
+
+        Raises:
+            NotFoundError: No visible template has that ID.
+            VerdocsAPIError: The API returned another non-2xx status.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation template.getTemplateDataContract
+        @sdkGroup Template
+        @sdkPage Endpoints
+        """
+        response = await self._endpoint._request("GET", f"{_TEMPLATES_PATH}/{template_id}/data-contract")
+        return DataContract.model_validate(response.json())
+
+    async def create_analysis(self, template_id: str) -> TemplateAnalysis:
+        """Ask a model to suggest a cleanup of a template's fields via POST /v2/templates/{template_id}/analyses.
+
+        It suggests cleaner field names, labels, types, and formats, radio
+        groups, conditional rules, and each page's signer; on a template with
+        no fields yet, it suggests fields to place instead. It runs in the
+        background, about a minute for every five pages, and changes nothing
+        on the template, so poll get_analysis until its status is "complete"
+        or "failed". The organization needs an active envelope plan and its
+        ai_field_suggestions pipeline setting turned on, and only people who
+        can edit the template can ask. While one analysis is running, asking
+        again returns it. Mirrors js-sdk createTemplateAnalysis.
+
+        Example:
+            analysis = await endpoint.templates.create_analysis(template_id)
+
+        Args:
+            template_id: The template to analyze.
+
+        Returns:
+            The new analysis, queued, or the one already running.
+
+        Raises:
+            VerdocsAPIError: The API refused, for example without the pipeline setting.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation template.createTemplateAnalysis
+        @sdkGroup Template
+        @sdkPage Endpoints
+        """
+        response = await self._endpoint._request("POST", f"{_TEMPLATES_PATH}/{template_id}/analyses")
+        return TemplateAnalysis.model_validate(response.json())
+
+    async def list_analyses(self, template_id: str) -> list[TemplateAnalysis]:
+        """List a template's ten newest analyses via GET /v2/templates/{template_id}/analyses.
+
+        The list leaves out each analysis's suggestions; get_analysis has
+        them. Mirrors js-sdk getTemplateAnalyses.
+
+        Args:
+            template_id: The template whose analyses to list.
+
+        Returns:
+            The newest analyses first, without their results.
+
+        Raises:
+            VerdocsAPIError: The API returned a non-2xx status.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation template.getTemplateAnalyses
+        @sdkGroup Template
+        @sdkPage Endpoints
+        """
+        response = await self._endpoint._request("GET", f"{_TEMPLATES_PATH}/{template_id}/analyses")
+        return [TemplateAnalysis.model_validate(item) for item in response.json()]
+
+    async def get_analysis(self, template_id: str, analysis_id: str) -> TemplateAnalysis:
+        """Get one template analysis via GET /v2/templates/{template_id}/analyses/{analysis_id}.
+
+        Once it's complete, result holds the suggestions page by page.
+        Mirrors js-sdk getTemplateAnalysis.
+
+        Args:
+            template_id: The template that was analyzed.
+            analysis_id: The analysis to get.
+
+        Returns:
+            The analysis and, once complete, its suggestions.
+
+        Raises:
+            NotFoundError: No such analysis for the template.
+            VerdocsAPIError: The API returned another non-2xx status.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation template.getTemplateAnalysis
+        @sdkGroup Template
+        @sdkPage Endpoints
+        """
+        response = await self._endpoint._request("GET", f"{_TEMPLATES_PATH}/{template_id}/analyses/{analysis_id}")
+        return TemplateAnalysis.model_validate(response.json())
+
+    async def send_feedback(self, template_id: str, params: TemplateFeedbackParams) -> None:
+        """Send feedback about a template to the Verdocs team via POST /v2/templates/{template_id}/feedback.
+
+        Meant for template maintainers reporting field auto-detection and
+        formatting issues, not for signers. Verdocs makes no response or
+        routing commitment for these. Mirrors js-sdk sendTemplateFeedback,
+        whose status marker nothing reads, so this returns None.
+
+        Example:
+            await endpoint.templates.send_feedback(
+                template_id, TemplateFeedbackParams(comments="The date fields on page 2 were missed.", page=2)
+            )
+
+        Args:
+            template_id: The template the feedback is about.
+            params: The feedback and where it came from.
+
+        Raises:
+            VerdocsAPIError: The API rejected the request.
+            VerdocsConnectionError: The request never reached the API.
+
+        @sdkOperation template.sendTemplateFeedback
+        @sdkGroup Template
+        @sdkPage Endpoints
+        """
+        await self._endpoint._request(
+            "POST",
+            f"{_TEMPLATES_PATH}/{template_id}/feedback",
+            json=params.model_dump(mode="json", exclude_none=True),
+        )

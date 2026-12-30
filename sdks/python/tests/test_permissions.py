@@ -38,6 +38,7 @@ from verdocs.permissions import (
     has_required_permissions,
     is_envelope_owner,
     is_envelope_recipient,
+    is_qualified_recipient,
     recipient_can_act,
     recipient_has_action,
     user_can_act,
@@ -55,6 +56,7 @@ from verdocs.permissions import (
     user_can_make_template_shared,
     user_can_preview_template,
     user_can_read_template,
+    user_can_reset_envelope,
     user_can_send_template,
     user_can_sign_now,
     user_can_update_template,
@@ -779,3 +781,30 @@ def test_has_required_permissions():
     assert has_required_permissions(make_profile(roles=["owner"]), ["org:view"]) is False
     assert has_required_permissions(None, ["org:view"]) is False
     assert has_required_permissions(None, []) is True
+
+
+def test_expired_envelopes_are_finished():
+    expired = three_recipient_envelope(status="expired")
+
+    assert envelope_is_active(expired) is False
+    assert get_recipients_with_actions(expired) == []
+    assert user_can_finish_envelope(make_profile(), expired) is False
+
+
+def test_user_can_reset_envelope():
+    owner = make_profile(id="profile-owner")
+    failed = make_recipient(status="failed")
+    auth_failed = make_recipient(auth_method_states={"passcode": "failed"})
+
+    assert user_can_reset_envelope(owner, make_envelope(status="expired")) is True
+    assert user_can_reset_envelope(owner, make_envelope(status="pending", recipients=[failed])) is True
+    assert user_can_reset_envelope(owner, make_envelope(status="in progress", recipients=[auth_failed])) is True
+    assert user_can_reset_envelope(owner, make_envelope(status="pending", recipients=[make_recipient()])) is False
+    assert user_can_reset_envelope(owner, make_envelope(status="declined", recipients=[failed])) is False
+    assert user_can_reset_envelope(None, make_envelope(status="expired")) is False
+
+
+def test_is_qualified_recipient():
+    assert is_qualified_recipient(make_recipient(signature_level="qualified")) is True
+    assert is_qualified_recipient(make_recipient(signature_level="simple")) is False
+    assert is_qualified_recipient(None) is False

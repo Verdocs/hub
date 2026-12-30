@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from verdocs import NotFoundError, Template, TemplateDocument, VerdocsAPIError
+from verdocs import NotFoundError, Template, TemplateDocument, TemplateDocumentUpdateParams, VerdocsAPIError
 from verdocs.resources.template_documents import AsyncTemplateDocuments, TemplateDocuments
 
 DOCUMENTS_URL = "/v2/template-documents"
@@ -284,3 +284,20 @@ async def test_async_get_download_link_returns_bare_string(async_documents, resp
 
     assert link == "https://docs.cdn/signed?sig=abc"
     assert route.calls.last.request.url.params["type"] == "download"
+
+
+def test_update_renames_and_moves(documents, payloads, respx_mock, base_url):
+    route = respx_mock.patch(f"{base_url}{DOCUMENTS_URL}/doc-1234").respond(200, json=payloads.template())
+
+    template = documents.update("doc-1234", TemplateDocumentUpdateParams(name="NDA", order=1))
+
+    assert json.loads(route.calls.last.request.content) == {"name": "NDA", "order": 1}
+    assert isinstance(template, Template)
+
+
+async def test_async_update(async_documents, payloads, respx_mock, base_url):
+    route = respx_mock.patch(f"{base_url}{DOCUMENTS_URL}/doc-1234").respond(200, json=payloads.template())
+
+    await async_documents.update("doc-1234", TemplateDocumentUpdateParams(order=2))
+
+    assert json.loads(route.calls.last.request.content) == {"order": 2}

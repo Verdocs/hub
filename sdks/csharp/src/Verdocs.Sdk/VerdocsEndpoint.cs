@@ -112,6 +112,7 @@ public sealed class VerdocsEndpoint : IDisposable
         ApiKeys = new ApiKeys(this);
         Brands = new Brands(this);
         Webhooks = new Webhooks(this);
+        DataCatalogs = new DataCatalogs(this);
         Clickwrap = new Clickwrap(this);
         NotificationTemplates = new NotificationTemplates(this);
     }
@@ -209,6 +210,9 @@ public sealed class VerdocsEndpoint : IDisposable
 
     /// <summary>Webhook calls for this endpoint.</summary>
     public Webhooks Webhooks { get; }
+
+    /// <summary>Data catalog calls for this endpoint.</summary>
+    public DataCatalogs DataCatalogs { get; }
 
     /// <summary>Clickwrap agreement, session, and record calls for this endpoint.</summary>
     public Clickwrap Clickwrap { get; }
@@ -342,7 +346,16 @@ public sealed class VerdocsEndpoint : IDisposable
     /// </summary>
     internal Task<TResponse> SendAsync<TResponse>(HttpMethod method, string pathAndQuery, HttpContent? content, CancellationToken cancellationToken)
     {
-        return SendAsync<TResponse>(method, pathAndQuery, content, null, cancellationToken);
+        return SendParsedAsync<TResponse>(method, pathAndQuery, content, null, null, cancellationToken);
+    }
+
+    /// <summary>
+    /// Sends one API request with prebuilt content and a timeout that replaces
+    /// <see cref="Timeout"/> for this call only, for the few calls that are known to run long.
+    /// </summary>
+    internal Task<TResponse> SendAsync<TResponse>(HttpMethod method, string pathAndQuery, HttpContent? content, TimeSpan? timeout, CancellationToken cancellationToken)
+    {
+        return SendParsedAsync<TResponse>(method, pathAndQuery, content, null, timeout, cancellationToken);
     }
 
     /// <summary>
@@ -351,7 +364,7 @@ public sealed class VerdocsEndpoint : IDisposable
     /// </summary>
     internal Task<TResponse> SendWithTokenAsync<TResponse>(HttpMethod method, string pathAndQuery, object? body, string bearerToken, CancellationToken cancellationToken)
     {
-        return SendAsync<TResponse>(method, pathAndQuery, ToJsonContent(body), bearerToken, cancellationToken);
+        return SendParsedAsync<TResponse>(method, pathAndQuery, ToJsonContent(body), bearerToken, null, cancellationToken);
     }
 
     /// <summary>
@@ -360,12 +373,12 @@ public sealed class VerdocsEndpoint : IDisposable
     /// </summary>
     internal async Task SendVoidWithTokenAsync(HttpMethod method, string pathAndQuery, object? body, string bearerToken, CancellationToken cancellationToken)
     {
-        await SendCoreWithStatusAsync(method, pathAndQuery, ToJsonContent(body), bearerToken, cancellationToken).ConfigureAwait(false);
+        await SendCoreWithStatusAsync(method, pathAndQuery, ToJsonContent(body), bearerToken, null, cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task<TResponse> SendAsync<TResponse>(HttpMethod method, string pathAndQuery, HttpContent? content, string? bearerToken, CancellationToken cancellationToken)
+    private async Task<TResponse> SendParsedAsync<TResponse>(HttpMethod method, string pathAndQuery, HttpContent? content, string? bearerToken, TimeSpan? timeout, CancellationToken cancellationToken)
     {
-        var (statusCode, bytes) = await SendCoreWithStatusAsync(method, pathAndQuery, content, bearerToken, cancellationToken).ConfigureAwait(false);
+        var (statusCode, bytes) = await SendCoreWithStatusAsync(method, pathAndQuery, content, bearerToken, timeout, cancellationToken).ConfigureAwait(false);
         var responseBody = Encoding.UTF8.GetString(bytes);
 
         try
@@ -420,7 +433,7 @@ public sealed class VerdocsEndpoint : IDisposable
 
     private async Task<byte[]> SendCoreAsync(HttpMethod method, string pathAndQuery, HttpContent? content, CancellationToken cancellationToken)
     {
-        var (_, bytes) = await SendCoreWithStatusAsync(method, pathAndQuery, content, null, cancellationToken).ConfigureAwait(false);
+        var (_, bytes) = await SendCoreWithStatusAsync(method, pathAndQuery, content, null, null, cancellationToken).ConfigureAwait(false);
         return bytes;
     }
 
@@ -429,7 +442,7 @@ public sealed class VerdocsEndpoint : IDisposable
     /// mapping all live here. Reads the body as bytes so binary downloads and text/JSON
     /// responses share the same path; the API speaks UTF-8 for everything textual.
     /// </summary>
-    private async Task<(HttpStatusCode StatusCode, byte[] Body)> SendCoreWithStatusAsync(HttpMethod method, string pathAndQuery, HttpContent? content, string? bearerToken, CancellationToken cancellationToken)
+    private async Task<(HttpStatusCode StatusCode, byte[] Body)> SendCoreWithStatusAsync(HttpMethod method, string pathAndQuery, HttpContent? content, string? bearerToken, TimeSpan? timeout, CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(method, new Uri(BaseUrl, pathAndQuery));
         ApplyHeaders(request, bearerToken);
@@ -440,9 +453,11 @@ public sealed class VerdocsEndpoint : IDisposable
         }
 
         // The endpoint owns the timeout so behavior is identical for owned and injected
-        // clients (we are not allowed to touch an injected client's Timeout).
+        // clients (we are not allowed to touch an injected client's Timeout). An injected client's
+        // own Timeout still applies too, so the shorter of the two wins.
+        var effectiveTimeout = timeout ?? Timeout;
         using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeoutSource.CancelAfter(Timeout);
+        timeoutSource.CancelAfter(effectiveTimeout);
 
         try
         {
@@ -458,7 +473,7 @@ public sealed class VerdocsEndpoint : IDisposable
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new TimeoutException($"The request to {pathAndQuery} did not complete within {Timeout.TotalSeconds:0.###} seconds.");
+            throw new TimeoutException($"The request to {pathAndQuery} did not complete within {effectiveTimeout.TotalSeconds:0.###} seconds.");
         }
     }
 }

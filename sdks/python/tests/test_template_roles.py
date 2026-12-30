@@ -6,11 +6,12 @@ endpoint properties are wired by the coordinator after this slice lands.
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 import pytest
 
-from verdocs import NotFoundError, Role, VerdocsAPIError
+from verdocs import NotFoundError, Role, RolePosition, VerdocsAPIError, renumber_roles
 from verdocs.models.templates import RoleCreateParams, RoleUpdateParams
 from verdocs.resources.template_roles import AsyncTemplateRoles, TemplateRoles
 
@@ -132,3 +133,53 @@ async def test_async_update_missing_raises_not_found(async_roles, respx_mock, ba
 
     with pytest.raises(NotFoundError):
         await async_roles.update("template-1234", "nope", RoleUpdateParams(sequence=2))
+
+
+def test_arrange_sends_role_positions(roles, respx_mock, base_url):
+    route = respx_mock.patch(f"{base_url}{ROLES_URL}/template-1234").respond(
+        200, json=[role_payload(name="Seller"), role_payload(name="Buyer", sequence=2)]
+    )
+
+    arranged = roles.arrange(
+        "template-1234", [RolePosition(name="Seller", sequence=1), RolePosition(name="Buyer", sequence=2, order=1)]
+    )
+
+    assert json.loads(route.calls.last.request.content) == {
+        "roles": [{"name": "Seller", "sequence": 1}, {"name": "Buyer", "sequence": 2, "order": 1}]
+    }
+    assert [role.name for role in arranged] == ["Seller", "Buyer"]
+
+
+async def test_async_arrange(async_endpoint, respx_mock, base_url):
+    respx_mock.patch(f"{base_url}{ROLES_URL}/template-1234").respond(200, json=[role_payload()])
+
+    arranged = await AsyncTemplateRoles(async_endpoint).arrange(
+        "template-1234", [RolePosition(name="Tenant 1", sequence=1)]
+    )
+
+    assert arranged[0].name == "Tenant 1"
+
+
+def test_renumber_roles_closes_gaps_and_numbers_within_steps():
+    roles_in = [
+        Role.model_validate(role_payload(name="C", sequence=5, order=3)),
+        Role.model_validate(role_payload(name="A", sequence=2, order=1)),
+        Role.model_validate(role_payload(name="B", sequence=5, order=1)),
+    ]
+
+    renumbered = renumber_roles(roles_in)
+
+    assert [(role.name, role.sequence, role.order) for role in renumbered] == [("A", 1, 1), ("B", 2, 1), ("C", 2, 2)]
+    # The input is left alone.
+    assert roles_in[0].sequence == 5
+
+
+def test_renumber_roles_lets_first_win_ties():
+    roles_in = [
+        Role.model_validate(role_payload(name="Buyer", sequence=1, order=1)),
+        Role.model_validate(role_payload(name="Seller", sequence=1, order=1)),
+    ]
+
+    assert [role.name for role in renumber_roles(roles_in)] == ["Buyer", "Seller"]
+    renumbered = renumber_roles(roles_in, first=["Seller"])
+    assert [(role.name, role.order) for role in renumbered] == [("Seller", 1), ("Buyer", 2)]

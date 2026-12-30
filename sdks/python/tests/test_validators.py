@@ -9,10 +9,15 @@ importing each other.
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any
 
-from verdocs.models import EnvelopeField, Role
+from verdocs.models import DateFieldConfig, EnvelopeField, FieldNumberFormat, Role
 from verdocs.validators import (
+    DateFieldLimits,
+    format_field_number,
+    get_date_field_limits,
+    get_field_format_problem,
     get_validators,
     is_field_filled,
     is_field_valid,
@@ -21,6 +26,7 @@ from verdocs.validators import (
     is_valid_phone,
     is_valid_role_name,
     is_valid_tag,
+    parse_field_number,
 )
 
 
@@ -186,9 +192,14 @@ def test_is_field_filled_textbox_phone_validator():
     assert is_field_filled(make_field(value="letters only", validator="phone"), []) is False
 
 
-def test_is_field_filled_textbox_other_validators_fall_back_to_text_rules():
-    # Only email and phone are special-cased in the js-sdk switch.
-    assert is_field_filled(make_field(value="not a number", validator="number"), []) is True
+def test_is_field_filled_textbox_checks_every_known_validator():
+    # The js-sdk now runs any known validator through getFieldFormatProblem, not just email and phone.
+    assert is_field_filled(make_field(value="not a number", validator="number"), []) is False
+    assert is_field_filled(make_field(value="12345", validator="number"), []) is True
+
+
+def test_is_field_filled_textbox_unknown_validator_is_plain_text():
+    assert is_field_filled(make_field(value="anything", validator="made-up"), []) is True
 
 
 def test_is_field_filled_signature():
@@ -263,7 +274,118 @@ def test_is_field_valid():
     assert is_field_valid(make_field(value=None), []) is True
 
 
-def test_is_field_valid_optional_fields_skip_validation_entirely():
-    # The js-sdk carries a TODO about this: a badly-formatted optional field
-    # still passes. Ported as-is.
-    assert is_field_valid(make_field(value="not-an-email", validator="email", required=False), []) is True
+def test_is_field_valid_optional_text_fields_still_check_their_format():
+    # An optional field may be empty, but a value it does have must pass its format.
+    assert is_field_valid(make_field(value="not-an-email", validator="email", required=False), []) is False
+    assert is_field_valid(make_field(value="", validator="email", required=False), []) is True
+    assert is_field_valid(make_field(value="jordan@example.com", validator="email", required=False), []) is True
+
+
+# Expected strings below come from Node 24's Intl.NumberFormat (ICU 78), which the js-sdk calls.
+
+
+def number_format(style: str, locale: str | None = None, **extra: Any) -> FieldNumberFormat:
+    return FieldNumberFormat(style=style, locale=locale, **extra)
+
+
+def test_format_field_number_matches_intl():
+    assert format_field_number(number_format("currency", "en-US"), "12450.5") == "$12,450.50"
+    assert format_field_number(number_format("number", "de-DE", decimals=2), "12450.5") == "12.450,50"
+    assert format_field_number(number_format("number", "en-IN"), "1234567.891") == "12,34,567.891"
+    assert format_field_number(number_format("percent", "en-US"), "12.345") == "12.35%"
+    assert format_field_number(number_format("number", "en-US", decimals=2), "1.005") == "1.01"
+    assert format_field_number(number_format("number", "de-CH"), "1234567.5") == "1'234'567.5"
+    assert format_field_number(number_format("number", "en-US"), "-0") == "-0"
+
+
+def test_format_field_number_follows_locale_details():
+    # pl only groups from five digits up.
+    assert format_field_number(number_format("number", "pl"), "1234") == "1234"
+    assert format_field_number(number_format("number", "pl"), "12345") == "12\u00a0345"
+    # de-AT groups money with dots but plain numbers with spaces.
+    assert format_field_number(number_format("number", "de-AT"), "12450.5") == "12\u00a0450,5"
+    assert format_field_number(number_format("currency", "de-AT", currency="EUR"), "12450.5") == "\u20ac\u00a012.450,50"
+    assert (
+        format_field_number(number_format("currency", "fr-FR", currency="EUR"), "-1234.5")
+        == "-1\u202f234,50\u00a0\u20ac"
+    )
+    # JPY has no minor unit; a letter symbol gets a space before the digits.
+    assert format_field_number(number_format("currency", "en-US", currency="JPY"), "1234.5") == "\u00a51,235"
+    assert format_field_number(number_format("currency", "en-US", currency="CHF"), "12") == "CHF\u00a012.00"
+
+
+def test_format_field_number_returns_unformattable_values_unchanged():
+    assert format_field_number(None, "12") == "12"
+    assert format_field_number(number_format("number"), "12,5") == "12,5"
+    assert format_field_number(number_format("number"), None) == ""
+    # Intl.NumberFormat throws on these, and the js-sdk falls back to the value.
+    assert format_field_number(number_format("number", "en_US"), "12") == "12"
+    assert format_field_number(number_format("unit"), "12") == "12"
+    assert format_field_number(number_format("currency", currency="US"), "12") == "12"
+    # An unknown locale falls back the way ICU does.
+    assert format_field_number(number_format("number", "xx-YY"), "1234.5") == "1,234.5"
+
+
+def test_parse_field_number_reads_the_locale_format():
+    assert parse_field_number(number_format("number", "de-DE"), "12.450,50") == 12450.5
+    assert parse_field_number(number_format("currency", "en-US"), "$12,450.50") == 12450.5
+    assert parse_field_number(number_format("currency", "en-US"), "($12.50)") == -12.5
+    assert parse_field_number(None, "\u22125") == -5
+    assert parse_field_number(number_format("number", "de-DE"), "1,2,3") is None
+    assert parse_field_number(number_format("number"), "abc") is None
+    assert parse_field_number(number_format("number", "en_US"), "12") is None
+
+
+def test_get_field_format_problem_runs_checks_in_order():
+    number_field = make_field(config={"type": "textbox", "number": {"style": "number", "locale": "de-DE", "max": 100}})
+    assert get_field_format_problem(number_field, "") is None
+    assert get_field_format_problem(number_field, "12,5") is None
+    assert get_field_format_problem(number_field, "12.5") is None
+    assert get_field_format_problem(number_field, "abc") == "format"
+    # "1.000" reads as a plain number (1), the way number fields store values; the locale's form is "1.000,5".
+    assert get_field_format_problem(number_field, "1.000") is None
+    assert get_field_format_problem(number_field, "1.000,5") == "range"
+
+    assert get_field_format_problem(make_field(validator="email"), "jordan@example") == "format"
+
+    masked = make_field(config={"type": "textbox", "input_mask": "(___) ___-____"})
+    assert get_field_format_problem(masked, "(555) 012-3456") is None
+    assert get_field_format_problem(masked, "555-012-3456") == "mask"
+
+    patterned = make_field(config={"type": "textbox", "validation": {"pattern": "[A-Z]{2}\\d+"}})
+    assert get_field_format_problem(patterned, "AB12") is None
+    # The pattern has to match the whole value.
+    assert get_field_format_problem(patterned, "xAB12") == "pattern"
+    # A broken pattern never blocks a signer.
+    broken = make_field(config={"type": "textbox", "validation": {"pattern": "["}})
+    assert get_field_format_problem(broken, "anything") is None
+
+    limited = make_field(config={"type": "textarea", "max_length": 3})
+    assert get_field_format_problem(limited, "abcd") == "length"
+
+
+def test_get_date_field_limits():
+    today = date(2026, 12, 2)
+    config = DateFieldConfig(type="date", allowed="past", min="2026-01-01")
+    assert get_date_field_limits(config, today) == DateFieldLimits(min="2026-01-01", max="2026-12-02")
+
+    adult = DateFieldConfig(type="date", max="today-18y")
+    assert get_date_field_limits(adult, today) == DateFieldLimits(min=None, max="2008-12-02")
+
+    # Month offsets keep a month-end day inside the target month.
+    month_end = DateFieldConfig(type="date", min="today+1m")
+    assert get_date_field_limits(month_end, date(2026, 1, 31)).min == "2026-02-28"
+    weeks = DateFieldConfig(type="date", allowed="future", max="today+2w")
+    assert get_date_field_limits(weeks, today) == DateFieldLimits(min="2026-12-02", max="2026-12-16")
+    assert get_date_field_limits(None, today) == DateFieldLimits(min=None, max=None)
+
+
+def test_date_fields_outside_their_range_are_not_filled():
+    config = {"type": "date", "min": "2020-01-01", "max": "2020-12-31"}
+    inside = make_field("date", value="06/15/2020", config=config)
+    outside = make_field("date", value="06/15/2021", config=config)
+
+    assert is_field_filled(inside, []) is True
+    assert is_field_filled(outside, []) is False
+    assert is_field_valid(outside.model_copy(update={"required": False}), []) is False
+    assert is_field_valid(outside.model_copy(update={"readonly": True}), []) is True

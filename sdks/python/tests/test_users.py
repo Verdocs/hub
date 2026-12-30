@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from verdocs import AuthenticationError, User, UserMFA
+from verdocs import AuthenticationError, User, UserMFA, UserPreferences, UserPreferencesUpdateParams
 
 ME_URL = "/v2/users/me"
 NOTIFICATIONS_URL = "/v2/notifications"
@@ -157,3 +157,32 @@ async def test_async_notifications_returns_raw_rows(async_endpoint, respx_mock, 
     notifications = await async_endpoint.users.notifications()
 
     assert notifications == rows
+
+
+def test_update_preferences_keeps_nulls_and_custom_keys(endpoint, payloads, respx_mock, base_url):
+    route = respx_mock.patch(f"{base_url}{ME_URL}/preferences").respond(
+        200, json={"template_builder": "builder", "sidebar": "left"}
+    )
+
+    preferences = endpoint.users.update_preferences(
+        UserPreferencesUpdateParams(template_builder="builder", high_contrast=None, sidebar="left")
+    )
+
+    # An explicit None removes a saved key, so it has to reach the wire.
+    assert payloads.request_json(route) == {"template_builder": "builder", "high_contrast": None, "sidebar": "left"}
+    assert isinstance(preferences, UserPreferences)
+    assert preferences.model_extra == {"sidebar": "left"}
+
+
+def test_me_parses_preferences(endpoint, payloads, respx_mock, base_url):
+    respx_mock.get(f"{base_url}{ME_URL}").respond(200, json=payloads.user(preferences={"high_contrast": True}))
+
+    assert endpoint.users.me().preferences.high_contrast is True
+
+
+async def test_async_update_preferences(async_endpoint, payloads, respx_mock, base_url):
+    route = respx_mock.patch(f"{base_url}{ME_URL}/preferences").respond(200, json={})
+
+    await async_endpoint.users.update_preferences(UserPreferencesUpdateParams(high_contrast=True))
+
+    assert payloads.request_json(route) == {"high_contrast": True}

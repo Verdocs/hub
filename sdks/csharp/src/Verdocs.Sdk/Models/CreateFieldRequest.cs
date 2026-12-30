@@ -74,4 +74,12 @@ public sealed record CreateFieldRequest
     /// <summary>Validator name applied to the field's value.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Validator { get; init; }
+
+    /// <summary>Your key for this field's value, such as "applicant.full_name". Text, date, checkbox, radio, and dropdown fields only.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DataKey { get; init; }
+
+    /// <summary>Settings for this field's type, such as a <see cref="DateFieldConfig"/>. Its type must match the field's.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public FieldConfig? Config { get; init; }
 }

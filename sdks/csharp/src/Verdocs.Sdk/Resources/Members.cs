@@ -180,4 +180,32 @@ public sealed class Members
             new { action = "unlock" },
             cancellationToken);
     }
+
+    /// <summary>
+    /// Resets a member's multi-factor authentication so they can enroll again, for when they've
+    /// lost their authenticator and backup codes. The caller must be an admin or owner, may not
+    /// reset their own MFA, and may only reset members of equal or lower role.
+    ///
+    /// <example>
+    /// <code>
+    /// var profile = await endpoint.Members.ResetMfaAsync("d2338742-f3a1-465b-8592-806587413cc1");
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="profileId">The member's profile ID.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The member's profile with the joined user record.</returns>
+    /// <exception cref="VerdocsApiException">The call failed, for example because the caller targeted themselves.</exception>
+    /// <sdkOperation>member.resetOrganizationMemberMFA</sdkOperation>
+    /// <sdkGroup>Member</sdkGroup>
+    /// <sdkPage>Endpoints</sdkPage>
+    public Task<Profile> ResetMfaAsync(string profileId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(profileId);
+        return _endpoint.SendAsync<Profile>(
+            HttpMethod.Put,
+            "/v2/organization-members/" + Uri.EscapeDataString(profileId),
+            new { action = "reset_mfa" },
+            cancellationToken);
+    }
 }

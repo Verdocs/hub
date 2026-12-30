@@ -220,6 +220,88 @@ public sealed class Brands
     }
 
     /// <summary>
+    /// Adds a custom app domain to a brand, so its signing links open on your own subdomain
+    /// (like sign.acme.com instead of app.verdocs.com). After adding one, create a CNAME record
+    /// that points the subdomain at custom.verdocs.com. We check for the record periodically,
+    /// and the domain becomes active once it resolves and its certificate is issued.
+    ///
+    /// <example>
+    /// <code>
+    /// var brand = await endpoint.Brands.AddAppDomainAsync(organizationId, brandId,
+    ///     new AddBrandAppDomainRequest { Subdomain = "sign.acme.com" });
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="organizationId">The organization's unique ID.</param>
+    /// <param name="brandId">The brand's unique ID.</param>
+    /// <param name="request">The subdomain to serve Verdocs from.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The updated brand with its app domain configuration.</returns>
+    /// <exception cref="VerdocsApiException">The call failed, for example because the subdomain is invalid.</exception>
+    /// <sdkOperation>brand.addBrandAppDomain</sdkOperation>
+    /// <sdkGroup>Brand</sdkGroup>
+    /// <sdkPage>Endpoints</sdkPage>
+    public Task<Brand> AddAppDomainAsync(
+        string organizationId,
+        string brandId,
+        AddBrandAppDomainRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return _endpoint.SendAsync<Brand>(
+            HttpMethod.Post, BuildPath(organizationId, brandId) + "/app-domain", request, cancellationToken);
+    }
+
+    /// <summary>
+    /// Removes a brand's custom app domain. This takes effect immediately, so do it only when
+    /// no active envelopes have invitations pointing at the custom domain, or when you plan to
+    /// send recipients fresh links.
+    ///
+    /// <example>
+    /// <code>
+    /// var brand = await endpoint.Brands.RemoveAppDomainAsync(organizationId, brandId);
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="organizationId">The organization's unique ID.</param>
+    /// <param name="brandId">The brand's unique ID.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The updated brand with the app domain removed.</returns>
+    /// <exception cref="VerdocsApiException">The call failed, for example because the brand was not found.</exception>
+    /// <sdkOperation>brand.removeBrandAppDomain</sdkOperation>
+    /// <sdkGroup>Brand</sdkGroup>
+    /// <sdkPage>Endpoints</sdkPage>
+    public Task<Brand> RemoveAppDomainAsync(string organizationId, string brandId, CancellationToken cancellationToken = default)
+    {
+        return _endpoint.SendAsync<Brand>(
+            HttpMethod.Delete, BuildPath(organizationId, brandId) + "/app-domain", null, cancellationToken);
+    }
+
+    /// <summary>
+    /// Checks a brand's custom app domain registration right away instead of waiting for the
+    /// periodic check.
+    ///
+    /// <example>
+    /// <code>
+    /// var brand = await endpoint.Brands.VerifyAppDomainAsync(organizationId, brandId);
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="organizationId">The organization's unique ID.</param>
+    /// <param name="brandId">The brand's unique ID.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The updated brand with its current verification status.</returns>
+    /// <exception cref="VerdocsApiException">The call failed, for example because no app domain is configured.</exception>
+    /// <sdkOperation>brand.verifyBrandAppDomain</sdkOperation>
+    /// <sdkGroup>Brand</sdkGroup>
+    /// <sdkPage>Endpoints</sdkPage>
+    public Task<Brand> VerifyAppDomainAsync(string organizationId, string brandId, CancellationToken cancellationToken = default)
+    {
+        return _endpoint.SendAsync<Brand>(
+            HttpMethod.Post, BuildPath(organizationId, brandId) + "/app-domain/verify", null, cancellationToken);
+    }
+
+    /// <summary>
     /// Adds a custom email domain to a brand. The response carries the DNS records to
     /// publish (DKIM tokens and status flags); verify them with
     /// <see cref="VerifyEmailDomainAsync"/> once published.

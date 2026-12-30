@@ -93,4 +93,12 @@ public sealed record UpdateOrganizationRequest
     /// <summary>The locale code.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Locale { get; init; }
+
+    /// <summary>The organization's environment; see <see cref="OrganizationEnvironment"/>. Owners only.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Environment { get; init; }
+
+    /// <summary>The data catalog to make the organization's default.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DefaultDataCatalogId { get; init; }
 }

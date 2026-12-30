@@ -1,4 +1,4 @@
-import type {TTemplateSender, TTemplateVisibility, TEventName, TNotificationType, TUsageType, TWebhookAuthMethod, TRecipientSignatureLevel, TCertificateSignatureStatus} from './BaseTypes';
+import type {TTemplateSender, TTemplateVisibility, TEventName, TNotificationType, TUsageType, TWebhookAuthMethod, TRecipientSignatureLevel, TCertificateSignatureStatus, TRecipientIdVerificationLevel} from './BaseTypes';
 import type {TEntitlement, TEnvelopeStatus, TEventDetail, TFieldDateFormat, TFieldNumberStyle, TFieldTextCase, TFieldType} from './BaseTypes';
 import type {THistoryEvent, TRecipientAuthMethod, TRecipientAuthStep, TRecipientStatus, TRecipientType} from './BaseTypes';
 import type {TWebhookEvent, TEnvelopeDocumentType, TOrganizationEnvironment} from './BaseTypes';
@@ -933,6 +933,7 @@ export interface IRecipient {
    * Optional because API versions before QES support don't return it.
    */
   signature_level?: TRecipientSignatureLevel;
+  id_verification_level?: TRecipientIdVerificationLevel;
   delegator: boolean;
   delegated_to: string | null;
   message: string | null;
@@ -961,7 +962,7 @@ export interface IRecipient {
   /** The types of authentication/verification required for this recipient. */
   auth_methods?: TRecipientAuthMethod[] | null;
   /** The status of each auth method enabled. */
-  auth_method_states?: Record<TRecipientAuthMethod, 'complete' | 'failed' | 'challenge' | 'questions' | 'differentiator' | null> | null;
+  auth_method_states?: Record<TRecipientAuthMethod, 'complete' | 'failed' | 'pending' | 'challenge' | 'questions' | 'differentiator' | null> | null;
   /** KBA attempts this signer has started. Each one asks a new set of questions. Resets to 0 when the sender resets the recipient. */
   kba_attempts?: number;
   /**

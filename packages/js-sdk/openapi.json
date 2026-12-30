@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Verdocs Platform API",
-    "version": "6.21.0",
+    "version": "6.22.0",
     "description": "The Verdocs Platform API provides endpoints for performing all common operations in the Verdocs Platform. API endpoints follow REST conventions and use standard HTTP methods for most operations. All calls are made via a common endpoint [https://api.verdocs.com](https://api.verdocs.com) and use JSON formatting for both request and response bodies.",
     "termsOfService": "https://verdocs.com/en/eula/",
     "license": {
@@ -28913,7 +28913,7 @@
                   },
                   "match_identifiers": {
                     "type": "boolean",
-                    "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries. May only be changed if the recipient has not already completed KBA-based auth."
+                    "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Requires both values, and KBA as an auth method. A mismatch gets three tries. May only be changed if the recipient has not already completed KBA-based auth."
                   }
                 }
               }
@@ -33570,27 +33570,59 @@
                   },
                   "ssn_last_4": {
                     "type": "string",
-                    "description": "For KBA, the last 4 digits of the recipient's SSN"
+                    "description": "For KBA, the last 4 digits of the recipient's SSN. Required if the recipient's match_identifiers is true."
                   },
                   "dob": {
                     "type": "string",
-                    "description": "For KBA, the recipient's date of birthx"
+                    "description": "For KBA, the recipient's date of birth"
                   },
-                  "sandbox": {
+                  "sandbox_test_type": {
                     "type": "string",
                     "enum": [
                       "pass",
                       "fail",
                       "questions"
                     ],
-                    "description": "For KBA, must have sandbox functionality unlocked"
+                    "description": "For organizations in the KBA sandbox, whether to pass, fail, or ask the sandbox questions (the default)."
                   },
                   "responses": {
                     "type": "array",
                     "items": {
                       "$ref": "#/components/schemas/IKBAResponse"
                     },
-                    "description": "For KBA, responses to any challenge questions presented"
+                    "description": "For KBA, an answer to every question in the recipient's kba_questions"
+                  },
+                  "country_code": {
+                    "type": "string",
+                    "description": "For ID, the ISO 3166-1 alpha-3 code of the country that issued the ID, e.g. \"USA\""
+                  },
+                  "document_type": {
+                    "type": "string",
+                    "enum": [
+                      "driverLicense",
+                      "idCard",
+                      "passport"
+                    ],
+                    "description": "For ID, the kind of ID photographed"
+                  },
+                  "front_image": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "For ID, a photo of the front of the ID or the passport photo page"
+                  },
+                  "back_image": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "For ID, a photo of the back of the ID. Required for driver's licenses."
+                  },
+                  "face_image": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "For ID, a selfie of the signer"
+                  },
+                  "supports_retries": {
+                    "type": "boolean",
+                    "description": "For KBA, send true with every request if your signing UI can show challenge questions and let the signer try again. Without it, the signer gets one attempt and no challenge questions."
                   }
                 }
               }
@@ -33953,6 +33985,33 @@
         "required": [],
         "properties": {}
       },
+      "IAuthenticateRecipientViaIdRequest": {
+        "type": "object",
+        "description": "",
+        "required": [
+          "country_code",
+          "face_image",
+          "front_image"
+        ],
+        "properties": {
+          "back_image": {
+            "type": "string",
+            "description": "Photo of the back of the ID. Required for driver's licenses."
+          },
+          "country_code": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-3 code of the country that issued the ID, e.g. \"USA\"."
+          },
+          "face_image": {
+            "type": "string",
+            "description": "A selfie of the signer, compared against the photo on the ID and checked for liveness."
+          },
+          "front_image": {
+            "type": "string",
+            "description": "Photo of the front of the ID, or the photo page of a passport."
+          }
+        }
+      },
       "IAuthenticateRecipientViaKBARequest": {
         "type": "object",
         "description": "",
@@ -33961,6 +34020,10 @@
           "sandbox_test_type": {
             "type": "string",
             "description": "For organizations in the KBA sandbox, whether to pass, fail, or ask the sandbox questions (the default)."
+          },
+          "supports_retries": {
+            "type": "boolean",
+            "description": "Send true with every KBA request if your signing UI can show challenge questions and let the signer try again. Without it, the signer gets one attempt and no challenge questions."
           }
         }
       },
@@ -35674,7 +35737,7 @@
           },
           "match_identifiers": {
             "type": "boolean",
-            "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries."
+            "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Requires both values, and KBA as an auth method. A mismatch gets three tries."
           },
           "message": {
             "type": "string",
@@ -35762,9 +35825,13 @@
             "type": "string",
             "description": "The name of the recipient as it will be displayed in reports and queries, e.g. 'Paige Turner'."
           },
+          "id_verification_level": {
+            "type": "string",
+            "description": "Decide between \"Id Verification\" and \"Id Verification Plus\""
+          },
           "match_identifiers": {
             "type": "boolean",
-            "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries."
+            "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Requires both values, and KBA as an auth method. A mismatch gets three tries."
           },
           "message": {
             "type": "string",
@@ -37144,6 +37211,36 @@
         "required": [],
         "properties": {}
       },
+      "IIdImageErrors": {
+        "type": "object",
+        "description": "",
+        "required": [],
+        "properties": {}
+      },
+      "IIdRetakeAxiosError": {
+        "type": "object",
+        "description": "",
+        "required": [],
+        "properties": {}
+      },
+      "IIdRetakeResponse": {
+        "type": "object",
+        "description": "The 400 body returned by",
+        "required": [
+          "error",
+          "images"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "A one-line summary for the signer."
+          },
+          "images": {
+            "type": "string",
+            "description": "One entry per photo to retake. Never empty."
+          }
+        }
+      },
       "IIdToken": {
         "type": "object",
         "description": "",
@@ -37482,6 +37579,14 @@
             "type": "string",
             "description": "Org-level document-pipeline automation flags."
           },
+          "recipient_kba_attempts": {
+            "type": "string",
+            "description": "How many KBA attempts each signer gets, 1 to 3. Null uses the parent organization's setting, or 1 at the top level."
+          },
+          "require_recipient_match": {
+            "type": "string",
+            "description": "Whether KBA recipients must match the date of birth and SSN last 4 set by the sender."
+          },
           "timezone": {
             "type": "string",
             "description": "The locale code"
@@ -37777,6 +37882,10 @@
             "type": "string",
             "description": "Only returned in creation/getEnvelopeById requests by the creator. May be used for in-person signing. Note that\nsigning sessions started with this key will be marked as \"In App\" authenticated. For higher authentication levels,\ne.g. email, the signer must follow a link send via the appropriate channel (email)."
           },
+          "kba_attempts": {
+            "type": "integer",
+            "description": "KBA attempts this signer has started. Each one asks a new set of questions. Resets to 0 when the sender resets the recipient."
+          },
           "kba_questions": {
             "type": "string",
             "description": "If a KBA step requires the user to answer a challenge/differentiator question, the\nquestion(s) to ask."
@@ -37787,7 +37896,7 @@
           },
           "match_identifiers": {
             "type": "boolean",
-            "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries."
+            "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Requires both values, and KBA as an auth method. A mismatch gets three tries."
           },
           "order": {
             "type": "integer",
@@ -39133,7 +39242,7 @@
           },
           "match_identifiers": {
             "type": "boolean",
-            "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries. May only be changed if the recipient has not already completed KBA-based auth."
+            "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Requires both values, and KBA as an auth method. A mismatch gets three tries. May only be changed if the recipient has not already completed KBA-based auth."
           },
           "message": {
             "type": "string",
@@ -39520,6 +39629,7 @@
           null,
           null,
           null,
+          null,
           null
         ]
       },
@@ -39717,7 +39827,8 @@
           "passcode_auth",
           "sms_auth",
           "kba_id_auth",
-          "id_auth",
+          "id_verification",
+          "id_verification_plus",
           "custom_disclaimer",
           "custom_branding",
           "sms",
@@ -39956,6 +40067,65 @@
           null
         ]
       },
+      "TIdDocumentType": {
+        "type": "string",
+        "description": "The kinds of government ID a signer can photograph for ID verification.",
+        "enum": [
+          "driverLicense",
+          "idCard",
+          "passport"
+        ]
+      },
+      "TIdEventWebhookBody": {
+        "type": "string",
+        "description": "The body of an",
+        "enum": [
+          null,
+          null
+        ]
+      },
+      "TIdFailedReason": {
+        "type": "string",
+        "description": "Why a signer failed ID verification, sent as",
+        "enum": [
+          "document_not_approved",
+          "liveness_failed",
+          "liveness_missing",
+          "face_mismatch",
+          "face_compare_missing",
+          "recipient_mismatch",
+          "expectid_unavailable",
+          "identity_not_verified",
+          "too_many_attempts"
+        ]
+      },
+      "TIdImageError": {
+        "type": "string",
+        "description": "Why a photo needs to be retaken. Most come straight from GBG's image checks.",
+        "enum": [
+          "Image Too Small",
+          "Image Too Large",
+          "Document Missing Four Corners",
+          "Document Too Small",
+          "Document Border Too Small",
+          "Document is Skewed",
+          "Face Image Not Detected",
+          "Barcode Not Detected",
+          "Image same as Document Image",
+          "Image Error",
+          "ID Not Readable",
+          "Poor Quality Selfie"
+        ]
+      },
+      "TIdImageField": {
+        "type": "string",
+        "description": "The photos sent for ID verification.",
+        "enum": [
+          "front_image",
+          "back_image",
+          "face_image"
+        ]
+      },
       "TMFAType": {
         "type": "string",
         "description": "The type of second factor enrolled. Only time-based one-time passwords are supported today.",
@@ -40091,6 +40261,14 @@
         "enum": [
           null,
           null
+        ]
+      },
+      "TRecipientIdVerificationLevel": {
+        "type": "string",
+        "description": "",
+        "enum": [
+          "base",
+          "plus"
         ]
       },
       "TRecipientKbaStep": {
@@ -40340,6 +40518,7 @@
           "auth_kba",
           "auth_id",
           "auth_passcode",
+          "id_scan",
           "qes_used"
         ]
       },
@@ -40378,6 +40557,7 @@
           "recipient_updated",
           "recipient_delegated",
           "kba_event",
+          "id_event",
           "entitlement_used",
           "recipient_invited",
           "recipient_reminded",

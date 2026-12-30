@@ -78,4 +78,8 @@ public sealed record CreateOrganizationRequest
     /// <summary>The locale code.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Locale { get; init; }
+
+    /// <summary>The new organization's environment; see <see cref="OrganizationEnvironment"/>. Only accepted with <see cref="ParentId"/>, where it defaults to the parent's environment. An organization created without a parent starts in production.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Environment { get; init; }
 }

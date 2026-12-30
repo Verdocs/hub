@@ -3,14 +3,20 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import httpx
 import pytest
 
 from verdocs import (
+    DataContract,
+    FieldFromTextTag,
     NotFoundError,
     RateLimitError,
     Template,
+    TemplateAnalysis,
     TemplateCreateParams,
+    TemplateFeedbackParams,
     TemplateList,
     TemplateListParams,
     TemplateUpdateParams,
@@ -396,3 +402,101 @@ async def test_async_create_from_sharepoint(async_endpoint, payloads, respx_mock
     )
 
     assert payloads.request_json(route)["siteId"] == "s"
+
+
+def analysis_payload(**overrides: Any) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "id": "analysis-1",
+        "template_id": "template-1234",
+        "organization_id": "org-1234",
+        "status": "queued",
+        "model": "claude",
+        "effort": "medium",
+        "pages_total": 2,
+        "pages_done": 0,
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "updated_at": "2026-01-01T00:00:00.000Z",
+    }
+    payload.update(overrides)
+    return payload
+
+
+def test_get_data_contract(endpoint, respx_mock, base_url):
+    respx_mock.get(f"{base_url}{TEMPLATES_URL}/template-1234/data-contract").respond(
+        200,
+        json={
+            "template_id": "template-1234",
+            "contract_hash": "abc123",
+            "keys": [{"key": "loan.amount", "type": "number", "placements": 2, "needed": True}],
+            "json_schema": {"type": "object"},
+        },
+    )
+
+    contract = endpoint.templates.get_data_contract("template-1234")
+
+    assert isinstance(contract, DataContract)
+    assert contract.keys[0].key == "loan.amount"
+    assert contract.json_schema == {"type": "object"}
+
+
+def test_analysis_calls(endpoint, respx_mock, base_url):
+    create = respx_mock.post(f"{base_url}{TEMPLATES_URL}/template-1234/analyses").respond(200, json=analysis_payload())
+    respx_mock.get(f"{base_url}{TEMPLATES_URL}/template-1234/analyses").respond(200, json=[analysis_payload()])
+    respx_mock.get(f"{base_url}{TEMPLATES_URL}/template-1234/analyses/analysis-1").respond(
+        200, json=analysis_payload(status="complete", pages_done=2, result={"pages": []})
+    )
+
+    started = endpoint.templates.create_analysis("template-1234")
+    listed = endpoint.templates.list_analyses("template-1234")
+    finished = endpoint.templates.get_analysis("template-1234", "analysis-1")
+
+    assert create.calls.last.request.content == b""
+    assert isinstance(started, TemplateAnalysis)
+    assert listed[0].status == "queued"
+    assert finished.result is not None
+    assert finished.result.pages == []
+
+
+def test_send_feedback_drops_unset_fields(endpoint, payloads, respx_mock, base_url):
+    route = respx_mock.post(f"{base_url}{TEMPLATES_URL}/template-1234/feedback").respond(200, json={"status": "OK"})
+
+    result = endpoint.templates.send_feedback("template-1234", TemplateFeedbackParams(comments="Missed a date", page=2))
+
+    assert result is None
+    assert payloads.request_json(route) == {"comments": "Missed a date", "page": 2}
+
+
+async def test_async_template_analysis_and_feedback(async_endpoint, payloads, respx_mock, base_url):
+    respx_mock.post(f"{base_url}{TEMPLATES_URL}/template-1234/analyses").respond(200, json=analysis_payload())
+    feedback = respx_mock.post(f"{base_url}{TEMPLATES_URL}/template-1234/feedback").respond(200, json={})
+    respx_mock.get(f"{base_url}{TEMPLATES_URL}/template-1234/data-contract").respond(
+        200, json={"template_id": "template-1234", "contract_hash": "h", "keys": [], "json_schema": {}}
+    )
+
+    assert (await async_endpoint.templates.create_analysis("template-1234")).id == "analysis-1"
+    assert (await async_endpoint.templates.get_data_contract("template-1234")).contract_hash == "h"
+    await async_endpoint.templates.send_feedback("template-1234", TemplateFeedbackParams(comments="Hi"))
+
+    assert payloads.request_json(feedback) == {"comments": "Hi"}
+
+
+def test_create_json_sends_text_tag_settings(endpoint, payloads, respx_mock, base_url):
+    route = respx_mock.post(f"{base_url}{TEMPLATES_URL}").respond(200, json=payloads.template())
+
+    endpoint.templates.create(
+        TemplateCreateParams(
+            name="NDA",
+            fields=[FieldFromTextTag(alias="F3", role_name="Buyer", config={"type": "date", "allowed": "past"})],
+        )
+    )
+
+    assert payloads.request_json(route)["fields"] == [
+        {"alias": "F3", "role_name": "Buyer", "config": {"type": "date", "allowed": "past"}}
+    ]
+
+
+def test_create_multipart_rejects_text_tag_settings(endpoint):
+    params = TemplateCreateParams(name="NDA", fields=[FieldFromTextTag(alias="F3", role_name="Buyer")])
+
+    with pytest.raises(ValueError, match="fields"):
+        endpoint.templates.create(params, files=[("nda.pdf", b"%PDF-1.4", "application/pdf")])

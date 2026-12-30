@@ -7,13 +7,24 @@ from typing import Any
 
 import pytest
 
-from verdocs import InPersonAccessKey, NotFoundError, Recipient
+from verdocs import (
+    IdRetakeResponse,
+    InPersonAccessKey,
+    NotFoundError,
+    QesSessionStartParams,
+    Recipient,
+    consume_qes_result,
+    get_qes_return_url,
+    is_id_retake_required,
+)
+from verdocs.errors import VerdocsAPIError
 from verdocs.models.envelopes import (
     InPersonLinkResponse,
     RecipientAgreeParams,
     RecipientDelegateParams,
     RecipientSubmitParams,
     RecipientUpdateParams,
+    RecipientVerifyIdParams,
     RecipientVerifyKBAParams,
     RecipientVerifyPasscodeParams,
     SignerTokenResponse,
@@ -320,3 +331,170 @@ async def test_async_verify_and_remind(async_endpoint, respx_mock, base_url, tok
 
     assert request_json(verify_route) == {"auth_method": "passcode", "code": "9999"}
     assert request_json(remind_route) == {"action": "remind"}
+
+
+JPEG_BYTES = b"\xff\xd8\xff\xe0fake-jpeg"
+
+RETAKE_BODY = {
+    "status": "ERROR",
+    "code": "id_retake",
+    "error": "Please retake your selfie.",
+    "images": [{"image": "face_image", "errors": ["Poor Quality Selfie"]}],
+}
+
+
+def id_params(**overrides: Any) -> RecipientVerifyIdParams:
+    fields: dict[str, Any] = {
+        "country_code": "USA",
+        "document_type": "driverLicense",
+        "front_image": ("front.jpg", JPEG_BYTES, "image/jpeg"),
+        "back_image": ("back.jpg", JPEG_BYTES, "image/jpeg"),
+        "face_image": ("selfie.jpg", JPEG_BYTES, "image/jpeg"),
+    }
+    fields.update(overrides)
+    return RecipientVerifyIdParams(**fields)
+
+
+def test_verify_signer_id_sends_multipart_with_long_timeout(endpoint, respx_mock, base_url, token_factory):
+    route = respx_mock.post(f"{base_url}{SIGN_URL}/verify").respond(
+        200, json=signer_token_payload(token_factory("signing"))
+    )
+
+    session = Recipients(endpoint).verify_signer(id_params())
+
+    assert isinstance(session, SignerTokenResponse)
+    request = route.calls.last.request
+    assert request.headers["content-type"].startswith("multipart/form-data; boundary=")
+    content = request.content
+    for text_part in (b'name="auth_method"\r\n\r\nid', b'name="country_code"\r\n\r\nUSA'):
+        assert text_part in content
+    assert b'name="document_type"\r\n\r\ndriverLicense' in content
+    for image in (b'name="front_image"; filename="front.jpg"', b'name="back_image"; filename="back.jpg"'):
+        assert image in content
+    assert b'name="face_image"; filename="selfie.jpg"' in content
+    # GBG checks the photos while the request waits, so this call gets three minutes.
+    assert request.extensions["timeout"]["read"] == 180.0
+
+
+def test_verify_signer_id_omits_missing_back_image(endpoint, respx_mock, base_url, token_factory):
+    route = respx_mock.post(f"{base_url}{SIGN_URL}/verify").respond(
+        200, json=signer_token_payload(token_factory("signing"))
+    )
+
+    Recipients(endpoint).verify_signer(id_params(document_type="passport", back_image=None))
+
+    content = route.calls.last.request.content
+    assert b'name="back_image"' not in content
+    assert b'name="front_image"' in content
+    assert b'name="face_image"' in content
+
+
+def test_verify_signer_id_retake_is_recognized(endpoint, respx_mock, base_url):
+    respx_mock.post(f"{base_url}{SIGN_URL}/verify").respond(400, json=RETAKE_BODY)
+
+    with pytest.raises(VerdocsAPIError) as caught:
+        Recipients(endpoint).verify_signer(id_params())
+
+    assert is_id_retake_required(caught.value)
+    retake = IdRetakeResponse.model_validate(caught.value.body)
+    assert retake.images[0].image == "face_image"
+    assert retake.images[0].errors == ["Poor Quality Selfie"]
+
+
+def test_is_id_retake_required_rejects_other_errors(endpoint, respx_mock, base_url):
+    respx_mock.post(f"{base_url}{SIGN_URL}/verify").respond(400, json={"status": "ERROR", "error": "Invalid code"})
+    with pytest.raises(VerdocsAPIError) as plain_400:
+        Recipients(endpoint).verify_signer(RecipientVerifyPasscodeParams(code="0000"))
+
+    respx_mock.post(f"{base_url}{SIGN_URL}/verify").respond(500, json=RETAKE_BODY)
+    with pytest.raises(VerdocsAPIError) as server_error:
+        Recipients(endpoint).verify_signer(id_params())
+
+    respx_mock.post(f"{base_url}{SIGN_URL}/verify").respond(400, text="Bad Request")
+    with pytest.raises(VerdocsAPIError) as text_body:
+        Recipients(endpoint).verify_signer(id_params())
+
+    assert not is_id_retake_required(plain_400.value)
+    assert not is_id_retake_required(server_error.value)
+    assert not is_id_retake_required(text_body.value)
+    assert not is_id_retake_required(ValueError("not an API error"))
+
+
+async def test_async_verify_signer_id_sends_multipart(async_endpoint, respx_mock, base_url, token_factory):
+    route = respx_mock.post(f"{base_url}{SIGN_URL}/verify").respond(
+        200, json=signer_token_payload(token_factory("signing"))
+    )
+
+    await AsyncRecipients(async_endpoint).verify_signer(id_params(back_image=None))
+
+    request = route.calls.last.request
+    assert request.headers["content-type"].startswith("multipart/form-data; boundary=")
+    assert b'name="face_image"; filename="selfie.jpg"' in request.content
+    assert b'name="back_image"' not in request.content
+    assert request.extensions["timeout"]["read"] == 180.0
+
+
+def test_recipient_parses_id_verification_level():
+    recipient = Recipient.model_validate(
+        recipient_payload(auth_methods=["id"], id_verification_level="plus", auth_method_states={"id": "pending"})
+    )
+
+    assert recipient.id_verification_level == "plus"
+    assert recipient.auth_method_states == {"id": "pending"}
+
+
+def test_request_fresh_signing_link_quotes_the_role(endpoint, respx_mock, base_url):
+    route = respx_mock.post(f"{base_url}{SIGN_URL}/unauth/envelope-1234/Recipient%201/key-1/fresh-link").respond(
+        200, json={"status": "OK"}
+    )
+
+    assert Recipients(endpoint).request_fresh_signing_link("envelope-1234", "Recipient 1", "key-1") is None
+    assert route.called
+
+
+def test_start_qes_session_sends_the_return_url(endpoint, respx_mock, base_url):
+    route = respx_mock.post(f"{base_url}{SIGN_URL}/qes/start").respond(
+        200, json={"signing_page_url": "https://eideasy.test/sign/1"}
+    )
+
+    started = Recipients(endpoint).start_qes_session(QesSessionStartParams(return_url="https://app.test/sign?x=1"))
+    assert json.loads(route.calls.last.request.content) == {"return_url": "https://app.test/sign?x=1"}
+    assert started.signing_page_url == "https://eideasy.test/sign/1"
+
+    Recipients(endpoint).start_qes_session()
+    assert json.loads(route.calls.last.request.content) == {}
+
+
+def test_get_qes_state(endpoint, respx_mock, base_url):
+    respx_mock.get(f"{base_url}{SIGN_URL}/qes/state").respond(200, json={"qes_state": "signed"})
+
+    assert Recipients(endpoint).get_qes_state().qes_state == "signed"
+
+
+async def test_async_qes_calls(async_endpoint, respx_mock, base_url):
+    respx_mock.post(f"{base_url}{SIGN_URL}/qes/start").respond(200, json={"signing_page_url": "https://e.test/1"})
+    respx_mock.get(f"{base_url}{SIGN_URL}/qes/state").respond(200, json={"qes_state": None})
+    fresh = respx_mock.post(f"{base_url}{SIGN_URL}/unauth/envelope-1234/Seller/key-1/fresh-link").respond(200, json={})
+
+    recipients = AsyncRecipients(async_endpoint)
+    assert (await recipients.start_qes_session()).signing_page_url == "https://e.test/1"
+    assert (await recipients.get_qes_state()).qes_state is None
+    await recipients.request_fresh_signing_link("envelope-1234", "Seller", "key-1")
+    assert fresh.called
+
+
+def test_get_qes_return_url_drops_an_old_result():
+    url = "https://app.test/sign/envelope-1234?role=Seller&qes_result=error#top"
+
+    assert get_qes_return_url(url) == "https://app.test/sign/envelope-1234?role=Seller#top"
+    # Like URLSearchParams.delete, the query is reserialized and an emptied one loses its "?".
+    assert get_qes_return_url("https://app.test/sign?qes_result=signed") == "https://app.test/sign"
+    assert get_qes_return_url("https://app.test/sign?a=b%20c") == "https://app.test/sign?a=b+c"
+
+
+def test_consume_qes_result():
+    assert consume_qes_result("https://app.test/sign?qes_result=signed&x=1") == ("signed", "https://app.test/sign?x=1")
+    # An unknown result is consumed but not reported.
+    assert consume_qes_result("https://app.test/sign?qes_result=bogus") == (None, "https://app.test/sign")
+    # With no qes_result the URL comes back untouched.
+    assert consume_qes_result("https://app.test/sign?a=b%20c") == (None, "https://app.test/sign?a=b%20c")

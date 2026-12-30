@@ -57,6 +57,10 @@ def get_rgb(rgba: str) -> str:
 
     Returns:
         The lowercase hex color, e.g. "#ffe69c".
+
+    @sdkOperation color.getRGB
+    @sdkGroup Color
+    @sdkPage Helpers
     """
     parts = rgba.replace("rgba(", "", 1).replace(")", "", 1).split(",")
     red_in, green_in, blue_in, alpha_in = (float(part) for part in parts[:4])
@@ -79,6 +83,10 @@ def get_rgba(role_index: int) -> str:
 
     Returns:
         A CSS rgba() string.
+
+    @sdkOperation color.getRGBA
+    @sdkGroup Color
+    @sdkPage Helpers
     """
     # JS % truncates toward zero, so a negative index matches no case and
     # falls to the default color; Python % would map -1 to 9 instead.
@@ -105,6 +113,10 @@ def name_to_rgba(name: str | None) -> str | None:
     Returns:
         A CSS rgba() string, or None for an empty name (the js-sdk returns
         undefined there).
+
+    @sdkOperation color.nameToRGBA
+    @sdkGroup Color
+    @sdkPage Helpers
     """
     if not name:
         return None
@@ -147,6 +159,10 @@ def get_role_color(name: str, roles: Sequence[str] | None, index: int | None = N
 
     Returns:
         A CSS rgba() string, or None when only an empty name is available.
+
+    @sdkOperation color.getRoleColor
+    @sdkGroup Color
+    @sdkPage Helpers
     """
     if index:
         return get_rgba(index)

@@ -82,4 +82,16 @@ public sealed record CreateEnvelopeRequest
     /// <summary>The locale code, for example "en-US".</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Locale { get; init; }
+
+    /// <summary>The data catalog the field data keys come from. Defaults to the template's catalog, then the organization default.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DataCatalogId { get; init; }
+
+    /// <summary>Values for fields that have a data key, keyed by data key. Nested objects and dotted keys mean the same key, so {"applicant": {"full_name": "Jordan"}} and {"applicant.full_name": "Jordan"} both fill fields keyed applicant.full_name. A <see cref="Fields"/> entry for the same field wins, and a field that already has a default keeps it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, object?>? PrefillData { get; init; }
+
+    /// <summary>How strictly to treat <see cref="PrefillData"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PrefillOptions? PrefillOptions { get; init; }
 }

@@ -103,6 +103,14 @@ public sealed record Envelope
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<EnvelopeDocument>? Documents { get; init; }
 
+    /// <summary>The data catalog the envelope's field data keys came from.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DataCatalogId { get; init; }
+
+    /// <summary>The organization's environment when the envelope was created (see <see cref="OrganizationEnvironment"/>), or null if it had none. The envelope keeps it if the organization switches later.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Environment { get; init; }
+
     /// <summary>Wire fields the model does not declare, preserved so responses round-trip losslessly.</summary>
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? AdditionalData { get; init; }

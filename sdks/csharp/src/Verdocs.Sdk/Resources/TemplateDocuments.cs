@@ -274,4 +274,30 @@ public sealed class TemplateDocuments
         return _endpoint.SendAsync<Template>(
             HttpMethod.Delete, "/v2/template-documents/" + Uri.EscapeDataString(documentId), null, cancellationToken);
     }
+
+    /// <summary>
+    /// Renames a template document, moves it to a new position, or both. Signers see a
+    /// template's documents in this order, and moving one renumbers the rest.
+    ///
+    /// <example>
+    /// <code>
+    /// var template = await endpoint.TemplateDocuments.UpdateAsync(documentId, new UpdateTemplateDocumentRequest { Order = 1 });
+    /// </code>
+    /// </example>
+    /// </summary>
+    /// <param name="documentId">The document's unique ID.</param>
+    /// <param name="request">The new name, position, or both.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The template, with its documents in their new order.</returns>
+    /// <exception cref="VerdocsApiException">The call failed, for example because the caller may not edit the template.</exception>
+    /// <sdkOperation>templateDocument.updateTemplateDocument</sdkOperation>
+    /// <sdkGroup>TemplateDocument</sdkGroup>
+    /// <sdkPage>Endpoints</sdkPage>
+    public Task<Template> UpdateAsync(string documentId, UpdateTemplateDocumentRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(documentId);
+        ArgumentNullException.ThrowIfNull(request);
+        return _endpoint.SendAsync<Template>(
+            HttpMethod.Patch, "/v2/template-documents/" + Uri.EscapeDataString(documentId), request, cancellationToken);
+    }
 }

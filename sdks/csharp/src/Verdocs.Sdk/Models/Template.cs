@@ -99,6 +99,10 @@ public sealed record Template
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<TemplateDocument>? TemplateDocuments { get; init; }
 
+    /// <summary>The data catalog the template's field data keys come from, when it isn't the organization default.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DataCatalogId { get; init; }
+
     /// <summary>Wire fields the model does not declare, preserved so responses round-trip losslessly.</summary>
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? AdditionalData { get; init; }

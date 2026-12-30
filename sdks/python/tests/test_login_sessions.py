@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from verdocs import AuthenticationError, RevokeSessionsResponse, UserLoginSession, VerdocsAPIError
+from verdocs import AuthenticationError, EndSessionResponse, RevokeSessionsResponse, UserLoginSession, VerdocsAPIError
 
 SESSIONS_URL = "/v2/users/sessions"
 
@@ -143,3 +143,19 @@ async def test_async_list_unauthenticated_raises(async_endpoint, respx_mock, bas
 
     with pytest.raises(AuthenticationError):
         await async_endpoint.sessions.list()
+
+
+def test_end_current_session(endpoint, respx_mock, base_url):
+    route = respx_mock.delete(f"{base_url}{SESSIONS_URL}/current").respond(200, json={"ended": True})
+
+    result = endpoint.sessions.end_current()
+
+    assert isinstance(result, EndSessionResponse)
+    assert result.ended is True
+    assert route.called
+
+
+async def test_async_end_current_session(async_endpoint, respx_mock, base_url):
+    respx_mock.delete(f"{base_url}{SESSIONS_URL}/current").respond(200, json={"ended": False})
+
+    assert (await async_endpoint.sessions.end_current()).ended is False
