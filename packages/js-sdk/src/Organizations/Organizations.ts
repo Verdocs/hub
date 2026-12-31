@@ -168,7 +168,7 @@ export const createOrganization = (
  *
  * @group Organizations
  * @api PATCH /v2/organizations/:organization_id Update organization
- * @apiBody string name The name of the new organization
+ * @apiBody string name? The name of the organization
  * @apiBody string contact_email? Contact email for the new organization
  * @apiBody string url? URL for the new organization
  * @apiBody string full_logo_url? URL of a large-format PNG logo
@@ -186,6 +186,8 @@ export const createOrganization = (
  * @apiBody string locale? Define the locale code.
  * @apiBody string(enum: 'production' | 'uat' | 'development') environment? Switch the organization to another environment. Owners only. Envelopes already sent keep the environment they were created in.
  * @apiBody integer(minimum: 1, maximum: 3) recipient_kba_attempts? How many KBA attempts each signer gets. Each attempt bills. Send null to use the parent organization's setting, or 1 at the top level.
+ * @apiBody string(format:binary) logo? PNG file to use as the full logo. To upload a file, send the request as multipart/form-data.
+ * @apiBody string(format:binary) thumbnail? PNG file to use as the thumbnail. To upload a file, send the request as multipart/form-data.
  * @apiSuccess IOrganization . The details for the updated organization
  *
  * @sdkOperation organization.updateOrganization
@@ -279,10 +281,6 @@ export const deleteOrganization = (endpoint: VerdocsEndpoint, organizationId: st
  * ```
  *
  * @group Organizations
- * @api PATCH /v2/organizations/:organization_id Update organization full or thumbnail logo.
- * @apiBody image/png logo? Form-url-encoded file to upload
- * @apiBody image/png thumbnail? Form-url-encoded file to upload
- * @apiSuccess IOrganization . The updated organization.
  *
  * @sdkOperation organization.updateOrganizationLogo
  * @sdkGroup Organization
@@ -319,10 +317,6 @@ export const updateOrganizationLogo = (
  * ```
  *
  * @group Organizations
- * @api PATCH /v2/organizations/:organization_id Update organization thumbnail
- * @apiParam string(format:uuid) organization_id The organization ID to update.
- * @apiBody string(format:binary) thumbnail Thumbnail image to upload
- * @apiSuccess IOrganization . The updated organization
  *
  * @sdkOperation organization.updateOrganizationThumbnail
  * @sdkGroup Organization
