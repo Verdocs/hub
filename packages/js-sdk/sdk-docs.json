@@ -1,7 +1,7 @@
 {
   "language": "typescript",
   "package": "@verdocs/js-sdk",
-  "version": "6.21.0",
+  "version": "6.22.0",
   "groups": {
     "endpoint": {
       "id": "endpoint",
@@ -6587,7 +6587,7 @@
           "gettingStarted": false,
           "resource": "function",
           "signature": "verifySigner(endpoint: VerdocsEndpoint, params: TAuthenticateRecipientRequest): Promise<ISignerTokenResponse>",
-          "summary": "Verify a recipient within a signing session. All signing sessions use an invite code at a minimum,\nbut many scenarios require more robust verification of recipients, so one or more verification\nmethods may be attached to each recipient. If an authentication method is enabled, the\nsigner must first accept the e-signature disclosures, then complete each verification step\nbefore attempting to view/display documents, complete any fields, or submit the envelope.\nThis endpoint should be called to complete each step. If the call fails an error will be\nthrown.",
+          "summary": "Verify a recipient within a signing session. All signing sessions use an invite code at a minimum,\nbut many scenarios require more robust verification of recipients, so one or more verification\nmethods may be attached to each recipient. If an authentication method is enabled, the\nsigner must first accept the e-signature disclosures, then complete each verification step\nbefore attempting to view/display documents, complete any fields, or submit the envelope.\nThis endpoint should be called to complete each step. If the call fails an error will be\nthrown.\n\nKBA takes more than one call. Start by sending the signer's name, address, zip, and date of birth. If\n`recipient.match_identifiers` is true, `ssn_last_4` is required too, and it and `dob` must match what the sender set. A\nmismatch throws, and the signer can correct their details and try again. The third mismatch locks them out.\n\nCheck `recipient.auth_method_states.kba` in each response for what to do next:\n\n- `questions` or `differentiator`: ask the signer everything in `recipient.kba_questions`, and send their answers in `responses`.\n- `challenge`: the signer came close to passing. `recipient.kba_questions` has a new, shorter set. Ask and answer them the same way.\n- Empty, with `recipient.auth_step` still `kba`: that attempt failed, but the signer has another. This is a 200, not an error. Ask\n  for their details again, including `dob` and `ssn_last_4`, which we never send back. They'll get new questions.\n- `complete`: the signer passed. Move on to the next `recipient.auth_step`, if there is one.\n\nA 429 means a lookup is already running for this signer, usually from a double click. Wait a few seconds before trying again.\nIt doesn't use up an attempt.\n\nSigners only get the challenge questions and further attempts if you send `supports_retries`. The organization's\n`recipient_kba_attempts` sets how many attempts they get. When the last one fails, the call throws and the signer can't\ncontinue until the sender resets them.",
           "params": [
             {
               "name": "endpoint",
@@ -6609,7 +6609,12 @@
             "description": ""
           },
           "throws": [],
-          "examples": [],
+          "examples": [
+            {
+              "language": "typescript",
+              "code": "import {verifySigner} from '@verdocs/js-sdk';\n\nconst {recipient} = await verifySigner(endpoint, {\n  auth_method: 'kba',\n  supports_retries: true,\n  first_name: 'Pat',\n  last_name: 'Signer',\n  address: '123 Main St',\n  city: 'Springfield',\n  state: 'IL',\n  zip: '62701',\n  dob: '01/13/1982',\n  ssn_last_4: '1234',\n});\n\nif (recipient.auth_method_states?.kba === 'questions') {\n  // Show recipient.kba_questions, then call verifySigner again with the signer's answers in responses\n}"
+            }
+          ],
           "deprecated": false
         }
       }

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Verdocs Platform API",
-    "version": "6.21.0",
+    "version": "6.22.0",
     "description": "The Verdocs Platform API provides endpoints for performing all common operations in the Verdocs Platform. API endpoints follow REST conventions and use standard HTTP methods for most operations. All calls are made via a common endpoint [https://api.verdocs.com](https://api.verdocs.com) and use JSON formatting for both request and response bodies.",
     "termsOfService": "https://verdocs.com/en/eula/",
     "license": {
@@ -15713,8 +15713,8 @@
         ]
       },
       "patch": {
-        "operationId": "updateOrganizationThumbnail",
-        "summary": "Update organization thumbnail",
+        "operationId": "updateOrganization",
+        "summary": "Update organization",
         "tags": [
           "Organizations"
         ],
@@ -15722,11 +15722,10 @@
           {
             "in": "path",
             "name": "organization_id",
-            "description": "The organization ID to update.",
+            "description": "",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -15857,14 +15856,96 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "thumbnail"
-                ],
+                "required": [],
                 "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The name of the organization"
+                  },
+                  "contact_email": {
+                    "type": "string",
+                    "description": "Contact email for the new organization"
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "URL for the new organization"
+                  },
+                  "full_logo_url": {
+                    "type": "string",
+                    "description": "URL of a large-format PNG logo"
+                  },
+                  "thumbnail_url": {
+                    "type": "string",
+                    "description": "URL of a small-format (square is recommended) PNG logo"
+                  },
+                  "primary_color": {
+                    "type": "string",
+                    "description": "Primary brand color (hex string, e.g. \"#FF0000\")"
+                  },
+                  "secondary_color": {
+                    "type": "string",
+                    "description": "Secondary brand color (hex string)"
+                  },
+                  "terms_use_url": {
+                    "type": "string",
+                    "description": "URL of a Terms of Use page, shown in bottom-right of signing experience. Hidden if not set."
+                  },
+                  "privacy_policy_url": {
+                    "type": "string",
+                    "description": "URL of a Privacy Policy page, shown in bottom-right of signing experience. Hidden if not set."
+                  },
+                  "powered_by_label": {
+                    "type": "string",
+                    "description": "\"Powered-by...\" label, shown in bottom-left of signing experience. Hidden if not set."
+                  },
+                  "powered_by_url": {
+                    "type": "string",
+                    "description": "URL for the Powered By label to show when clicked. Rendered as a static label if not set."
+                  },
+                  "disclaimer": {
+                    "type": "string",
+                    "description": "Custom disclaimer/disclosure block to present to envelope recipients. May contain basic HTML (e.g. ol/ul/li tags) but complex or dangerous (e.g. script) tags will be rejected."
+                  },
+                  "data": {
+                    "type": "object",
+                    "description": "Developer-supplied metadata attached to the organization."
+                  },
+                  "deletion_protected": {
+                    "type": "boolean",
+                    "description": "Prevents the organization from being deleted until turned off."
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "description": "Define the long-form timezone."
+                  },
+                  "locale": {
+                    "type": "string",
+                    "description": "Define the locale code."
+                  },
+                  "environment": {
+                    "type": "string",
+                    "enum": [
+                      "production",
+                      "uat",
+                      "development"
+                    ],
+                    "description": "Switch the organization to another environment. Owners only. Envelopes already sent keep the environment they were created in."
+                  },
+                  "recipient_kba_attempts": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3,
+                    "description": "How many KBA attempts each signer gets. Each attempt bills. Send null to use the parent organization's setting, or 1 at the top level."
+                  },
+                  "logo": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "PNG file to use as the full logo. To upload a file, send the request as multipart/form-data."
+                  },
                   "thumbnail": {
                     "type": "string",
                     "format": "binary",
-                    "description": "Thumbnail image to upload"
+                    "description": "PNG file to use as the thumbnail. To upload a file, send the request as multipart/form-data."
                   }
                 }
               }
@@ -28913,7 +28994,7 @@
                   },
                   "match_identifiers": {
                     "type": "boolean",
-                    "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries. May only be changed if the recipient has not already completed KBA-based auth."
+                    "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Requires both values, and KBA as an auth method. A mismatch gets three tries. May only be changed if the recipient has not already completed KBA-based auth."
                   }
                 }
               }
@@ -33570,27 +33651,31 @@
                   },
                   "ssn_last_4": {
                     "type": "string",
-                    "description": "For KBA, the last 4 digits of the recipient's SSN"
+                    "description": "For KBA, the last 4 digits of the recipient's SSN. Required if the recipient's match_identifiers is true."
                   },
                   "dob": {
                     "type": "string",
-                    "description": "For KBA, the recipient's date of birthx"
+                    "description": "For KBA, the recipient's date of birth"
                   },
-                  "sandbox": {
+                  "sandbox_test_type": {
                     "type": "string",
                     "enum": [
                       "pass",
                       "fail",
                       "questions"
                     ],
-                    "description": "For KBA, must have sandbox functionality unlocked"
+                    "description": "For organizations in the KBA sandbox, whether to pass, fail, or ask the sandbox questions (the default)."
+                  },
+                  "supports_retries": {
+                    "type": "boolean",
+                    "description": "For KBA, send true with every request if your signing UI can show challenge questions and let the signer try again. Without it, the signer gets one attempt and no challenge questions."
                   },
                   "responses": {
                     "type": "array",
                     "items": {
                       "$ref": "#/components/schemas/IKBAResponse"
                     },
-                    "description": "For KBA, responses to any challenge questions presented"
+                    "description": "For KBA, an answer to every question in the recipient's kba_questions"
                   }
                 }
               }
@@ -33961,6 +34046,10 @@
           "sandbox_test_type": {
             "type": "string",
             "description": "For organizations in the KBA sandbox, whether to pass, fail, or ask the sandbox questions (the default)."
+          },
+          "supports_retries": {
+            "type": "boolean",
+            "description": "Send true with every KBA request if your signing UI can show challenge questions and let the signer try again. Without it, the signer gets one attempt and no challenge questions."
           }
         }
       },
@@ -35674,7 +35763,7 @@
           },
           "match_identifiers": {
             "type": "boolean",
-            "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries."
+            "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Requires both values, and KBA as an auth method. A mismatch gets three tries."
           },
           "message": {
             "type": "string",
@@ -35764,7 +35853,7 @@
           },
           "match_identifiers": {
             "type": "boolean",
-            "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries."
+            "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Requires both values, and KBA as an auth method. A mismatch gets three tries."
           },
           "message": {
             "type": "string",
@@ -37482,6 +37571,14 @@
             "type": "string",
             "description": "Org-level document-pipeline automation flags."
           },
+          "recipient_kba_attempts": {
+            "type": "string",
+            "description": "How many KBA attempts each signer gets, 1 to 3. Null uses the parent organization's setting, or 1 at the top level."
+          },
+          "require_recipient_match": {
+            "type": "string",
+            "description": "Whether KBA recipients must match the date of birth and SSN last 4 set by the sender."
+          },
           "timezone": {
             "type": "string",
             "description": "The locale code"
@@ -37777,6 +37874,10 @@
             "type": "string",
             "description": "Only returned in creation/getEnvelopeById requests by the creator. May be used for in-person signing. Note that\nsigning sessions started with this key will be marked as \"In App\" authenticated. For higher authentication levels,\ne.g. email, the signer must follow a link send via the appropriate channel (email)."
           },
+          "kba_attempts": {
+            "type": "integer",
+            "description": "KBA attempts this signer has started. Each one asks a new set of questions. Resets to 0 when the sender resets the recipient."
+          },
           "kba_questions": {
             "type": "string",
             "description": "If a KBA step requires the user to answer a challenge/differentiator question, the\nquestion(s) to ask."
@@ -37787,7 +37888,7 @@
           },
           "match_identifiers": {
             "type": "boolean",
-            "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries."
+            "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Requires both values, and KBA as an auth method. A mismatch gets three tries."
           },
           "order": {
             "type": "integer",
@@ -39133,7 +39234,7 @@
           },
           "match_identifiers": {
             "type": "boolean",
-            "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Only the values that are set are checked. Requires KBA and at least one of dob or ssn_last_4. A mismatch gets three tries. May only be changed if the recipient has not already completed KBA-based auth."
+            "description": "If true, KBA fails the signer unless the dob and ssn_last_4 they enter match the ones set here. Requires both values, and KBA as an auth method. A mismatch gets three tries. May only be changed if the recipient has not already completed KBA-based auth."
           },
           "message": {
             "type": "string",

@@ -395,6 +395,12 @@ const processChild = (child: Record<string, any>) => {
     });
 
     (Preamble.paths as any)[path] = (Preamble.paths as any)[path] ?? {};
+
+    const existing = (Preamble.paths as any)[path][method];
+    if (existing) {
+      console.warn(`${method.toUpperCase()} ${path}: ${name} replaces ${existing.operationId}. Only one function per route can have an @api tag.`);
+    }
+
     (Preamble.paths as any)[path][method] = entry;
   }
 };

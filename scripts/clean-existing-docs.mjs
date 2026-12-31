@@ -4,6 +4,7 @@ import {resolve} from 'node:path';
 const root = resolve(import.meta.dirname, '..');
 
 const paths = [
+  'packages/js-sdk/openapi.json',
   'packages/js-sdk/sdk-docs.json',
   'packages/js-sdk/unified-sdks.json',
   'sdks/python/sdk-docs.json',
